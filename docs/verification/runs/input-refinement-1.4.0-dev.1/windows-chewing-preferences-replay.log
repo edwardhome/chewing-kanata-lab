@@ -1,0 +1,40 @@
+Cloning into '/var/folders/52/xngw70xj0zj6_cjr3zn8t3000000gn/T/ckai-140-replay-zkvrrdlb/tree'...
+done.
+HEAD is now at 141a10a bump version to 26.6.0.1
+Applying: fix(preferences): restore native settings in isolated AI Chewing
+Applying: feat(preferences): add engineering terms and GitHub update checks
+Applying: feat(preferences): request safe Chinese input recovery
+Applying: docs(preferences): explain Caps Lock recovery prerequisite
+Applying: chore(release): promote preferences to 1.0.2
+Applying: feat(settings): edit Chinese aliases and back up legacy catalogs
+Applying: chore(release): prepare settings version 1.1.0
+Applying: feat(settings): preview and exchange shared personal lexicons
+Applying: chore(release): identify shared lexicon development settings
+Applying: chore(release): prepare settings version 1.1.1
+Applying: feat(preferences): implement offline unified lexicon manager UI (Task UNIFIED-UI-1109)
+Applying: fix(preferences): align UnifiedLexicon contracts, types, revision locking, and alias derivation (Task UNIFIED-UI-REVIEW-1110)
+Applying: fix(preferences): show existing related names separately and label add fields in edit modal
+Applying: feat(preferences): integrate reviewed offline manager and hold settings for 1.1.2
+Applying: chore(deps): update chewing_tip_core to 1.1.3
+Applying: fix: embed frontend dist and bump version to 1.1.4
+Applying: feat(preferences): replace symbol tabs with editable F-layer mapping form
+Applying: feat(settings): integrate validated F mapping storage and preview UI
+Applying: feat(settings): add QWERTY mapping keyboard and single-row tabs
+Applying: fix(build): retain unchanged native core version in lockfile
+Applying: chore(release): set user-authorized Windows version 1.1.5
+Applying: feat(settings): add opt-in application input rules editor
+Applying: chore(release): identify app rules test build as 1.3.0-dev.1
+Applying: fix(settings): display current test package version in About
+Applying: build(settings): align native core dependency with 1.3.0 test build
+Applying: docs(settings): explain existing Caps Lock mode precedence
+Applying: feat(settings): choose running apps without reading window titles
+Applying: chore(release): prepare 1.3.0-dev.2 test settings
+Applying: chore(release): date dev2 settings build
+Applying: chore(release): identify Windows F recovery build as 1.3.1
+Applying: chore(release): identify notification position preview
+Applying: build(ui): align shared crate version in preview lockfile
+Applying: chore(release): promote accepted notification build to 1.3.2
+Applying: feat(settings): group F and Shift timing with their input behavior
+Applying: chore(release): identify Windows input refinement preview 1.4.0-dev.1
+Applying: build(settings): align native persistence dependency lock
+Applying: fix(build): preserve preferences dependency version in preview lockfile

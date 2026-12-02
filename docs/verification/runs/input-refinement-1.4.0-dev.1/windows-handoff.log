@@ -1,0 +1,12 @@
+{"Repository":"shared-root","Branch":"main","Commit":"2f6c2cd075492f44bb9c565a95e4a87bfcef3915","Clean":true,"Changes":[]}
+{"Repository":"shared-native","Branch":"feature/app-input-rules-1.3.0","Commit":"f192c2b9e0b85c8fb01d5a80441d5c63a168b972","Clean":true,"Changes":[]}
+{"Repository":"shared-preferences","Branch":"feature/app-input-rules-1.3.0","Commit":"94e1c2f071452b2b55c66a8c73df5adb2a2dd4ee","Clean":true,"Changes":[]}
+{"Repository":"preview-root","Branch":"feature/windows-input-refinement-1.4","Commit":"df1edfc795b0f45dec2b3bf7236e121f9f7412f8","Clean":true,"Changes":[]}
+{"Repository":"preview-native","Branch":"feature/windows-input-refinement-1.4","Commit":"cdedb8036e8ce45dba9851f6af1a3377fda670e9","Clean":true,"Changes":[]}
+{"Repository":"preview-preferences","Branch":"feature/windows-input-refinement-1.4","Commit":"c7e5ba8aa5dc64a70d6c9a8da657581efbe205bc","Clean":true,"Changes":[]}
+Native source tree matches the reviewed series.
+Preferences source tree matches the reviewed series.
+Package preflight passed; no changes made.
+{"Hash":"427F15120FBC6C8E32BB1BA16A2476AAB5528C648A689163A535773C5B7BBC21"}
+
+
