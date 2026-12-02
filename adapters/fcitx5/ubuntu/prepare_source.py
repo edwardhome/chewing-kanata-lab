@@ -1,21 +1,119 @@
 #!/usr/bin/env python3
 """Prepare a pinned, disposable upstream checkout; never patch a user checkout."""
 from pathlib import Path
-import subprocess,sys
-p=Path(sys.argv[1]).resolve()
-expected='918156ad0157da66a8fd1afff5fbcad40e38a85b'
-if subprocess.check_output(['git','-C',str(p),'rev-parse','HEAD'],text=True).strip()!=expected:
+import shutil
+import subprocess
+import sys
+
+p = Path(sys.argv[1]).resolve()
+expected = '918156ad0157da66a8fd1afff5fbcad40e38a85b'
+if subprocess.check_output(['git', '-C', str(p), 'rev-parse', 'HEAD'], text=True).strip() != expected:
     raise SystemExit('Unexpected upstream revision')
-if subprocess.check_output(['git','-C',str(p),'status','--porcelain'],text=True).strip():
+if subprocess.check_output(['git', '-C', str(p), 'status', '--porcelain'], text=True).strip():
     raise SystemExit('Source checkout must be clean')
-def replace(path,old,new):
-    f=p/path;s=f.read_text()
-    if old not in s:raise SystemExit(f'Upstream context changed: {path}')
-    f.write_text(s.replace(old,new))
-replace('src/eim.cpp','#include <cstdarg>','#include <cstdarg>\n#include <cstdlib>\n#include <filesystem>\n#include <stdexcept>')
-f=p/'src/eim.cpp';s=f.read_text();a=s.index('ChewingContext *getChewingContext() {');b=s.index('\nChewingEngine::ChewingEngine',a)
-s=s[:a]+'''ChewingContext *getChewingContext() {
-    // Explicit database path: never fall back to upstream personal data.
+
+adapter_root = Path(__file__).resolve().parents[1]
+for hdr in ('fcitx5_json.h', 'fcitx5_f_hold.h', 'fcitx5_app_rules.h',
+            'fcitx5_engineering_lexicon.h', 'fcitx5_ollama.h'):
+    shutil.copy2(adapter_root / 'include' / hdr, p / 'src' / hdr)
+for src_file in ('fcitx5_json.cpp', 'fcitx5_f_hold.cpp', 'fcitx5_app_rules.cpp',
+                 'fcitx5_engineering_lexicon.cpp', 'fcitx5_ollama.cpp'):
+    shutil.copy2(adapter_root / 'src' / src_file, p / 'src' / src_file)
+
+def replace(path, old, new):
+    f = p / path
+    s = f.read_text()
+    if old not in s:
+        raise SystemExit(f'Upstream context changed: {path} (missing: {old[:60]!r})')
+    f.write_text(s.replace(old, new, 1))
+
+# --- Patch src/eim.h ---
+replace(
+    'src/eim.h',
+    '#include <type_traits>',
+    '#include <atomic>\n#include <chrono>\n#include <memory>\n#include <mutex>\n#include <string>\n#include <type_traits>\n#include <unordered_map>\n#include <fcitx-utils/event.h>\n'
+    '#include "fcitx5_f_hold.h"\n#include "fcitx5_app_rules.h"\n'
+    '#include "fcitx5_engineering_lexicon.h"\n#include "fcitx5_ollama.h"',
+)
+replace(
+    'src/eim.h',
+    '    OptionWithAnnotation<ChewingLayout, ChewingLayoutI18NAnnotation> Layout{\n'
+    '        this, "Layout", _("Keyboard Layout"), ChewingLayout::Default};);',
+    '    OptionWithAnnotation<ChewingLayout, ChewingLayoutI18NAnnotation> Layout{\n'
+    '        this, "Layout", _("Keyboard Layout"), ChewingLayout::Default};\n'
+    '    Option<int, IntConstrain> FHoldDelayMs{\n'
+    '        this, "FHoldDelayMs", _("F Hold Delay (ms)"), 150,\n'
+    '        IntConstrain(100, 1000)};\n'
+    '    Option<bool> EnableShiftLetterEnglish{\n'
+    '        this, "EnableShiftLetterEnglish",\n'
+    '        _("Shift+Letter English & Engineering Terms"), true};\n'
+    '    Option<bool> EnableEngineeringLexicon{\n'
+    '        this, "EnableEngineeringLexicon",\n'
+    '        _("Enable Engineering Lexicon"), true};\n'
+    '    Option<bool> EnableAppInputRules{\n'
+    '        this, "EnableAppInputRules",\n'
+    '        _("Enable Per-App Input Mode Rules"), false};\n'
+    '    Option<bool> EnableOllama{\n'
+    '        this, "EnableOllama", _("Enable Local Ollama Prediction"), false};\n'
+    '    Option<std::string> OllamaModel{\n'
+    '        this, "OllamaModel", _("Local Ollama GGUF Model"), ""};\n'
+    '    Option<int, IntConstrain> OllamaPort{\n'
+    '        this, "OllamaPort", _("Local Ollama Loopback Port"), 11434,\n'
+    '        IntConstrain(1024, 65535)};);',
+)
+replace('src/eim.h', 'conf/chewing.conf', 'conf/ai-chewing.conf')
+replace(
+    'src/eim.h',
+    '    UniqueCPtr<ChewingContext, chewing_delete> context_;',
+    '    std::string computeNativeFPreview() const;\n'
+    '    void startFHoldTimer(InputContext *ic, uint64_t delayMs);\n'
+    '    void invalidateFHoldTimer();\n'
+    '    void cancelFHold(InputContext *ic, bool updateUi = true);\n'
+    '    void replayFTap(InputContext *ic);\n'
+    '    void commitFLayerSymbols(InputContext *ic);\n'
+    '    bool handleShiftLetterEnglish(KeyEvent &keyEvent);\n'
+    '    void triggerOllamaPrediction(InputContext *ic);\n'
+    '    void loadFeatureConfigs();\n'
+    '    void processNormalKeyEvent(const InputMethodEntry &entry, KeyEvent &keyEvent);\n'
+    '\n'
+    '    UniqueCPtr<ChewingContext, chewing_delete> context_;\n'
+    '    UniqueCPtr<ChewingContext, chewing_delete> previewContext_;\n'
+    '    chewing_kanata::FHoldGesture fHold_;\n'
+    '    chewing_kanata::FCompositionBuffer fBuffer_;\n'
+    '    std::unordered_map<uint16_t, std::string> fLayerOverrides_;\n'
+    '    chewing_kanata::FLayerMappingSnapshot fSnapshot_;\n'
+    '    std::unique_ptr<EventSourceTime> fHoldTimer_;\n'
+    '    InputContext *fHoldIc_ = nullptr;\n'
+    '    uint64_t fHoldGeneration_ = 0;\n'
+    '    bool fPreviewActive_ = false;\n'
+    '    std::string fPreviewText_;\n'
+    '    std::chrono::steady_clock::time_point fPressSteady_{};\n'
+    '    bool fHasPressEventTime_ = false;\n'
+    '    uint32_t fPressEventTimeMs_ = 0;\n'
+    '    chewing_kanata::AppInputRulesEngine appRules_;\n'
+    '    uint64_t appRuleGeneration_ = 0;\n'
+    '    std::string activeProgram_;\n'
+    '    chewing_kanata::EngineeringLexicon lexicon_;\n'
+    '    chewing_kanata::ASCIIComposition asciiComp_;\n'
+    '    std::shared_ptr<std::atomic<bool>> alive_ = std::make_shared<std::atomic<bool>>(true);\n'
+    '    std::mutex ollamaMutex_;\n'
+    '    uint64_t ollamaGeneration_ = 0;\n'
+    '    std::string ollamaSuggestion_;\n'
+    '    std::unique_ptr<EventSource> ollamaDefer_;',
+)
+
+# --- Patch src/eim.cpp ---
+replace(
+    'src/eim.cpp',
+    '#include <cstdarg>',
+    '#include <cstdarg>\n#include <cctype>\n#include <cstdlib>\n#include <filesystem>\n#include <fstream>\n#include <sstream>\n#include <stdexcept>\n#include <thread>\n#include "fcitx5_json.h"',
+)
+
+f = p / 'src/eim.cpp'
+s = f.read_text()
+a = s.index('ChewingContext *getChewingContext() {')
+b = s.index('\nChewingEngine::ChewingEngine', a)
+s = s[:a] + '''std::filesystem::path getAiChewingDataDir() {
     const char *xdg = std::getenv("XDG_DATA_HOME");
     const char *home = std::getenv("HOME");
     std::filesystem::path root;
@@ -26,7 +124,26 @@ s=s[:a]+'''ChewingContext *getChewingContext() {
     } else {
         throw std::runtime_error("AI Chewing requires an absolute user data directory");
     }
-    const auto directory = root / "ai-chewing";
+    return root / "ai-chewing";
+}
+
+std::filesystem::path getAiChewingConfigDir() {
+    const char *xdg = std::getenv("XDG_CONFIG_HOME");
+    const char *home = std::getenv("HOME");
+    std::filesystem::path root;
+    if (xdg && xdg[0] == '/') {
+        root = xdg;
+    } else if (home && home[0] == '/') {
+        root = std::filesystem::path(home) / ".config";
+    } else {
+        throw std::runtime_error("AI Chewing requires an absolute user config directory");
+    }
+    return root / "ai-chewing";
+}
+
+ChewingContext *getChewingContext() {
+    // Explicit database path: never fall back to upstream personal data.
+    const auto directory = getAiChewingDataDir();
     std::filesystem::create_directories(directory);
     const auto database = directory / "userphrase.sqlite";
     auto *context = chewing_new2(nullptr, database.c_str(), nullptr, nullptr);
@@ -35,11 +152,671 @@ s=s[:a]+'''ChewingContext *getChewingContext() {
     }
     return context;
 }
-''' +s[b:];s=s.replace('conf/chewing.conf','conf/ai-chewing.conf');s=s.replace('    CHEWING_DEBUG() << "KeyEvent: " << keyEvent.key().toString();\n','');f.write_text(s)
-replace('src/eim.h','conf/chewing.conf','conf/ai-chewing.conf')
+
+ChewingContext *getPreviewChewingContext() {
+    auto *context = chewing_new2(nullptr, ":memory:", nullptr, nullptr);
+    if (!context) {
+        throw std::runtime_error("AI Chewing could not create preview context");
+    }
+    return context;
+}
+''' + s[b:]
+
+s = s.replace('conf/chewing.conf', 'conf/ai-chewing.conf')
+s = s.replace('    CHEWING_DEBUG() << "KeyEvent: " << keyEvent.key().toString();\n', '')
+f.write_text(s)
+
+replace(
+    'src/eim.cpp',
+    ': instance_(instance), context_(getChewingContext()) {',
+    ': instance_(instance), context_(getChewingContext()),\n'
+    '      previewContext_(getPreviewChewingContext()) {',
+)
+replace(
+    'src/eim.cpp',
+    'ChewingEngine::~ChewingEngine() = default;',
+    'ChewingEngine::~ChewingEngine() {\n'
+    '    alive_->store(false);\n'
+    '    invalidateFHoldTimer();\n'
+    '    ollamaDefer_.reset();\n'
+    '}',
+)
+replace(
+    'src/eim.cpp',
+    'void ChewingEngine::reloadConfig() {\n'
+    '    readAsIni(config_, "conf/ai-chewing.conf");\n'
+    '    populateConfig();\n'
+    '}',
+    'void ChewingEngine::reloadConfig() {\n'
+    '    readAsIni(config_, "conf/ai-chewing.conf");\n'
+    '    populateConfig();\n'
+    '    loadFeatureConfigs();\n'
+    '}',
+)
+replace(
+    'src/eim.cpp',
+    'void ChewingEngine::doReset(InputContextEvent &event) {\n'
+    '    ChewingContext *ctx = context_.get();\n'
+    '    chewing_handle_Esc(ctx);\n'
+    '    updateUI(event.inputContext());\n'
+    '}',
+    'void ChewingEngine::doReset(InputContextEvent &event) {\n'
+    '    cancelFHold(event.inputContext(), false);\n'
+    '    asciiComp_.clear();\n'
+    '    { std::lock_guard<std::mutex> lk(ollamaMutex_); ++ollamaGeneration_; ollamaSuggestion_.clear(); }\n'
+    '    ChewingContext *ctx = context_.get();\n'
+    '    chewing_handle_Esc(ctx);\n'
+    '    updateUI(event.inputContext());\n'
+    '}',
+)
+replace(
+    'src/eim.cpp',
+    'void ChewingEngine::activate(const InputMethodEntry &,\n'
+    '                             InputContextEvent &event) {\n'
+    '    // Request chttrans.\n'
+    '    // Fullwidth is not required for chewing.\n'
+    '    chttrans();\n'
+    '    auto *inputContext = event.inputContext();\n'
+    '    if (auto *action =\n'
+    '            instance_->userInterfaceManager().lookupAction("chttrans")) {\n'
+    '        inputContext->statusArea().addAction(StatusGroup::InputMethod, action);\n'
+    '    }\n'
+    '}',
+    'void ChewingEngine::activate(const InputMethodEntry &,\n'
+    '                             InputContextEvent &event) {\n'
+    '    // Request chttrans.\n'
+    '    // Fullwidth is not required for chewing.\n'
+    '    chttrans();\n'
+    '    auto *inputContext = event.inputContext();\n'
+    '    if (auto *action =\n'
+    '            instance_->userInterfaceManager().lookupAction("chttrans")) {\n'
+    '        inputContext->statusArea().addAction(StatusGroup::InputMethod, action);\n'
+    '    }\n'
+    '    activeProgram_ = inputContext->program();\n'
+    '    appRuleGeneration_ = appRules_.onForegroundAppChanged(activeProgram_);\n'
+    '    if (*config_.EnableAppInputRules &&\n'
+    '        !inputContext->capabilityFlags().testAny(CapabilityFlag::PasswordOrSensitive)) {\n'
+    '        if (auto target = appRules_.target(appRuleGeneration_, activeProgram_, true, true, false)) {\n'
+    '            chewing_set_ChiEngMode(\n'
+    '                context_.get(),\n'
+    '                *target == chewing_kanata::AppRuleMode::English ? SYMBOL_MODE : CHINESE_MODE);\n'
+    '        }\n'
+    '    }\n'
+    '}',
+)
+replace(
+    'src/eim.cpp',
+    'void ChewingEngine::deactivate(const InputMethodEntry &entry,\n'
+    '                               InputContextEvent &event) {\n'
+    '    if (event.type() == EventType::InputContextFocusOut ||\n'
+    '        event.type() == EventType::InputContextSwitchInputMethod) {\n'
+    '        flushBuffer(event);\n'
+    '    } else {\n'
+    '        reset(entry, event);\n'
+    '    }\n'
+    '}',
+    'void ChewingEngine::deactivate(const InputMethodEntry &entry,\n'
+    '                               InputContextEvent &event) {\n'
+    '    cancelFHold(event.inputContext(), false);\n'
+    '    asciiComp_.clear();\n'
+    '    { std::lock_guard<std::mutex> lk(ollamaMutex_); ++ollamaGeneration_; ollamaSuggestion_.clear(); }\n'
+    '    if (event.type() == EventType::InputContextFocusOut ||\n'
+    '        event.type() == EventType::InputContextSwitchInputMethod) {\n'
+    '        flushBuffer(event);\n'
+    '    } else {\n'
+    '        reset(entry, event);\n'
+    '    }\n'
+    '}',
+)
+
+# Replace keyEvent with F-hold + ShiftLetter + Ollama + processNormalKeyEvent
+old_key_event_start = 'void ChewingEngine::keyEvent(const InputMethodEntry &entry,\n                             KeyEvent &keyEvent) {'
+new_key_event_prefix = '''void ChewingEngine::loadFeatureConfigs() {
+    try {
+        const auto cfgDir = getAiChewingConfigDir();
+        const auto dataDir = getAiChewingDataDir();
+        appRules_.loadFromJsonFile((cfgDir / "app-rules.json").string());
+
+        if (*config_.EnableEngineeringLexicon) {
+            lexicon_.loadFromFile((dataDir / "engineering-terms.json").string(), false);
+            lexicon_.loadFromFile((dataDir / "engineering-terms.user.json").string(), true);
+        } else {
+            lexicon_.clearUserTerms();
+        }
+
+        fLayerOverrides_.clear();
+        std::ifstream fIfs(cfgDir / "f-layer.json");
+        if (fIfs) {
+            std::ostringstream ss;
+            ss << fIfs.rdbuf();
+            if (auto root = chewing_kanata::parseJson(ss.str(), 65536);
+                root && root->isObject()) {
+                for (const auto &[k, v] : *root->asObject()) {
+                    if (!v.isString()) continue;
+                    try {
+                        unsigned long vk = std::stoul(k);
+                        if (vk <= 0xFFFF) {
+                            fLayerOverrides_[static_cast<uint16_t>(vk)] = *v.asString();
+                        }
+                    } catch (...) {}
+                }
+            }
+        }
+    } catch (...) {
+        // Keep safe defaults if XDG paths are unavailable.
+    }
+}
+
+std::string ChewingEngine::computeNativeFPreview() const {
+    if (chewing_get_ChiEngMode(context_.get()) != CHINESE_MODE) {
+        return "f";
+    }
+    auto *pctx = previewContext_.get();
+    chewing_handle_Esc(pctx);
+    chewing_set_KBType(pctx, chewing_get_KBType(context_.get()));
+    chewing_set_ChiEngMode(pctx, CHINESE_MODE);
+    chewing_handle_Default(pctx, 'f');
+    const char *zuin = chewing_bopomofo_String_static(pctx);
+    std::string preview;
+    if (zuin && zuin[0] != '\\0') {
+        preview = zuin;
+    } else {
+        UniqueCPtr<char, chewing_free> buf(chewing_buffer_String(pctx));
+        if (buf && buf.get()[0] != '\\0') {
+            preview = buf.get();
+        } else if (chewing_commit_Check(pctx)) {
+            UniqueCPtr<char, chewing_free> com(chewing_commit_String(pctx));
+            if (com && com.get()[0] != '\\0') {
+                preview = com.get();
+            }
+        }
+    }
+    chewing_handle_Esc(pctx);
+    return preview.empty() ? std::string("f") : preview;
+}
+
+void ChewingEngine::invalidateFHoldTimer() {
+    ++fHoldGeneration_;
+    fHoldTimer_.reset();
+    fHoldIc_ = nullptr;
+}
+
+void ChewingEngine::startFHoldTimer(InputContext *ic, uint64_t delayMs) {
+    invalidateFHoldTimer();
+    fHoldIc_ = ic;
+    const uint64_t gen = fHoldGeneration_;
+    const uint64_t fireAtUsec = now(CLOCK_MONOTONIC) + (delayMs + 1) * 1000ULL;
+    fHoldTimer_ = instance_->eventLoop().addTimeEvent(
+        CLOCK_MONOTONIC, fireAtUsec, 1000ULL,
+        [this, gen](EventSourceTime *, uint64_t) {
+            if (gen != fHoldGeneration_ || !fHoldIc_) {
+                return true;
+            }
+            InputContext *targetIc = fHoldIc_;
+            auto effects = fHold_.handle(chewing_kanata::FHoldEventType::Timeout);
+            for (auto eff : effects) {
+                if (eff == chewing_kanata::FHoldEffect::BeginLayer) {
+                    fPreviewActive_ = false;
+                    fPreviewText_.clear();
+                    fBuffer_.clear();
+                    fSnapshot_ = chewing_kanata::FLayerMappingSnapshot::defaults(fLayerOverrides_);
+                    updateUI(targetIc);
+                }
+            }
+            return true;
+        });
+}
+
+void ChewingEngine::cancelFHold(InputContext *ic, bool updateUi) {
+    const bool hadState =
+        fHold_.phase() != chewing_kanata::FHoldPhase::Idle ||
+        fHold_.ownsKeyUp() || fPreviewActive_ || !fBuffer_.symbols().empty();
+    invalidateFHoldTimer();
+    fHold_.handle(chewing_kanata::FHoldEventType::Cancel);
+    fPreviewActive_ = false;
+    fPreviewText_.clear();
+    fBuffer_.clear();
+    if (updateUi && hadState && ic) {
+        updateUI(ic);
+    }
+}
+
+void ChewingEngine::replayFTap(InputContext *ic) {
+    auto *ctx = context_.get();
+    chewing_set_easySymbolInput(ctx, 0);
+    chewing_handle_Default(ctx, 'f');
+    if (chewing_commit_Check(ctx)) {
+        UniqueCPtr<char, chewing_free> str(chewing_commit_String(ctx));
+        if (ic) {
+            ic->commitString(str.get());
+        }
+    }
+}
+
+void ChewingEngine::commitFLayerSymbols(InputContext *ic) {
+    const std::string &syms = fBuffer_.symbols();
+    if (syms.empty() || !ic) {
+        return;
+    }
+    auto *ctx = context_.get();
+    const char *zuin = chewing_bopomofo_String_static(ctx);
+    const bool hasActivePreedit =
+        chewing_buffer_Len(ctx) > 0 || (zuin && zuin[0] != '\\0');
+    bool allPrintableAscii = true;
+    for (unsigned char c : syms) {
+        if (c < 0x20 || c > 0x7E) {
+            allPrintableAscii = false;
+            break;
+        }
+    }
+    if (hasActivePreedit && allPrintableAscii && !ic->inputPanel().candidateList()) {
+        chewing_set_easySymbolInput(ctx, 0);
+        for (unsigned char c : syms) {
+            chewing_handle_Default(ctx, static_cast<int>(c));
+            if (chewing_commit_Check(ctx)) {
+                UniqueCPtr<char, chewing_free> str(chewing_commit_String(ctx));
+                ic->commitString(str.get());
+            }
+        }
+        return;
+    }
+    ic->commitString(syms);
+}
+
+bool ChewingEngine::handleShiftLetterEnglish(KeyEvent &keyEvent) {
+    auto *ic = keyEvent.inputContext();
+    if (!*config_.EnableShiftLetterEnglish ||
+        ic->capabilityFlags().testAny(CapabilityFlag::PasswordOrSensitive) ||
+        ic->inputPanel().candidateList() ||
+        chewing_get_ChiEngMode(context_.get()) != CHINESE_MODE) {
+        return false;
+    }
+    const auto sym = keyEvent.key().sym();
+    const bool shiftHeld = keyEvent.rawKey().states().test(KeyState::Shift);
+
+    if (asciiComp_.empty()) {
+        if (shiftHeld && sym >= FcitxKey_A && sym <= FcitxKey_Z &&
+            !keyEvent.rawKey().states().testAny(KeyStates{KeyState::Ctrl, KeyState::Alt, KeyState::Super})) {
+            std::string initial(1, static_cast<char>(sym));
+            asciiComp_ = chewing_kanata::ASCIIComposition(initial, lexicon_);
+            updateUI(ic);
+            keyEvent.filterAndAccept();
+            return true;
+        }
+        return false;
+    }
+
+    if (keyEvent.key().check(FcitxKey_Escape)) {
+        asciiComp_.clear();
+        updateUI(ic);
+        keyEvent.filterAndAccept();
+        return true;
+    }
+    if (keyEvent.key().check(FcitxKey_Return)) {
+        ic->commitString(asciiComp_.display());
+        asciiComp_.clear();
+        updateUI(ic);
+        keyEvent.filterAndAccept();
+        return true;
+    }
+    if (keyEvent.key().check(FcitxKey_space)) {
+        ic->commitString(asciiComp_.display() + " ");
+        asciiComp_.clear();
+        updateUI(ic);
+        keyEvent.filterAndAccept();
+        return true;
+    }
+    if (keyEvent.key().check(FcitxKey_Tab) || keyEvent.key().check(FcitxKey_Down)) {
+        asciiComp_.cycle(1, lexicon_);
+        updateUI(ic);
+        keyEvent.filterAndAccept();
+        return true;
+    }
+    if (keyEvent.key().check(FcitxKey_Up)) {
+        asciiComp_.cycle(-1, lexicon_);
+        updateUI(ic);
+        keyEvent.filterAndAccept();
+        return true;
+    }
+    if (keyEvent.key().check(FcitxKey_BackSpace)) {
+        asciiComp_.backspace(lexicon_);
+        updateUI(ic);
+        keyEvent.filterAndAccept();
+        return true;
+    }
+    if (sym >= 0x21 && sym <= 0x7E) {
+        std::string ch(1, static_cast<char>(sym));
+        if (asciiComp_.insert(ch, lexicon_)) {
+            updateUI(ic);
+            keyEvent.filterAndAccept();
+            return true;
+        }
+    }
+    return false;
+}
+
+void ChewingEngine::triggerOllamaPrediction(InputContext *ic) {
+    if (!*config_.EnableOllama || config_.OllamaModel->empty() ||
+        ic->capabilityFlags().testAny(CapabilityFlag::PasswordOrSensitive)) {
+        return;
+    }
+    std::string prefix;
+    bool isChinese = (chewing_get_ChiEngMode(context_.get()) == CHINESE_MODE);
+    if (!asciiComp_.empty()) {
+        prefix = asciiComp_.display();
+        isChinese = false;
+    } else {
+        UniqueCPtr<char, chewing_free> buf(chewing_buffer_String(context_.get()));
+        if (buf) prefix = buf.get();
+    }
+    if (prefix.empty()) return;
+
+    const std::string model = *config_.OllamaModel;
+    const uint16_t port = static_cast<uint16_t>(*config_.OllamaPort);
+    uint64_t gen = 0;
+    {
+        std::lock_guard<std::mutex> lk(ollamaMutex_);
+        gen = ++ollamaGeneration_;
+        ollamaSuggestion_.clear();
+    }
+    auto aliveFlag = alive_;
+    std::thread([this, aliveFlag, ic, model, port, prefix, isChinese, gen]() {
+        auto tags = chewing_kanata::OllamaLocalClient::loopbackRequest(port, "GET", "/api/tags");
+        if (!tags) return;
+        auto verified = chewing_kanata::OllamaLocalClient::selectLocalModel(*tags, model);
+        if (!verified) return;
+        auto req = chewing_kanata::OllamaLocalClient::buildPredictionRequest(*verified, prefix, isChinese);
+        if (!req) return;
+        auto chat = chewing_kanata::OllamaLocalClient::loopbackRequest(port, "POST", "/api/chat", *req);
+        if (!chat) return;
+        auto cont = chewing_kanata::OllamaLocalClient::extractPredictionContinuation(
+            *chat, *verified, prefix, isChinese);
+        if (!cont || !aliveFlag->load()) return;
+
+        std::lock_guard<std::mutex> lk(ollamaMutex_);
+        if (gen != ollamaGeneration_ || !aliveFlag->load()) return;
+        ollamaSuggestion_ = *cont;
+        ollamaDefer_ = instance_->eventLoop().addDeferEvent([this, ic, gen](EventSource *) {
+            std::lock_guard<std::mutex> lk2(ollamaMutex_);
+            if (gen == ollamaGeneration_) {
+                updateUI(ic);
+            }
+            ollamaDefer_.reset();
+            return true;
+        });
+    }).detach();
+}
+
+void ChewingEngine::keyEvent(const InputMethodEntry &entry,
+                             KeyEvent &keyEvent) {
+    auto *ic = keyEvent.inputContext();
+    if (fHoldIc_ && fHoldIc_ != ic) {
+        cancelFHold(fHoldIc_, false);
+    }
+
+    const bool isFKey = (keyEvent.key().sym() == FcitxKey_f ||
+                         keyEvent.key().sym() == FcitxKey_F ||
+                         keyEvent.rawKey().sym() == FcitxKey_f ||
+                         keyEvent.rawKey().sym() == FcitxKey_F);
+
+    if (keyEvent.isRelease()) {
+        if (isFKey && fHold_.ownsKeyUp()) {
+            auto effects = fHold_.handle(chewing_kanata::FHoldEventType::Release);
+            invalidateFHoldTimer();
+            fPreviewActive_ = false;
+            fPreviewText_.clear();
+            bool needUi = false;
+            for (auto eff : effects) {
+                if (eff == chewing_kanata::FHoldEffect::EndLayer) {
+                    if (fBuffer_.layerUsed()) {
+                        commitFLayerSymbols(ic);
+                    }
+                    fBuffer_.clear();
+                    needUi = true;
+                } else if (eff == chewing_kanata::FHoldEffect::ReplayTap) {
+                    replayFTap(ic);
+                    needUi = true;
+                } else if (eff == chewing_kanata::FHoldEffect::Consume) {
+                    keyEvent.filterAndAccept();
+                }
+            }
+            if (needUi) {
+                updateUI(ic);
+            }
+        }
+        return;
+    }
+
+    if (ic->capabilityFlags().testAny(CapabilityFlag::PasswordOrSensitive)) {
+        if (fHold_.phase() != chewing_kanata::FHoldPhase::Idle ||
+            fHold_.ownsKeyUp() || fPreviewActive_) {
+            cancelFHold(ic, true);
+        }
+        asciiComp_.clear();
+        processNormalKeyEvent(entry, keyEvent);
+        return;
+    }
+
+    // Check Ollama suggestion accept (Tab) or trigger (Ctrl+Alt+Space)
+    if (keyEvent.key().check(FcitxKey_space, KeyStates{KeyState::Ctrl, KeyState::Alt})) {
+        triggerOllamaPrediction(ic);
+        keyEvent.filterAndAccept();
+        return;
+    }
+    {
+        std::string sugg;
+        {
+            std::lock_guard<std::mutex> lk(ollamaMutex_);
+            sugg = ollamaSuggestion_;
+            ollamaSuggestion_.clear();
+            ++ollamaGeneration_;
+        }
+        if (!sugg.empty() && keyEvent.key().check(FcitxKey_Tab)) {
+            ic->commitString(sugg);
+            updateUI(ic);
+            keyEvent.filterAndAccept();
+            return;
+        }
+    }
+
+    const bool hasDisallowedMod = keyEvent.rawKey().states().testAny(
+        KeyStates{KeyState::Ctrl, KeyState::Alt, KeyState::Super});
+    if (hasDisallowedMod) {
+        if (fHold_.phase() != chewing_kanata::FHoldPhase::Idle ||
+            fHold_.ownsKeyUp() || fPreviewActive_) {
+            cancelFHold(ic, true);
+        }
+        processNormalKeyEvent(entry, keyEvent);
+        return;
+    }
+
+    const bool shiftHeld = keyEvent.rawKey().states().test(KeyState::Shift);
+    if (shiftHeld && fPreviewActive_) {
+        cancelFHold(ic, false);
+    }
+
+    const bool isShiftF = shiftHeld && isFKey && !fBuffer_.layerUsed();
+    if (isFKey && !isShiftF) {
+        const bool repeating = fHold_.ownsKeyUp();
+        const bool eligible = !ic->inputPanel().candidateList() && asciiComp_.empty();
+        if (!repeating &&
+            fHold_.phase() == chewing_kanata::FHoldPhase::Idle &&
+            eligible) {
+            fHold_ = chewing_kanata::FHoldGesture(
+                static_cast<uint64_t>(*config_.FHoldDelayMs));
+            auto effects = fHold_.handle(chewing_kanata::FHoldEventType::Press,
+                                         true, false);
+            bool scheduled = false;
+            for (auto eff : effects) {
+                if (eff == chewing_kanata::FHoldEffect::Schedule) {
+                    scheduled = true;
+                }
+            }
+            if (scheduled) {
+                fPressSteady_ = std::chrono::steady_clock::now();
+                fHasPressEventTime_ = (keyEvent.time() != 0);
+                fPressEventTimeMs_ = static_cast<uint32_t>(keyEvent.time());
+                fBuffer_.clear();
+                fSnapshot_ = chewing_kanata::FLayerMappingSnapshot::defaults(fLayerOverrides_);
+                fPreviewText_ = computeNativeFPreview();
+                fPreviewActive_ = true;
+                startFHoldTimer(ic, fHold_.delayMs());
+                updateUI(ic);
+                keyEvent.filterAndAccept();
+                return;
+            }
+        } else if (repeating ||
+                   fHold_.phase() != chewing_kanata::FHoldPhase::Idle) {
+            fHold_.handle(chewing_kanata::FHoldEventType::Press, true, true);
+            keyEvent.filterAndAccept();
+            return;
+        }
+    }
+
+    if (fHold_.phase() == chewing_kanata::FHoldPhase::Pending ||
+        fHold_.phase() == chewing_kanata::FHoldPhase::Held) {
+        const auto elapsedMs = static_cast<uint64_t>(
+            std::chrono::duration_cast<std::chrono::milliseconds>(
+                std::chrono::steady_clock::now() - fPressSteady_)
+                .count());
+        const bool preDeadline = chewing_kanata::ordinaryKeyBeforeDeadline(
+            fHold_.phase() == chewing_kanata::FHoldPhase::Held,
+            elapsedMs,
+            fHold_.delayMs(),
+            fHasPressEventTime_,
+            fPressEventTimeMs_,
+            keyEvent.time() != 0,
+            static_cast<uint32_t>(keyEvent.time()),
+            fBuffer_.layerUsed());
+
+        if (fHold_.phase() == chewing_kanata::FHoldPhase::Pending ||
+            preDeadline) {
+            if (fHold_.phase() == chewing_kanata::FHoldPhase::Held) {
+                fHold_.handle(chewing_kanata::FHoldEventType::ObservedRelease);
+            } else {
+                fHold_.handle(chewing_kanata::FHoldEventType::OtherKey);
+            }
+            invalidateFHoldTimer();
+            fPreviewActive_ = false;
+            fPreviewText_.clear();
+            fBuffer_.clear();
+            replayFTap(ic);
+            processNormalKeyEvent(entry, keyEvent);
+            if (!keyEvent.filtered()) {
+                updateUI(ic);
+            }
+            return;
+        }
+
+        // Active Held F-layer
+        if (keyEvent.key().check(FcitxKey_BackSpace)) {
+            fBuffer_.backspace();
+            updateUI(ic);
+            keyEvent.filterAndAccept();
+            return;
+        }
+        if (keyEvent.key().check(FcitxKey_Return) && fBuffer_.layerUsed()) {
+            commitFLayerSymbols(ic);
+            fBuffer_.clear();
+            updateUI(ic);
+            keyEvent.filterAndAccept();
+            return;
+        }
+        const uint16_t vk = chewing_kanata::FLayerMappingSnapshot::keySymToQwertyVk(
+            static_cast<uint32_t>(keyEvent.key().sym()));
+        if (auto mapped = fSnapshot_.resolve(vk)) {
+            fBuffer_.append(*mapped);
+            if (fBuffer_.layerUsed()) {
+                fHold_.handle(chewing_kanata::FHoldEventType::LayerCommand);
+            }
+            updateUI(ic);
+            keyEvent.filterAndAccept();
+            return;
+        }
+        keyEvent.filterAndAccept();
+        return;
+    }
+
+    if (handleShiftLetterEnglish(keyEvent)) {
+        return;
+    }
+
+    processNormalKeyEvent(entry, keyEvent);
+}
+
+void ChewingEngine::processNormalKeyEvent(const InputMethodEntry &entry,
+                                          KeyEvent &keyEvent) {'''
+
+replace('src/eim.cpp', old_key_event_start, new_key_event_prefix)
+
+# Update updateUI to render fOverlay, asciiComp_, and ollamaSuggestion_
+replace(
+    'src/eim.cpp',
+    '    /* there is nothing */\n'
+    '    if (zuin.empty() && text.empty() && !ic->inputPanel().candidateList()) {',
+    '    std::string fOverlay;\n'
+    '    if (fPreviewActive_) {\n'
+    '        fOverlay = fPreviewText_;\n'
+    '    } else if (fHold_.phase() == chewing_kanata::FHoldPhase::Held) {\n'
+    '        fOverlay = fBuffer_.symbols();\n'
+    '    }\n'
+    '    const std::string asciiOverlay = asciiComp_.empty() ? std::string() : asciiComp_.display();\n'
+    '    /* there is nothing */\n'
+    '    if (zuin.empty() && text.empty() && !ic->inputPanel().candidateList() &&\n'
+    '        fOverlay.empty() && asciiOverlay.empty() && ollamaSuggestion_.empty()) {',
+)
+replace(
+    'src/eim.cpp',
+    '    preedit.append(std::string(zuin), {TextFormatFlag::HighLight, format});\n'
+    '    preedit.append(text.substr(rcur), format);',
+    '    preedit.append(std::string(zuin), {TextFormatFlag::HighLight, format});\n'
+    '    if (!fOverlay.empty()) {\n'
+    '        preedit.append(fOverlay, {TextFormatFlag::HighLight, format});\n'
+    '    }\n'
+    '    if (!asciiOverlay.empty()) {\n'
+    '        preedit.append(asciiOverlay, {TextFormatFlag::HighLight, format});\n'
+    '    }\n'
+    '    preedit.append(text.substr(rcur), format);',
+)
+replace(
+    'src/eim.cpp',
+    '    if (chewing_aux_Check(ctx)) {\n'
+    '        const char *aux_str = chewing_aux_String_static(ctx);\n'
+    '        std::string aux = aux_str;\n'
+    '        ic->inputPanel().setAuxDown(Text(aux));\n'
+    '    }',
+    '    if (chewing_aux_Check(ctx)) {\n'
+    '        const char *aux_str = chewing_aux_String_static(ctx);\n'
+    '        std::string aux = aux_str;\n'
+    '        ic->inputPanel().setAuxDown(Text(aux));\n'
+    '    } else if (!ollamaSuggestion_.empty()) {\n'
+    '        ic->inputPanel().setAuxDown(Text("AI (Tab): " + ollamaSuggestion_));\n'
+    '    } else if (!asciiOverlay.empty() && asciiComp_.candidates().size() > 1) {\n'
+    '        std::string aux = "Tab: ";\n'
+    '        for (size_t i = 0; i < asciiComp_.candidates().size() && i < 5; ++i) {\n'
+    '            if (i > 0) aux += " | ";\n'
+    '            if (i == asciiComp_.selectedIndex()) aux += "[" + asciiComp_.candidates()[i] + "]";\n'
+    '            else aux += asciiComp_.candidates()[i];\n'
+    '        }\n'
+    '        if (auto ann = lexicon_.annotationFor(asciiOverlay)) {\n'
+    '            aux += " — " + *ann;\n'
+    '        }\n'
+    '        ic->inputPanel().setAuxDown(Text(aux));\n'
+    '    }',
+)
+
 # Translation domain remains upstream to preserve translated native settings.
-(p/'src/ai-chewing.conf').write_text('[InputMethod]\nName=AI Chewing (Ubuntu preview)\nName[zh_TW]=AI新酷音（Ubuntu 測試版）\nIcon=fcitx-chewing\nLabel=酷\nLangCode=zh_TW\nAddon=ai-chewing\nConfigurable=True\n')
-(p/'src/CMakeLists.txt').write_text('''add_library(ai-chewing MODULE eim.cpp)
+(p / 'src/ai-chewing.conf').write_text(
+    '[InputMethod]\nName=AI Chewing (Ubuntu preview)\nName[zh_TW]=AI新酷音（Ubuntu 測試版）\n'
+    'Icon=fcitx-chewing\nLabel=酷\nLangCode=zh_TW\nAddon=ai-chewing\nConfigurable=True\n'
+)
+(p / 'src/CMakeLists.txt').write_text('''add_library(ai-chewing MODULE
+    eim.cpp
+    fcitx5_json.cpp
+    fcitx5_f_hold.cpp
+    fcitx5_app_rules.cpp
+    fcitx5_engineering_lexicon.cpp
+    fcitx5_ollama.cpp)
 target_link_libraries(ai-chewing Fcitx5::Core Fcitx5::Config ${CHEWING_TARGET})
 target_compile_features(ai-chewing PRIVATE cxx_std_17)
 target_compile_definitions(ai-chewing PRIVATE FCITX_GETTEXT_DOMAIN="fcitx5-chewing")
@@ -47,4 +824,9 @@ fcitx5_add_i18n_definition(TARGETS ai-chewing)
 install(TARGETS ai-chewing DESTINATION lib/fcitx5)
 install(FILES ai-chewing.conf DESTINATION share/fcitx5/inputmethod)
 ''')
-f=p/'CMakeLists.txt';s=f.read_text();a=s.index('fcitx5_translate_desktop_file(org.');b=s.index('feature_summary',a);s=s[:a]+s[b:];f.write_text(s)
+f = p / 'CMakeLists.txt'
+s = f.read_text()
+a = s.index('fcitx5_translate_desktop_file(org.')
+b = s.index('feature_summary', a)
+s = s[:a] + s[b:]
+f.write_text(s)
