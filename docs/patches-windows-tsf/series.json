@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "baseline": "053d31ba10c089ae98508dd4a908ac2c2be3cb49",
-  "tree": "085b6ee4c2d0314e03bc2cc3944783372eb58a22",
+  "tree": "1684ee95afe3666f3a83e5909454613878b8218e",
   "patches": [
     {
       "file": "0001-feat-tip-embed-Kanata-number-layer-and-fix-context-m.patch",
@@ -262,7 +262,11 @@
     {
       "file": "0065-fix-input-clear-borrowed-reading-ownership-on-gestur.patch",
       "sha256": "f09367ef1920369109f32fe7bd8acbfd64e5a635c80ee8b2d0127aa2626ed48e"
+    },
+    {
+      "file": "0066-chore-release-align-native-resource-version-with-F-recovery-preview.patch",
+      "sha256": "5ffb42bee2a8e4865f895db812c71b431098aec32c10b24be1c49f64889fc116"
     }
   ],
-  "native_commit": "ecbc1c307c1fe2a745112edad2c43bd4d3e5a714"
+  "native_commit": "98a4d1042ff1cdf2ff61244fb6ca579fb9b79902"
 }

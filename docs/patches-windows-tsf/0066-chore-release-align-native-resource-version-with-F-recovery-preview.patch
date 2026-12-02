@@ -1,0 +1,34 @@
+From 98a4d1042ff1cdf2ff61244fb6ca579fb9b79902 Mon Sep 17 00:00:00 2001
+From: Defu Chen <edward61221@gmail.com>
+Date: Thu, 3 Dec 2026 00:53:28 +0800
+Subject: [PATCH] chore(release): align native resource version with F recovery
+ preview
+
+---
+ tip/rc/version.rc | 16 ++++++++--------
+ 1 file changed, 8 insertions(+), 8 deletions(-)
+
+diff --git a/tip/rc/version.rc b/tip/rc/version.rc
+index 03689f3..c16a33e 100644
+--- a/tip/rc/version.rc
++++ b/tip/rc/version.rc
+@@ -1,8 +1,8 @@
+-#define VER_FILEVERSION             1,4,0,1
+-#define VER_FILEVERSION_STR         "1.4.0-dev.1\0"
+-#define VER_PRODUCTVERSION          1,4,0,1
+-#define VER_PRODUCTVERSION_STR      "1.4.0-dev.1\0"
+-#define ABOUT_CAPTION_WITH_VER      "關於AI新酷音輸入法 (1.4.0-dev.1)\0"
+-#define ABOUT_VERSION_STR           "版本：1.4.0-dev.1\0"
+-#define ABOUT_RELEASE_DATE_STR      "發行日期：2026 年 12 月 2 日\0"
+-#define PREFS_TITLE_WITH_VER        "設定AI新酷音輸入法 (1.4.0-dev.1)\0"
++#define VER_FILEVERSION             1,4,0,2
++#define VER_FILEVERSION_STR         "1.4.0-dev.2\0"
++#define VER_PRODUCTVERSION          1,4,0,2
++#define VER_PRODUCTVERSION_STR      "1.4.0-dev.2\0"
++#define ABOUT_CAPTION_WITH_VER      "關於AI新酷音輸入法 (1.4.0-dev.2)\0"
++#define ABOUT_VERSION_STR           "版本：1.4.0-dev.2\0"
++#define ABOUT_RELEASE_DATE_STR      "發行日期：2026 年 12 月 3 日\0"
++#define PREFS_TITLE_WITH_VER        "設定AI新酷音輸入法 (1.4.0-dev.2)\0"
+-- 
+2.54.0 (Apple Git-157)
+
