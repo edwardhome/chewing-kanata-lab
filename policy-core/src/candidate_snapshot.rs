@@ -68,6 +68,13 @@ pub struct CandidateSnapshot {
     items: Vec<Candidate>,
 }
 impl CandidateSnapshot {
+    /// Ordinary phonetic selection is owned exclusively by the native Chinese
+    /// engine, including its learned phrases. Engineering and shared conversions
+    /// must use an explicitly separate menu and cannot enter this constructor.
+    pub fn native_chinese(generation: u64, composition: &str, native: &[String],
+        page_size: usize) -> Result<Self, SnapshotError> {
+        Self::new(generation, composition, native, &[], page_size)
+    }
     /// `native` must come from Editor::all_candidates(), never its current-page slice.
     /// Caller advances generation on edit, selector/cursor/focus/mode changes, or cancellation.
     /// Engineering candidates must already be exact alias matches for `composition`.

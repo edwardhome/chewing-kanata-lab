@@ -9,6 +9,8 @@
 //!    撤回 F 的預覽並進入符號層（Held 狀態）。
 //! 4. 一旦轉入一般打字（非 F 層），晚到的計時器逾時或按住 F 的重複事件絕不重新啟用分層，直到實體 F 放開。
 //! 5. 支援被動放開監聽（ObservedRelease）與標準放開（Release）。
+//! 6. Windows 另外以 can_start_phonetic_safe_chord 辨別不與注音衝突的提前組合；
+//!    上述計時器本身維持保守預設，其他平台不會因此自動改變語意。
 
 use std::time::Duration;
 
@@ -169,6 +171,29 @@ impl FHoldGesture {
     }
 }
 
+/// Windows can resolve an unambiguous Chinese chord before the hold deadline.
+/// Keep this separate from the timed gesture: English and alternate layouts must
+/// retain ordinary fast typing, and U/M are valid continuations of standard ㄑ.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct PhoneticChordContext {
+    pub native_chinese: bool,
+    pub standard_layout: bool,
+    pub ascii_composition: bool,
+    pub f_is_down: bool,
+}
+
+pub fn can_start_phonetic_safe_chord(
+    vk: u16,
+    context: PhoneticChordContext,
+    has_output: bool,
+    repeating: bool,
+    has_modifiers: bool,
+) -> bool {
+    context.native_chinese && context.standard_layout
+        && !context.ascii_composition && context.f_is_down
+        && can_start_chord(has_output, repeating, has_modifiers, is_phonetic_f_overlap(vk))
+}
+
 /// 判斷在標準注音鍵盤配置下，是否為與 F (ㄑ) 產生合法音節重疊之韻母鍵位 (U -> ㄧ, M -> ㄩ)
 /// 保留此輔助函式供相容與測試使用
 pub fn is_phonetic_f_overlap(vk: u16) -> bool {
@@ -190,7 +215,7 @@ pub fn prefers_phonetic_f_chord(
 }
 
 /// 判斷是否能啟動 F 組合鍵
-/// 在新語意下，未超逾門檻前不得立即 chord
+/// 共同的組合鍵資格檢查；提前進層仍須通過 can_start_phonetic_safe_chord。
 pub fn can_start_chord(
     has_output: bool,
     repeating: bool,
@@ -361,5 +386,40 @@ mod tests {
         assert_eq!(g2.phase(), Phase::Held);
         assert_eq!(g2.handle(Event::Cancel), vec![Effect::Invalidate, Effect::EndLayer]);
         assert_eq!(g2.phase(), Phase::Idle);
+    }
+}
+
+#[cfg(test)]
+mod phonetic_chord_tests {
+    use super::*;
+    fn chinese() -> PhoneticChordContext {
+        PhoneticChordContext { native_chinese:true, standard_layout:true, ascii_composition:false, f_is_down:true }
+    }
+    #[test]
+    fn mapped_nonconflicting_keys_can_start_without_a_timer() {
+        for key in [0x32,0x51,0x57,0x45,0x52,0x41,0x53,0x44,0x4a,0x4e,0xbc,0x20,0x1b] {
+            assert!(can_start_phonetic_safe_chord(key,chinese(),true,false,false),"{key:#x}");
+        }
+    }
+    #[test]
+    fn qi_and_qu_keep_their_phonetic_continuations() {
+        for key in [0x55,0x4d] {
+            assert!(!can_start_phonetic_safe_chord(key,chinese(),true,false,false));
+        }
+    }
+    #[test]
+    fn english_ascii_and_alternate_layouts_keep_fast_typing() {
+        for context in [PhoneticChordContext{native_chinese:false,..chinese()},
+            PhoneticChordContext{ascii_composition:true,..chinese()},
+            PhoneticChordContext{standard_layout:false,..chinese()}] {
+            assert!(!can_start_phonetic_safe_chord(0x52,context,true,false,false));
+        }
+    }
+    #[test]
+    fn released_f_unmapped_keys_repeats_and_shortcuts_never_start_a_chord() {
+        assert!(!can_start_phonetic_safe_chord(0x52,PhoneticChordContext{f_is_down:false,..chinese()},true,false,false));
+        assert!(!can_start_phonetic_safe_chord(0x52,chinese(),false,false,false));
+        assert!(!can_start_phonetic_safe_chord(0x52,chinese(),true,true,false));
+        assert!(!can_start_phonetic_safe_chord(0x52,chinese(),true,false,true));
     }
 }

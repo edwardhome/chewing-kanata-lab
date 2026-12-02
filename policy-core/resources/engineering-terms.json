@@ -1128,7 +1128,8 @@
       "sources": [
         "report-row:5.14",
         "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt"
-      ]
+      ],
+      "exact_only": true
     },
     {
       "id": "5.15.1",
@@ -1178,7 +1179,8 @@
       ],
       "zh_aliases": [
         "二氧化矽"
-      ]
+      ],
+      "exact_only": true
     },
     {
       "id": "5.18.1",
@@ -1194,7 +1196,8 @@
       "sources": [
         "report-row:5.18",
         "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt"
-      ]
+      ],
+      "exact_only": true
     },
     {
       "id": "5.19.1",
@@ -1210,7 +1213,8 @@
       "sources": [
         "report-row:5.19",
         "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt"
-      ]
+      ],
+      "exact_only": true
     },
     {
       "id": "5.20.1",
@@ -1226,7 +1230,8 @@
       "sources": [
         "report-row:5.20",
         "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt"
-      ]
+      ],
+      "exact_only": true
     },
     {
       "id": "5.21.1",
@@ -1242,7 +1247,8 @@
       "sources": [
         "report-row:5.21",
         "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt"
-      ]
+      ],
+      "exact_only": true
     },
     {
       "id": "5.22.1",
@@ -1258,7 +1264,8 @@
       "sources": [
         "report-row:5.22",
         "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt"
-      ]
+      ],
+      "exact_only": true
     },
     {
       "id": "5.23.1",
@@ -1274,7 +1281,8 @@
       "sources": [
         "report-row:5.23",
         "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt"
-      ]
+      ],
+      "exact_only": true
     },
     {
       "id": "5.24.1",
@@ -1320,7 +1328,8 @@
       "sources": [
         "report-row:5.26",
         "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt"
-      ]
+      ],
+      "exact_only": true
     },
     {
       "id": "5.27.1",
@@ -1336,7 +1345,8 @@
       "sources": [
         "report-row:5.27",
         "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt"
-      ]
+      ],
+      "exact_only": true
     },
     {
       "id": "5.28.1",
@@ -1367,7 +1377,8 @@
       "sources": [
         "report-row:5.29",
         "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt"
-      ]
+      ],
+      "exact_only": true
     },
     {
       "id": "5.30.1",
@@ -1383,7 +1394,8 @@
       "sources": [
         "report-row:5.30",
         "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt"
-      ]
+      ],
+      "exact_only": true
     },
     {
       "id": "5.31.1",
@@ -1399,7 +1411,8 @@
       "sources": [
         "report-row:5.31",
         "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt"
-      ]
+      ],
+      "exact_only": true
     },
     {
       "id": "5.32.1",
@@ -1417,7 +1430,8 @@
       "sources": [
         "report-row:5.32",
         "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt"
-      ]
+      ],
+      "exact_only": true
     },
     {
       "id": "5.33.1",
@@ -1450,7 +1464,8 @@
       "sources": [
         "report-row:5.34",
         "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt"
-      ]
+      ],
+      "exact_only": true
     },
     {
       "id": "5.35.1",
@@ -1466,7 +1481,8 @@
       "sources": [
         "report-row:5.35",
         "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt"
-      ]
+      ],
+      "exact_only": true
     },
     {
       "id": "5.36.1",
@@ -1482,7 +1498,8 @@
       "sources": [
         "report-row:5.36",
         "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt"
-      ]
+      ],
+      "exact_only": true
     },
     {
       "id": "5.37.1",
@@ -1498,7 +1515,8 @@
       "sources": [
         "report-row:5.37",
         "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt"
-      ]
+      ],
+      "exact_only": true
     },
     {
       "id": "5.38.1",
@@ -1514,7 +1532,8 @@
       "sources": [
         "report-row:5.38",
         "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt"
-      ]
+      ],
+      "exact_only": true
     },
     {
       "id": "5.39.1",
@@ -1547,7 +1566,8 @@
       ],
       "zh_aliases": [
         "水"
-      ]
+      ],
+      "exact_only": true
     },
     {
       "id": "5.40.1",
@@ -1566,7 +1586,8 @@
       ],
       "zh_aliases": [
         "過氧化氫"
-      ]
+      ],
+      "exact_only": true
     },
     {
       "id": "5.41.1",
@@ -1630,7 +1651,8 @@
       "sources": [
         "report-row:5.43",
         "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt"
-      ]
+      ],
+      "exact_only": true
     },
     {
       "id": "5.44.1",
@@ -1646,7 +1668,8 @@
       "sources": [
         "report-row:5.44",
         "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt"
-      ]
+      ],
+      "exact_only": true
     },
     {
       "id": "5.45.1",
@@ -1662,7 +1685,8 @@
       "sources": [
         "report-row:5.45",
         "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt"
-      ]
+      ],
+      "exact_only": true
     },
     {
       "id": "5.46.1",
@@ -1678,7 +1702,1032 @@
       "sources": [
         "report-row:5.46",
         "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "english.alphabet.a",
+      "category": "english_alphabet",
+      "aliases": [
+        "a",
+        "A"
+      ],
+      "outputs": [
+        "a",
+        "A"
+      ],
+      "annotation": "英文字母 A",
+      "sources": [
+        "project-curated:ASCII-Latin-alphabet"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "english.alphabet.b",
+      "category": "english_alphabet",
+      "aliases": [
+        "b",
+        "B"
+      ],
+      "outputs": [
+        "b",
+        "B"
+      ],
+      "annotation": "英文字母 B",
+      "sources": [
+        "project-curated:ASCII-Latin-alphabet"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "english.alphabet.c",
+      "category": "english_alphabet",
+      "aliases": [
+        "c",
+        "C"
+      ],
+      "outputs": [
+        "c",
+        "C"
+      ],
+      "annotation": "英文字母 C",
+      "sources": [
+        "project-curated:ASCII-Latin-alphabet"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "english.alphabet.d",
+      "category": "english_alphabet",
+      "aliases": [
+        "d",
+        "D"
+      ],
+      "outputs": [
+        "d",
+        "D"
+      ],
+      "annotation": "英文字母 D",
+      "sources": [
+        "project-curated:ASCII-Latin-alphabet"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "english.alphabet.e",
+      "category": "english_alphabet",
+      "aliases": [
+        "e",
+        "E"
+      ],
+      "outputs": [
+        "e",
+        "E"
+      ],
+      "annotation": "英文字母 E",
+      "sources": [
+        "project-curated:ASCII-Latin-alphabet"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "english.alphabet.f",
+      "category": "english_alphabet",
+      "aliases": [
+        "f",
+        "F"
+      ],
+      "outputs": [
+        "f",
+        "F"
+      ],
+      "annotation": "英文字母 F",
+      "sources": [
+        "project-curated:ASCII-Latin-alphabet"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "english.alphabet.g",
+      "category": "english_alphabet",
+      "aliases": [
+        "g",
+        "G"
+      ],
+      "outputs": [
+        "g",
+        "G"
+      ],
+      "annotation": "英文字母 G",
+      "sources": [
+        "project-curated:ASCII-Latin-alphabet"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "english.alphabet.h",
+      "category": "english_alphabet",
+      "aliases": [
+        "h",
+        "H"
+      ],
+      "outputs": [
+        "h",
+        "H"
+      ],
+      "annotation": "英文字母 H",
+      "sources": [
+        "project-curated:ASCII-Latin-alphabet"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "english.alphabet.i",
+      "category": "english_alphabet",
+      "aliases": [
+        "i",
+        "I"
+      ],
+      "outputs": [
+        "i",
+        "I"
+      ],
+      "annotation": "英文字母 I",
+      "sources": [
+        "project-curated:ASCII-Latin-alphabet"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "english.alphabet.j",
+      "category": "english_alphabet",
+      "aliases": [
+        "j",
+        "J"
+      ],
+      "outputs": [
+        "j",
+        "J"
+      ],
+      "annotation": "英文字母 J",
+      "sources": [
+        "project-curated:ASCII-Latin-alphabet"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "english.alphabet.k",
+      "category": "english_alphabet",
+      "aliases": [
+        "k",
+        "K"
+      ],
+      "outputs": [
+        "k",
+        "K"
+      ],
+      "annotation": "英文字母 K",
+      "sources": [
+        "project-curated:ASCII-Latin-alphabet"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "english.alphabet.l",
+      "category": "english_alphabet",
+      "aliases": [
+        "l",
+        "L"
+      ],
+      "outputs": [
+        "l",
+        "L"
+      ],
+      "annotation": "英文字母 L",
+      "sources": [
+        "project-curated:ASCII-Latin-alphabet"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "english.alphabet.m",
+      "category": "english_alphabet",
+      "aliases": [
+        "m",
+        "M"
+      ],
+      "outputs": [
+        "m",
+        "M"
+      ],
+      "annotation": "英文字母 M",
+      "sources": [
+        "project-curated:ASCII-Latin-alphabet"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "english.alphabet.n",
+      "category": "english_alphabet",
+      "aliases": [
+        "n",
+        "N"
+      ],
+      "outputs": [
+        "n",
+        "N"
+      ],
+      "annotation": "英文字母 N",
+      "sources": [
+        "project-curated:ASCII-Latin-alphabet"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "english.alphabet.o",
+      "category": "english_alphabet",
+      "aliases": [
+        "o",
+        "O"
+      ],
+      "outputs": [
+        "o",
+        "O"
+      ],
+      "annotation": "英文字母 O",
+      "sources": [
+        "project-curated:ASCII-Latin-alphabet"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "english.alphabet.p",
+      "category": "english_alphabet",
+      "aliases": [
+        "p",
+        "P"
+      ],
+      "outputs": [
+        "p",
+        "P"
+      ],
+      "annotation": "英文字母 P",
+      "sources": [
+        "project-curated:ASCII-Latin-alphabet"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "english.alphabet.q",
+      "category": "english_alphabet",
+      "aliases": [
+        "q",
+        "Q"
+      ],
+      "outputs": [
+        "q",
+        "Q"
+      ],
+      "annotation": "英文字母 Q",
+      "sources": [
+        "project-curated:ASCII-Latin-alphabet"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "english.alphabet.r",
+      "category": "english_alphabet",
+      "aliases": [
+        "r",
+        "R"
+      ],
+      "outputs": [
+        "r",
+        "R"
+      ],
+      "annotation": "英文字母 R",
+      "sources": [
+        "project-curated:ASCII-Latin-alphabet"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "english.alphabet.s",
+      "category": "english_alphabet",
+      "aliases": [
+        "s",
+        "S"
+      ],
+      "outputs": [
+        "s",
+        "S"
+      ],
+      "annotation": "英文字母 S",
+      "sources": [
+        "project-curated:ASCII-Latin-alphabet"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "english.alphabet.t",
+      "category": "english_alphabet",
+      "aliases": [
+        "t",
+        "T"
+      ],
+      "outputs": [
+        "t",
+        "T"
+      ],
+      "annotation": "英文字母 T",
+      "sources": [
+        "project-curated:ASCII-Latin-alphabet"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "english.alphabet.u",
+      "category": "english_alphabet",
+      "aliases": [
+        "u",
+        "U"
+      ],
+      "outputs": [
+        "u",
+        "U"
+      ],
+      "annotation": "英文字母 U",
+      "sources": [
+        "project-curated:ASCII-Latin-alphabet"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "english.alphabet.v",
+      "category": "english_alphabet",
+      "aliases": [
+        "v",
+        "V"
+      ],
+      "outputs": [
+        "v",
+        "V"
+      ],
+      "annotation": "英文字母 V",
+      "sources": [
+        "project-curated:ASCII-Latin-alphabet"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "english.alphabet.w",
+      "category": "english_alphabet",
+      "aliases": [
+        "w",
+        "W"
+      ],
+      "outputs": [
+        "w",
+        "W"
+      ],
+      "annotation": "英文字母 W",
+      "sources": [
+        "project-curated:ASCII-Latin-alphabet"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "english.alphabet.x",
+      "category": "english_alphabet",
+      "aliases": [
+        "x",
+        "X"
+      ],
+      "outputs": [
+        "x",
+        "X"
+      ],
+      "annotation": "英文字母 X",
+      "sources": [
+        "project-curated:ASCII-Latin-alphabet"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "english.alphabet.y",
+      "category": "english_alphabet",
+      "aliases": [
+        "y",
+        "Y"
+      ],
+      "outputs": [
+        "y",
+        "Y"
+      ],
+      "annotation": "英文字母 Y",
+      "sources": [
+        "project-curated:ASCII-Latin-alphabet"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "english.alphabet.z",
+      "category": "english_alphabet",
+      "aliases": [
+        "z",
+        "Z"
+      ],
+      "outputs": [
+        "z",
+        "Z"
+      ],
+      "annotation": "英文字母 Z",
+      "sources": [
+        "project-curated:ASCII-Latin-alphabet"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "english.word.input",
+      "category": "engineering_english",
+      "aliases": [
+        "input"
+      ],
+      "outputs": [
+        "input"
+      ],
+      "annotation": "輸入",
+      "sources": [
+        "project-curated:common-engineering-vocabulary"
       ]
+    },
+    {
+      "id": "english.word.output",
+      "category": "engineering_english",
+      "aliases": [
+        "output"
+      ],
+      "outputs": [
+        "output"
+      ],
+      "annotation": "輸出",
+      "sources": [
+        "project-curated:common-engineering-vocabulary"
+      ]
+    },
+    {
+      "id": "english.word.signal",
+      "category": "engineering_english",
+      "aliases": [
+        "signal"
+      ],
+      "outputs": [
+        "signal"
+      ],
+      "annotation": "訊號",
+      "sources": [
+        "project-curated:common-engineering-vocabulary"
+      ]
+    },
+    {
+      "id": "english.word.voltage",
+      "category": "engineering_english",
+      "aliases": [
+        "voltage"
+      ],
+      "outputs": [
+        "voltage"
+      ],
+      "annotation": "電壓",
+      "sources": [
+        "project-curated:common-engineering-vocabulary"
+      ]
+    },
+    {
+      "id": "english.word.current",
+      "category": "engineering_english",
+      "aliases": [
+        "current"
+      ],
+      "outputs": [
+        "current"
+      ],
+      "annotation": "電流",
+      "sources": [
+        "project-curated:common-engineering-vocabulary"
+      ]
+    },
+    {
+      "id": "english.word.power",
+      "category": "engineering_english",
+      "aliases": [
+        "power"
+      ],
+      "outputs": [
+        "power"
+      ],
+      "annotation": "功率",
+      "sources": [
+        "project-curated:common-engineering-vocabulary"
+      ]
+    },
+    {
+      "id": "english.word.frequency",
+      "category": "engineering_english",
+      "aliases": [
+        "frequency"
+      ],
+      "outputs": [
+        "frequency"
+      ],
+      "annotation": "頻率",
+      "sources": [
+        "project-curated:common-engineering-vocabulary"
+      ]
+    },
+    {
+      "id": "english.word.temperature",
+      "category": "engineering_english",
+      "aliases": [
+        "temperature"
+      ],
+      "outputs": [
+        "temperature"
+      ],
+      "annotation": "溫度",
+      "sources": [
+        "project-curated:common-engineering-vocabulary"
+      ]
+    },
+    {
+      "id": "english.word.pressure",
+      "category": "engineering_english",
+      "aliases": [
+        "pressure"
+      ],
+      "outputs": [
+        "pressure"
+      ],
+      "annotation": "壓力",
+      "sources": [
+        "project-curated:common-engineering-vocabulary"
+      ]
+    },
+    {
+      "id": "english.word.sensor",
+      "category": "engineering_english",
+      "aliases": [
+        "sensor"
+      ],
+      "outputs": [
+        "sensor"
+      ],
+      "annotation": "感測器",
+      "sources": [
+        "project-curated:common-engineering-vocabulary"
+      ]
+    },
+    {
+      "id": "english.word.device",
+      "category": "engineering_english",
+      "aliases": [
+        "device"
+      ],
+      "outputs": [
+        "device"
+      ],
+      "annotation": "裝置",
+      "sources": [
+        "project-curated:common-engineering-vocabulary"
+      ]
+    },
+    {
+      "id": "english.word.circuit",
+      "category": "engineering_english",
+      "aliases": [
+        "circuit"
+      ],
+      "outputs": [
+        "circuit"
+      ],
+      "annotation": "電路",
+      "sources": [
+        "project-curated:common-engineering-vocabulary"
+      ]
+    },
+    {
+      "id": "english.word.resistor",
+      "category": "engineering_english",
+      "aliases": [
+        "resistor"
+      ],
+      "outputs": [
+        "resistor"
+      ],
+      "annotation": "電阻器",
+      "sources": [
+        "project-curated:common-engineering-vocabulary"
+      ]
+    },
+    {
+      "id": "english.word.capacitor",
+      "category": "engineering_english",
+      "aliases": [
+        "capacitor"
+      ],
+      "outputs": [
+        "capacitor"
+      ],
+      "annotation": "電容器",
+      "sources": [
+        "project-curated:common-engineering-vocabulary"
+      ]
+    },
+    {
+      "id": "english.word.inductor",
+      "category": "engineering_english",
+      "aliases": [
+        "inductor"
+      ],
+      "outputs": [
+        "inductor"
+      ],
+      "annotation": "電感器",
+      "sources": [
+        "project-curated:common-engineering-vocabulary"
+      ]
+    },
+    {
+      "id": "english.word.transistor",
+      "category": "engineering_english",
+      "aliases": [
+        "transistor"
+      ],
+      "outputs": [
+        "transistor"
+      ],
+      "annotation": "電晶體",
+      "sources": [
+        "project-curated:common-engineering-vocabulary"
+      ]
+    },
+    {
+      "id": "english.word.amplifier",
+      "category": "engineering_english",
+      "aliases": [
+        "amplifier"
+      ],
+      "outputs": [
+        "amplifier"
+      ],
+      "annotation": "放大器",
+      "sources": [
+        "project-curated:common-engineering-vocabulary"
+      ]
+    },
+    {
+      "id": "english.word.filter",
+      "category": "engineering_english",
+      "aliases": [
+        "filter"
+      ],
+      "outputs": [
+        "filter"
+      ],
+      "annotation": "濾波器",
+      "sources": [
+        "project-curated:common-engineering-vocabulary"
+      ]
+    },
+    {
+      "id": "english.word.sample",
+      "category": "engineering_english",
+      "aliases": [
+        "sample"
+      ],
+      "outputs": [
+        "sample"
+      ],
+      "annotation": "樣本",
+      "sources": [
+        "project-curated:common-engineering-vocabulary"
+      ]
+    },
+    {
+      "id": "english.word.measurement",
+      "category": "engineering_english",
+      "aliases": [
+        "measurement"
+      ],
+      "outputs": [
+        "measurement"
+      ],
+      "annotation": "量測",
+      "sources": [
+        "project-curated:common-engineering-vocabulary"
+      ]
+    },
+    {
+      "id": "english.word.calibration",
+      "category": "engineering_english",
+      "aliases": [
+        "calibration"
+      ],
+      "outputs": [
+        "calibration"
+      ],
+      "annotation": "校正",
+      "sources": [
+        "project-curated:common-engineering-vocabulary"
+      ]
+    },
+    {
+      "id": "english.word.simulation",
+      "category": "engineering_english",
+      "aliases": [
+        "simulation"
+      ],
+      "outputs": [
+        "simulation"
+      ],
+      "annotation": "模擬",
+      "sources": [
+        "project-curated:common-engineering-vocabulary"
+      ]
+    },
+    {
+      "id": "english.word.parameter",
+      "category": "engineering_english",
+      "aliases": [
+        "parameter"
+      ],
+      "outputs": [
+        "parameter"
+      ],
+      "annotation": "參數",
+      "sources": [
+        "project-curated:common-engineering-vocabulary"
+      ]
+    },
+    {
+      "id": "english.word.configuration",
+      "category": "engineering_english",
+      "aliases": [
+        "configuration"
+      ],
+      "outputs": [
+        "configuration"
+      ],
+      "annotation": "設定",
+      "sources": [
+        "project-curated:common-engineering-vocabulary"
+      ]
+    },
+    {
+      "id": "english.abbreviation.adc",
+      "category": "engineering_english",
+      "aliases": [
+        "adc",
+        "ADC"
+      ],
+      "outputs": [
+        "ADC"
+      ],
+      "annotation": "類比數位轉換器",
+      "sources": [
+        "project-curated:common-engineering-abbreviations"
+      ]
+    },
+    {
+      "id": "english.abbreviation.dac",
+      "category": "engineering_english",
+      "aliases": [
+        "dac",
+        "DAC"
+      ],
+      "outputs": [
+        "DAC"
+      ],
+      "annotation": "數位類比轉換器",
+      "sources": [
+        "project-curated:common-engineering-abbreviations"
+      ]
+    },
+    {
+      "id": "english.abbreviation.cpu",
+      "category": "engineering_english",
+      "aliases": [
+        "cpu",
+        "CPU"
+      ],
+      "outputs": [
+        "CPU"
+      ],
+      "annotation": "中央處理器",
+      "sources": [
+        "project-curated:common-engineering-abbreviations"
+      ]
+    },
+    {
+      "id": "english.abbreviation.gpu",
+      "category": "engineering_english",
+      "aliases": [
+        "gpu",
+        "GPU"
+      ],
+      "outputs": [
+        "GPU"
+      ],
+      "annotation": "圖形處理器",
+      "sources": [
+        "project-curated:common-engineering-abbreviations"
+      ]
+    },
+    {
+      "id": "english.abbreviation.ram",
+      "category": "engineering_english",
+      "aliases": [
+        "ram",
+        "RAM"
+      ],
+      "outputs": [
+        "RAM"
+      ],
+      "annotation": "隨機存取記憶體",
+      "sources": [
+        "project-curated:common-engineering-abbreviations"
+      ]
+    },
+    {
+      "id": "english.abbreviation.rom",
+      "category": "engineering_english",
+      "aliases": [
+        "rom",
+        "ROM"
+      ],
+      "outputs": [
+        "ROM"
+      ],
+      "annotation": "唯讀記憶體",
+      "sources": [
+        "project-curated:common-engineering-abbreviations"
+      ]
+    },
+    {
+      "id": "english.abbreviation.uart",
+      "category": "engineering_english",
+      "aliases": [
+        "uart",
+        "UART"
+      ],
+      "outputs": [
+        "UART"
+      ],
+      "annotation": "通用非同步收發器",
+      "sources": [
+        "project-curated:common-engineering-abbreviations"
+      ]
+    },
+    {
+      "id": "english.abbreviation.spi",
+      "category": "engineering_english",
+      "aliases": [
+        "spi",
+        "SPI"
+      ],
+      "outputs": [
+        "SPI"
+      ],
+      "annotation": "序列周邊介面",
+      "sources": [
+        "project-curated:common-engineering-abbreviations"
+      ]
+    },
+    {
+      "id": "chemical.common.ch4",
+      "category": "materials",
+      "aliases": [
+        "CH4"
+      ],
+      "outputs": [
+        "CH₄",
+        "CH4"
+      ],
+      "annotation": "甲烷",
+      "sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/Methane"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "chemical.common.co2",
+      "category": "materials",
+      "aliases": [
+        "CO2"
+      ],
+      "outputs": [
+        "CO₂",
+        "CO2"
+      ],
+      "annotation": "二氧化碳",
+      "sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/280"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "chemical.common.h2",
+      "category": "materials",
+      "aliases": [
+        "H2"
+      ],
+      "outputs": [
+        "H₂",
+        "H2"
+      ],
+      "annotation": "氫氣",
+      "sources": [
+        "https://www.semi.org/sites/semi.org/files/2019-10/AUX030-00-0519.pdf"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "chemical.common.n2",
+      "category": "materials",
+      "aliases": [
+        "N2"
+      ],
+      "outputs": [
+        "N₂",
+        "N2"
+      ],
+      "annotation": "氮氣",
+      "sources": [
+        "https://www.semi.org/sites/semi.org/files/2019-10/AUX030-00-0519.pdf"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "chemical.common.o2",
+      "category": "materials",
+      "aliases": [
+        "O2"
+      ],
+      "outputs": [
+        "O₂",
+        "O2"
+      ],
+      "annotation": "氧氣",
+      "sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/O2"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "chemical.common.nacl",
+      "category": "materials",
+      "aliases": [
+        "NaCl"
+      ],
+      "outputs": [
+        "NaCl"
+      ],
+      "annotation": "氯化鈉",
+      "sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/5234"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "chemical.common.naoh",
+      "category": "materials",
+      "aliases": [
+        "NaOH"
+      ],
+      "outputs": [
+        "NaOH"
+      ],
+      "annotation": "氫氧化鈉",
+      "sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/Sodium-hydroxide"
+      ],
+      "exact_only": true
+    },
+    {
+      "id": "chemical.common.caco3",
+      "category": "materials",
+      "aliases": [
+        "CaCO3"
+      ],
+      "outputs": [
+        "CaCO₃",
+        "CaCO3"
+      ],
+      "annotation": "碳酸鈣",
+      "sources": [
+        "https://pubchem.ncbi.nlm.nih.gov/compound/Calcium-carbonate"
+      ],
+      "exact_only": true
     }
   ]
 }

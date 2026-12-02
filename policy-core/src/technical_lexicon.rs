@@ -172,6 +172,12 @@ impl TechnicalLexicon {
     }
 
     pub fn candidate_items(&self, prefix: &str) -> Vec<TechnicalCandidate> {
+        // Single letters offer only explicit alphabet case alternatives, never
+        // one-letter prefix expansion into words or chemical formulas.
+        if prefix.len() == 1 && prefix.bytes().all(|b| b.is_ascii_alphabetic()) {
+            return EngineeringLexicon::bundled().matches(prefix).0.into_iter()
+                .filter(|candidate| candidate.text != prefix).collect();
+        }
         if !(2..=64).contains(&prefix.len()) || !prefix.bytes().all(|b| (33..=126).contains(&b)) {
             return vec![];
         }
@@ -194,6 +200,7 @@ impl TechnicalLexicon {
             .filter(|c| seen.insert(c.text.clone())).take(8).collect()
     }
 
+    /// Explicit conversion lookup only: do not call from native Chinese selection.
     /// Exact whole-composition lookup, never substring or annotation matching.
     /// Original/native candidates are retained by the caller; no result is auto-selected.
     pub fn chinese_candidate_items(&self, composition: &str) -> Vec<TechnicalCandidate> {
@@ -284,8 +291,8 @@ Invalid line with multiple items
         let comps = lexicon.completions("stm");
         assert_eq!(comps, vec!["STM32"]);
 
-        // 單字元不觸發補全
-        assert!(lexicon.completions("p").is_empty());
+        // 單字元只提供明確大小寫候選，不展開單字
+        assert_eq!(lexicon.completions("p"), ["P"]);
 
         // 完全相同不列出
         assert!(!lexicon.completions("FPGA").contains(&"FPGA".to_string()));
@@ -295,7 +302,8 @@ Invalid line with multiple items
         assert!(comps_i2c.contains(&"I²C".to_string()));
 
         let comps_sio = lexicon.completions("sio");
-        assert!(comps_sio.contains(&"SiO₂".to_string()));
+        assert!(!comps_sio.contains(&"SiO₂".to_string()));
+        assert!(lexicon.completions("sio2").contains(&"SiO₂".to_string()));
 
         let comps_wifi = lexicon.completions("wifi");
         assert!(comps_wifi.contains(&"Wi-Fi".to_string()));

@@ -27,6 +27,8 @@ struct Term {
     category: String,
     aliases: Vec<String>,
     #[serde(default)]
+    exact_only: bool,
+    #[serde(default)]
     zh_aliases: Vec<String>,
     outputs: Vec<String>,
     annotation: String,
@@ -61,7 +63,7 @@ impl EngineeringLexicon {
                 && safe_output(&t.annotation) && !t.sources.is_empty()
                 && crate::user_engineering::valid_zh_aliases(&t.zh_aliases)
                 && (1..=16).contains(&t.aliases.len()) && t.aliases.iter().all(|a| {
-                    (2..=64).contains(&a.len()) && a.bytes().all(|b| (33..=126).contains(&b))
+                    ((2..=64).contains(&a.len()) || (t.category == "english_alphabet" && t.exact_only && a.len() == 1 && a.bytes().all(|b| b.is_ascii_alphabetic()))) && a.bytes().all(|b| (33..=126).contains(&b))
                 }) && (1..=8).contains(&t.outputs.len()) && t.outputs.iter().all(|s| safe_output(s))
         }) { return Self::default(); }
         Self { terms: catalog.terms }
@@ -79,7 +81,7 @@ impl EngineeringLexicon {
     /// Exact matches precede prefixes; two-character aliases only match exactly.
     /// Preserve reviewed Unicode/ASCII output order and never normalize the output.
     pub fn matches(&self, query: &str) -> (Vec<TechnicalCandidate>, Vec<TechnicalCandidate>) {
-        if !(2..=64).contains(&query.len()) || !query.bytes().all(|b| (33..=126).contains(&b)) {
+        if !(1..=64).contains(&query.len()) || !query.bytes().all(|b| (33..=126).contains(&b)) {
             return (vec![], vec![]);
         }
         let lower = query.to_ascii_lowercase();
@@ -87,7 +89,7 @@ impl EngineeringLexicon {
         let mut prefix = vec![];
         for t in &self.terms {
             if t.aliases.iter().any(|a| a.eq_ignore_ascii_case(query)) { exact.push(t); }
-            else if query.len() >= 3 && t.aliases.iter().any(|a| a.to_ascii_lowercase().starts_with(&lower)) { prefix.push(t); }
+            else if !t.exact_only && query.len() >= 3 && t.aliases.iter().any(|a| a.to_ascii_lowercase().starts_with(&lower)) { prefix.push(t); }
         }
         let collect = |mut terms: Vec<&Term>, full: bool| {
             terms.truncate(64);
@@ -106,7 +108,7 @@ mod tests {
     #[test]
     fn reviewed_catalog_loads_with_sources() {
         let l = EngineeringLexicon::bundled();
-        assert_eq!(l.terms.len(), 104);
+        assert_eq!(l.terms.len(), 170);
         assert!(l.terms.iter().all(|t| !t.sources.is_empty()));
     }
     #[test]
@@ -121,7 +123,7 @@ mod tests {
         let (water, longer) = lexicon.matches("H2O");
         assert_eq!(water.iter().map(|c| c.text.as_str()).collect::<Vec<_>>(), ["H₂O", "H2O"]);
         assert_eq!(water[0].annotation.as_deref(), Some("水"));
-        assert!(longer.iter().any(|c| c.text == "H₂O₂"));
+        assert!(!longer.iter().any(|c| c.text == "H₂O₂"));
         let (peroxide, _) = lexicon.matches("H2O2");
         assert_eq!(peroxide.iter().map(|c| c.text.as_str()).collect::<Vec<_>>(), ["H₂O₂", "H2O2"]);
         assert_eq!(crate::technical_lexicon::TechnicalLexicon::default().completions("H2O")[0], "H₂O");
@@ -130,7 +132,8 @@ mod tests {
     fn two_characters_require_exact_alias() {
         let (exact, prefix) = EngineeringLexicon::bundled().matches("i2");
         assert!(exact.is_empty() && prefix.is_empty());
-        assert!(!EngineeringLexicon::bundled().matches("sio").1.is_empty());
+        assert!(EngineeringLexicon::bundled().matches("sio").1.is_empty());
+        assert!(!EngineeringLexicon::bundled().matches("mos").1.is_empty());
     }
     #[test]
     fn reject_malformed_duplicate_or_unsafe_catalog() {
