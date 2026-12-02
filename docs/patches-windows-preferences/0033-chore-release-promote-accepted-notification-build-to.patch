@@ -1,0 +1,111 @@
+From 94e1c2f071452b2b55c66a8c73df5adb2a2dd4ee Mon Sep 17 00:00:00 2001
+From: Defu Chen <edward61221@gmail.com>
+Date: Wed, 2 Dec 2026 18:31:20 +0800
+Subject: [PATCH] chore(release): promote accepted notification build to 1.3.2
+
+---
+ package-lock.json         | 4 ++--
+ package.json              | 2 +-
+ src-tauri/Cargo.lock      | 4 ++--
+ src-tauri/Cargo.toml      | 2 +-
+ src-tauri/tauri.conf.json | 2 +-
+ src/version.tsx           | 4 ++--
+ 6 files changed, 9 insertions(+), 9 deletions(-)
+
+diff --git a/package-lock.json b/package-lock.json
+index cb08dd9..a32bb4f 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1,12 +1,12 @@
+ {
+   "name": "chewing-preferences",
+-  "version": "1.3.2-preview.position.1",
++  "version": "1.3.2",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+       "name": "chewing-preferences",
+-      "version": "1.3.2-preview.position.1",
++      "version": "1.3.2",
+       "dependencies": {
+         "@fluentui/react-components": "^9.70.0",
+         "@fluentui/react-icons": "^2.0.323",
+diff --git a/package.json b/package.json
+index 1ef1b37..06670c1 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "chewing-preferences",
+   "private": true,
+-  "version": "1.3.2-preview.position.1",
++  "version": "1.3.2",
+   "type": "module",
+   "scripts": {
+     "dev": "vite",
+diff --git a/src-tauri/Cargo.lock b/src-tauri/Cargo.lock
+index 3e05aca..d5532e9 100644
+--- a/src-tauri/Cargo.lock
++++ b/src-tauri/Cargo.lock
+@@ -514,7 +514,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "chewing-preferences"
+-version = "1.3.2-preview.position.1"
++version = "1.3.2"
+ dependencies = [
+  "chewing-policy-core",
+  "chewing_tip_core",
+@@ -538,7 +538,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "chewing_tip_core"
+-version = "1.3.2-preview.position.1"
++version = "1.3.2"
+ dependencies = [
+  "base64 0.22.1",
+  "base64-serde",
+diff --git a/src-tauri/Cargo.toml b/src-tauri/Cargo.toml
+index d52a7e3..6bb6ac7 100644
+--- a/src-tauri/Cargo.toml
++++ b/src-tauri/Cargo.toml
+@@ -4,7 +4,7 @@
+ 
+ [package]
+ name = "chewing-preferences"
+-version = "1.3.2-preview.position.1"
++version = "1.3.2"
+ edition = "2024"
+ license = "GPL-3.0-or-later"
+ 
+diff --git a/src-tauri/tauri.conf.json b/src-tauri/tauri.conf.json
+index 53c8fb1..24fb3d2 100644
+--- a/src-tauri/tauri.conf.json
++++ b/src-tauri/tauri.conf.json
+@@ -1,7 +1,7 @@
+ {
+   "$schema": "https://schema.tauri.app/config/2",
+   "productName": "AI新酷音設定",
+-  "version": "1.3.2-preview.position.1",
++  "version": "1.3.2",
+   "identifier": "org.aichewing.preferences",
+   "build": {
+     "beforeDevCommand": "npm run dev",
+diff --git a/src/version.tsx b/src/version.tsx
+index 3df4262..0261691 100644
+--- a/src/version.tsx
++++ b/src/version.tsx
+@@ -3,7 +3,7 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ 
+ const version = {
+-  productVersion: "1.3.2-preview.position.1",
+-  buildDate: "2026-12-02T00:00:00+08:00",
++  productVersion: "1.3.2",
++  buildDate: "2026-12-02T18:31:07+08:00",
+ };
+ export default version;
+-- 
+2.54.0 (Apple Git-157)
+

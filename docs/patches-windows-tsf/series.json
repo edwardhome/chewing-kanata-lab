@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "baseline": "053d31ba10c089ae98508dd4a908ac2c2be3cb49",
-  "tree": "0651bf52c10fedfc1309936f8a893e65b69e4cba",
+  "tree": "e4f17d8f013408563f3fb4f06a12bf46cd9474dd",
   "patches": [
     {
       "file": "0001-feat-tip-embed-Kanata-number-layer-and-fix-context-m.patch",
@@ -234,7 +234,11 @@
     {
       "file": "0058-fix-ui-release-lifecycle-reads-before-reentrant-focu.patch",
       "sha256": "4702beb55731f5d2216dff038abbef23c4bc5222eb7349a547a9e395c3d07424"
+    },
+    {
+      "file": "0059-chore-release-promote-accepted-notification-build-to.patch",
+      "sha256": "c32698e7b120427497db0f9357aede5c1656f65aa8fb1bd92c02a2f01b2c6438"
     }
   ],
-  "native_commit": "467cbc4c43e0d9958eca3e6f33966d11ccd8b1b1"
+  "native_commit": "f192c2b9e0b85c8fb01d5a80441d5c63a168b972"
 }

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "baseline": "141a10aa9e822ec4511b4bf47c21691c51ad6775",
-  "tree": "ec18e433bc15596d86e59291bc51ce92551a26f5",
-  "preferences_commit": "06b62892c5468d31db4e3056331de1a5fb73a5f4",
+  "tree": "2c4ae9aeecfbc135a13aa153334127ebbda396e3",
+  "preferences_commit": "94e1c2f071452b2b55c66a8c73df5adb2a2dd4ee",
   "patches": [
     {
       "file": "0001-fix-preferences-restore-native-settings.patch",
@@ -131,6 +131,10 @@
     {
       "file": "0032-build-ui-align-shared-crate-version-in-preview-lockf.patch",
       "sha256": "c627d2aa2c4846c861e9eee37721c5e8cb934075fcb20a686908f4fe4b83c821"
+    },
+    {
+      "file": "0033-chore-release-promote-accepted-notification-build-to.patch",
+      "sha256": "cd06369f770ca1b98a6945a5e00ec8bb58489c36faf579b7caf2d5aa15f3aca4"
     }
   ]
 }
