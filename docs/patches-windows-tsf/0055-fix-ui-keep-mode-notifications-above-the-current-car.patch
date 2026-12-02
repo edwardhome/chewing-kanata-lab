@@ -1,0 +1,586 @@
+From a8ff69cc8a9923e5c6bb30c691ad440c537b22a3 Mon Sep 17 00:00:00 2001
+From: Defu Chen <edward61221@gmail.com>
+Date: Wed, 2 Dec 2026 17:44:33 +0800
+Subject: [PATCH 55/58] fix(ui): keep mode notifications above the current
+ caret
+
+---
+ Cargo.lock                                    |   8 +-
+ Cargo.toml                                    |   2 +-
+ tip/rc/version.rc                             |  14 +-
+ tip/src/text_service/chewing.rs               |   9 +-
+ tip/src/text_service/ui_elements/mod.rs       |   1 +
+ .../text_service/ui_elements/notification.rs  | 198 +++++++++++++-----
+ .../ui_elements/notification_position.rs      | 141 +++++++++++++
+ 7 files changed, 300 insertions(+), 73 deletions(-)
+ create mode 100644 tip/src/text_service/ui_elements/notification_position.rs
+
+diff --git a/Cargo.lock b/Cargo.lock
+index 7bf6a16..a98df23 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -328,7 +328,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "chewing_tip"
+-version = "1.3.1"
++version = "1.3.2-preview.position.1"
+ dependencies = [
+  "anyhow",
+  "cc",
+@@ -352,7 +352,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "chewing_tip_core"
+-version = "1.3.1"
++version = "1.3.2-preview.position.1"
+ dependencies = [
+  "base64 0.22.1",
+  "base64-serde",
+@@ -373,7 +373,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "chewing_tip_host"
+-version = "1.3.1"
++version = "1.3.2-preview.position.1"
+ dependencies = [
+  "anyhow",
+  "chewing",
+@@ -2793,7 +2793,7 @@ checksum = "06bdbd8cfc056b8d2e2e85f29b56a3bdbecb527cef81eb39e3e7b98af4652770"
+ 
+ [[package]]
+ name = "tsfreg"
+-version = "1.3.1"
++version = "1.3.2-preview.position.1"
+ dependencies = [
+  "chewing_tip_core",
+  "scoped-error",
+diff --git a/Cargo.toml b/Cargo.toml
+index 7326905..6bd495f 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -9,7 +9,7 @@ members = [
+ ]
+ 
+ [workspace.package]
+-version = "1.3.1"
++version = "1.3.2-preview.position.1"
+ 
+ [workspace.dependencies]
+ anyhow = "1"
+diff --git a/tip/rc/version.rc b/tip/rc/version.rc
+index f22a379..fa15449 100644
+--- a/tip/rc/version.rc
++++ b/tip/rc/version.rc
+@@ -1,8 +1,8 @@
+-#define VER_FILEVERSION             1,3,1,0
+-#define VER_FILEVERSION_STR         "1.3.1\0"
+-#define VER_PRODUCTVERSION          1,3,1,0
+-#define VER_PRODUCTVERSION_STR      "1.3.1\0"
+-#define ABOUT_CAPTION_WITH_VER      "關於AI新酷音輸入法 (1.3.1)\0"
+-#define ABOUT_VERSION_STR           "版本：1.3.1\0"
++#define VER_FILEVERSION             1,3,2,1
++#define VER_FILEVERSION_STR         "1.3.2-preview.position.1\0"
++#define VER_PRODUCTVERSION          1,3,2,1
++#define VER_PRODUCTVERSION_STR      "1.3.2-preview.position.1\0"
++#define ABOUT_CAPTION_WITH_VER      "關於AI新酷音輸入法 (1.3.2-preview.position.1)\0"
++#define ABOUT_VERSION_STR           "版本：1.3.2-preview.position.1\0"
+ #define ABOUT_RELEASE_DATE_STR      "發行日期：2026 年 11 月 19 日\0"
+-#define PREFS_TITLE_WITH_VER        "設定AI新酷音輸入法 (1.3.1)\0"
++#define PREFS_TITLE_WITH_VER        "設定AI新酷音輸入法 (1.3.2-preview.position.1)\0"
+diff --git a/tip/src/text_service/chewing.rs b/tip/src/text_service/chewing.rs
+index 004803e..ff78225 100644
+--- a/tip/src/text_service/chewing.rs
++++ b/tip/src/text_service/chewing.rs
+@@ -2159,7 +2159,7 @@ impl ChewingTextService {
+                 // UILess console may not have valid HWND
+                 view.GetWnd().unwrap_or_default()
+             };
+-            let notification = Notification::new(hwnd, self.thread_mgr.clone())?;
++            let notification = Notification::new(hwnd, self.thread_mgr.clone(), context.clone(), self.tid)?;
+             notification.set_model(NotificationModel {
+                 text: text.clone(),
+                 font_family: HSTRING::from(&self.cfg.chewing_tsf.font_family),
+@@ -2168,13 +2168,8 @@ impl ChewingTextService {
+                 bg_color: color_s(&self.cfg.chewing_tsf.notify_bg_color),
+                 border_color: color_s(&self.cfg.chewing_tsf.notify_border_color),
+             });
+-            if let Ok(rect) = self.get_selection_rect(context) {
+-                notification.set_position(rect.left + 50, rect.bottom + 50);
+-                // HACK set position again to use correct DPI setting
+-                notification.set_position(rect.left + 50, rect.bottom + 50);
+-            }
+-            notification.show();
+             notification.set_timer(dur);
++            notification.show();
+             self.notification = Some(notification);
+             Ok(())
+         })
+diff --git a/tip/src/text_service/ui_elements/mod.rs b/tip/src/text_service/ui_elements/mod.rs
+index b75d35f..54c4163 100644
+--- a/tip/src/text_service/ui_elements/mod.rs
++++ b/tip/src/text_service/ui_elements/mod.rs
+@@ -4,6 +4,7 @@
+ mod candidate_list;
+ mod message_box;
+ mod notification;
++mod notification_position;
+ 
+ pub(super) use candidate_list::{CandidateList, FilterKeyResult, Model};
+ pub(super) use notification::{Notification, NotificationModel};
+diff --git a/tip/src/text_service/ui_elements/notification.rs b/tip/src/text_service/ui_elements/notification.rs
+index 529ca5e..67db708 100644
+--- a/tip/src/text_service/ui_elements/notification.rs
++++ b/tip/src/text_service/ui_elements/notification.rs
+@@ -4,14 +4,15 @@
+ use std::{
+     cell::{Cell, RefCell},
+     rc::{Rc, Weak},
+-    time::Duration,
++    time::{Duration, Instant},
++    mem::{ManuallyDrop, size_of},
+ };
+ 
+ use anyhow::{Context, Result};
+ use log::error;
+ use scoped_error::expect_error;
+ use windows::Win32::{
+-    Foundation::{E_FAIL, HINSTANCE, HWND, LPARAM, LRESULT, POINT, TRUE, WPARAM},
++    Foundation::{E_FAIL, HINSTANCE, HWND, LPARAM, LRESULT, POINT, RECT, TRUE, WPARAM},
+     Graphics::{
+         Direct2D::{
+             Common::{D2D_RECT_F, D2D1_COLOR_F},
+@@ -27,14 +28,13 @@ use windows::Win32::{
+         Dxgi::{
+             Common::DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_PRESENT, DXGI_SWAP_CHAIN_FLAG, IDXGISwapChain1,
+         },
+-        Gdi::{BeginPaint, EndPaint, PAINTSTRUCT},
++        Gdi::{BeginPaint, EndPaint, PAINTSTRUCT, MonitorFromPoint, GetMonitorInfoW, MONITORINFO, MONITOR_DEFAULTTONEAREST},
+     },
+     UI::{
+-        TextServices::{ITfThreadMgr, ITfUIElement, ITfUIElement_Impl, ITfUIElementMgr},
++        TextServices::{ITfThreadMgr, ITfUIElement, ITfUIElement_Impl, ITfUIElementMgr, ITfContext, ITfEditSession, ITfEditSession_Impl, TF_SELECTION, TF_DEFAULT_SELECTION, TF_AE_START, TF_ANCHOR_START, TF_ANCHOR_END, TF_ES_ASYNC, TF_ES_READ},
+         WindowsAndMessaging::{
+             CS_IME, GWLP_USERDATA, GetWindowLongPtrW, IDC_ARROW, KillTimer, LoadCursorW,
+-            RegisterClassExW, SetTimer, WINDOWPOS, WM_NCDESTROY, WM_PAINT, WM_TIMER,
+-            WM_WINDOWPOSCHANGING, WNDCLASSEXW, WS_CLIPCHILDREN, WS_EX_NOREDIRECTIONBITMAP,
++            RegisterClassExW, SetTimer, SetWindowPos, ShowWindow, SW_HIDE, SWP_NOACTIVATE, SWP_SHOWWINDOW, HWND_TOPMOST, WM_NCDESTROY, WM_PAINT, WM_TIMER, WNDCLASSEXW, WS_CLIPCHILDREN, WS_EX_NOREDIRECTIONBITMAP,
+             WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
+         },
+     },
+@@ -48,7 +48,7 @@ use crate::{
+     text_service::ui_elements::UiError,
+     ui::{
+         gfx::{
+-            clamp_point_to_monitor, create_render_target, create_swapchain,
++            create_render_target, create_swapchain,
+             create_swapchain_bitmap, d3d11_device, get_dpi_for_point, get_dpi_for_window,
+             setup_direct_composition,
+         },
+@@ -59,6 +59,7 @@ use crate::{
+ use super::message_box::draw_message_box;
+ 
+ const ID_TIMEOUT: usize = 1;
++const ID_FOLLOW_CARET: usize = 2;
+ 
+ #[implement(ITfUIElement)]
+ pub(crate) struct Notification {
+@@ -71,6 +72,12 @@ pub(crate) struct Notification {
+ struct NotificationInner {
+     model: RefCell<NotificationModel>,
+     view: RefCell<View>,
++    context: ITfContext,
++    thread_mgr: ITfThreadMgr,
++    tid: u32,
++    active: Cell<bool>,
++    pending: Cell<bool>,
++    deadline: Cell<Option<Instant>>,
+ }
+ 
+ #[derive(Default)]
+@@ -113,26 +120,11 @@ extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM
+             let _ = unsafe { EndPaint(hwnd, &ps) };
+             LRESULT(0)
+         }
+-        WM_WINDOWPOSCHANGING => {
+-            let pos = lparam.0 as *mut WINDOWPOS;
+-            if let Some(pos) = unsafe { pos.as_mut() } {
+-                let view = this.view.borrow();
+-                let model = this.model.borrow();
+-                let dpi = get_dpi_for_point(POINT { x: pos.x, y: pos.y });
+-                if let Ok(size) = view.calculate_client_rect(&model, dpi) {
+-                    pos.cx = size.hw_width as i32;
+-                    pos.cy = size.hw_height as i32;
+-                    (pos.x, pos.y) = clamp_point_to_monitor(pos.x, pos.y, pos.cx, pos.cy);
+-                }
+-            }
+-            LRESULT(0)
+-        }
+         WM_TIMER => {
+             if wparam.0 == ID_TIMEOUT {
+-                let view = this.view.borrow();
+-                let window = view.window().expect("View window");
+-                let _ = unsafe { KillTimer(Some(hwnd), ID_TIMEOUT) };
+-                window.hide();
++                this.stop();
++            } else if wparam.0 == ID_FOLLOW_CARET {
++                this.request_position();
+             }
+             LRESULT(0)
+         }
+@@ -140,6 +132,115 @@ extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM
+     }
+ }
+ 
++impl NotificationInner {
++    fn hwnd(&self) -> Option<HWND> {
++        self.view.borrow().window().map(|window| window.hwnd())
++    }
++
++    fn hide_window(&self) {
++        if let Some(hwnd) = self.hwnd() {
++            unsafe { let _ = ShowWindow(hwnd, SW_HIDE); }
++        }
++    }
++
++    fn stop(&self) {
++        // KillTimer cannot retract queued messages; callbacks also check active.
++        self.active.set(false);
++        if let Some(hwnd) = self.hwnd() {
++            unsafe {
++                let _ = KillTimer(Some(hwnd), ID_TIMEOUT);
++                let _ = KillTimer(Some(hwnd), ID_FOLLOW_CARET);
++            }
++        }
++        self.hide_window();
++    }
++
++    fn is_current(&self) -> bool {
++        self.active.get()
++            && !self.deadline.get().is_some_and(|deadline| Instant::now() >= deadline)
++            && unsafe { self.thread_mgr.GetFocus().and_then(|doc| doc.GetTop()) }
++                .is_ok_and(|context| context == self.context)
++    }
++
++    fn request_position(self: &Rc<Self>) {
++        if !self.is_current() { self.stop(); return; }
++        if self.hwnd().is_none() || self.pending.replace(true) { return; }
++        let session: ITfEditSession = CaretRequest {
++            context: self.context.clone(), target: Rc::downgrade(self),
++        }.into();
++        // A timer must not demand a synchronous TSF lock. One request in flight.
++        // No RefCell borrow is held across this potentially reentrant COM call.
++        let request = unsafe { self.context.RequestEditSession(self.tid, &session, TF_ES_ASYNC | TF_ES_READ) };
++        if !matches!(request, Ok(result) if result.is_ok()) {
++            self.pending.set(false);
++            self.hide_window();
++        }
++    }
++
++    fn position(&self, caret: RECT) {
++        if !self.is_current() { self.stop(); return; }
++        let point = POINT { x: caret.left, y: caret.top };
++        let dpi = get_dpi_for_point(point);
++        let mut monitor = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() };
++        if !unsafe { GetMonitorInfoW(MonitorFromPoint(point, MONITOR_DEFAULTTONEAREST), &mut monitor) }.as_bool() {
++            self.hide_window(); return;
++        }
++        let placement = {
++            let view = self.view.borrow();
++            let model = self.model.borrow();
++            view.calculate_client_rect(&model, dpi).ok().and_then(|size| {
++                let (width, height) = (size.hw_width.ceil() as i32, size.hw_height.ceil() as i32);
++                super::notification_position::place(caret, monitor.rcWork, width, height, (6.0 * dpi / 96.0).ceil() as i32)
++                    .map(|(x,y)| (x,y,width,height))
++            })
++        };
++        let Some((x,y,width,height)) = placement else { self.hide_window(); return; };
++        if let Some(hwnd) = self.hwnd() {
++            // Position before showing, so stale coordinates never flash on screen.
++            unsafe { let _ = SetWindowPos(hwnd, Some(HWND_TOPMOST), x,y,width,height,SWP_NOACTIVATE | SWP_SHOWWINDOW); }
++        }
++    }
++}
++
++#[implement(ITfEditSession)]
++struct CaretRequest {
++    context: ITfContext,
++    target: Weak<NotificationInner>,
++}
++
++impl ITfEditSession_Impl for CaretRequest_Impl {
++    fn DoEditSession(&self, ec: u32) -> WindowsResult<()> {
++        let Some(target) = self.target.upgrade() else { return Ok(()); };
++        // Each Notification owns one immutable context and is never reactivated
++        // after stop; weak ownership plus active checks reject delayed completions.
++        if !target.is_current() { target.pending.set(false); target.stop(); return Ok(()); }
++        let rect = (|| -> WindowsResult<RECT> {
++            let mut selection = [TF_SELECTION::default(); 1];
++            let mut count = 0;
++            let result = unsafe { self.context.GetSelection(ec, TF_DEFAULT_SELECTION, &mut selection, &mut count) };
++            let [TF_SELECTION { range, style }] = selection;
++            let range = ManuallyDrop::into_inner(range);
++            result?;
++            if count != 1 { return Err(E_FAIL.into()); }
++            let range = range.ok_or(E_FAIL)?;
++            unsafe {
++                let caret = range.Clone()?;
++                caret.Collapse(ec, if style.ase == TF_AE_START { TF_ANCHOR_START } else { TF_ANCHOR_END })?;
++                let mut rect = RECT::default();
++                let mut clipped = BOOL::default();
++                self.context.GetActiveView()?.GetTextExt(ec, &caret, &mut rect, &mut clipped)?;
++                if clipped.as_bool() || rect.bottom <= rect.top || rect.right < rect.left { return Err(E_FAIL.into()); }
++                Ok(rect)
++            }
++        })();
++        target.pending.set(false);
++        if !target.is_current() { target.stop(); }
++        else if let Ok(rect) = rect { target.position(rect); }
++        else { target.hide_window(); }
++        Ok(())
++    }
++}
++
+ enum View {
+     Dummy,
+     Rendered {
+@@ -359,11 +460,13 @@ impl Notification {
+         };
+         unsafe { RegisterClassExW(&wc) };
+     }
+-    pub(crate) fn new(parent: HWND, thread_mgr: ITfThreadMgr) -> Result<ComObject<Notification>> {
++    pub(crate) fn new(parent: HWND, thread_mgr: ITfThreadMgr, context: ITfContext, tid: u32) -> Result<ComObject<Notification>> {
+         let ui_manager: ITfUIElementMgr = thread_mgr.cast()?;
+         let inner = Rc::new(NotificationInner {
+             model: RefCell::new(NotificationModel::default()),
+             view: RefCell::new(View::Dummy),
++            context, thread_mgr: thread_mgr.clone(), tid,
++            active: Cell::new(false), pending: Cell::new(false), deadline: Cell::new(None),
+         });
+         let candidate_list = Notification {
+             thread_mgr,
+@@ -383,10 +486,7 @@ impl Notification {
+         Ok(candidate_list)
+     }
+     pub(crate) fn end_ui_element(&self) {
+-        self.set_timer(Duration::ZERO);
+-        if let Some(window) = self.inner.view.borrow().window() {
+-            window.hide();
+-        }
++        self.inner.stop();
+         let Ok(ui_manager): Result<ITfUIElementMgr, windows_core::Error> = self.thread_mgr.cast()
+         else {
+             error!("unable to cast thread manager to ITfUIElementMgr");
+@@ -407,21 +507,10 @@ impl Notification {
+         Ok(())
+     }
+     pub(crate) fn set_timer(&self, dur: Duration) {
+-        if let Some(window) = self.inner.view.borrow().window() {
+-            if dur.is_zero() {
+-                unsafe {
+-                    let _ = KillTimer(Some(window.hwnd()), ID_TIMEOUT);
+-                }
+-            } else {
+-                unsafe {
+-                    SetTimer(
+-                        Some(window.hwnd()),
+-                        ID_TIMEOUT,
+-                        dur.as_millis() as u32,
+-                        None,
+-                    );
+-                }
+-            }
++        if dur.is_zero() { self.inner.stop(); return; }
++        self.inner.deadline.set(Instant::now().checked_add(dur));
++        if let Some(hwnd) = self.inner.hwnd() {
++            unsafe { SetTimer(Some(hwnd), ID_TIMEOUT, dur.as_millis().min(u32::MAX as u128) as u32, None); }
+         }
+     }
+     pub(crate) fn set_model(&self, model: NotificationModel) {
+@@ -430,17 +519,17 @@ impl Notification {
+             error!("Failed to update UI element: {error}");
+         }
+     }
+-    pub(crate) fn set_position(&self, x: i32, y: i32) {
+-        if let Some(window) = self.inner.view.borrow().window() {
+-            window.set_position(x, y);
+-        }
+-    }
+     pub(crate) fn show(&self) {
+-        if let Some(window) = self.inner.view.borrow().window() {
+-            window.refresh();
+-            window.show();
++        if self.inner.hwnd().is_none() { return; }
++        self.inner.active.set(true);
++        self.inner.request_position();
++        if self.inner.active.get() {
++            if let Some(hwnd) = self.inner.hwnd() {
++                unsafe { SetTimer(Some(hwnd), ID_FOLLOW_CARET, 80, None); }
++            }
+         }
+     }
++
+ }
+ 
+ impl ITfUIElement_Impl for Notification_Impl {
+@@ -457,8 +546,9 @@ impl ITfUIElement_Impl for Notification_Impl {
+             let inner = Rc::downgrade(&self.inner);
+             let view = View::rendered(self.parent, inner).map_err(|_| E_FAIL)?;
+             self.inner.view.replace(view);
+-            self.show();
++            // Registration creates a hidden view; explicit show follows model setup.
+         } else {
++            self.inner.stop();
+             self.inner.view.replace(View::Dummy);
+         }
+         Ok(())
+diff --git a/tip/src/text_service/ui_elements/notification_position.rs b/tip/src/text_service/ui_elements/notification_position.rs
+new file mode 100644
+index 0000000..8a00e91
+--- /dev/null
++++ b/tip/src/text_service/ui_elements/notification_position.rs
+@@ -0,0 +1,141 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Copyright (c) 2026 AI-Chewing contributors
++
++use windows::Win32::Foundation::RECT;
++
++/// Place the entire notification above-left of the caret, or below if needed.
++/// The caller supplies the caret monitor's work area and DPI-scaled dimensions.
++/// Horizontal clamping must never move the notification onto the input line.
++pub(super) fn place(
++    caret: RECT,
++    work: RECT,
++    width: i32,
++    height: i32,
++    gap: i32,
++) -> Option<(i32, i32)> {
++    if width <= 0 || height <= 0 || gap < 0
++        || work.right <= work.left || work.bottom <= work.top
++        || caret.right < caret.left || caret.bottom <= caret.top
++    {
++        return None;
++    }
++
++    // Widen before subtracting: virtual desktop coordinates can be negative,
++    // and even malformed/extreme host rectangles must not overflow or panic.
++    let (left, top, right, bottom) = (
++        i64::from(work.left), i64::from(work.top),
++        i64::from(work.right), i64::from(work.bottom),
++    );
++    let (width, height, gap) = (i64::from(width), i64::from(height), i64::from(gap));
++    if width > right - left || height > bottom - top {
++        return None;
++    }
++    // A caret outside this work area cannot justify displaying a popup here.
++    // A zero-width caret at a horizontal boundary remains a valid anchor.
++    if i64::from(caret.right) < left || i64::from(caret.left) > right
++        || i64::from(caret.bottom) <= top || i64::from(caret.top) >= bottom
++    {
++        return None;
++    }
++
++    let x = (i64::from(caret.left) - gap - width).clamp(left, right - width);
++    let above = i64::from(caret.top) - gap - height;
++    let below = i64::from(caret.bottom) + gap;
++    let y = if above >= top && above + height <= bottom {
++        above
++    } else if below >= top && below + height <= bottom {
++        below
++    } else {
++        // Do not force a popup into the input line when neither side fits.
++        return None;
++    };
++    Some((i32::try_from(x).ok()?, i32::try_from(y).ok()?))
++}
++
++#[cfg(test)]
++mod tests {
++    use super::place;
++    use windows::Win32::Foundation::RECT;
++
++    fn rect(left: i32, top: i32, right: i32, bottom: i32) -> RECT {
++        RECT { left, top, right, bottom }
++    }
++
++    fn screen() -> RECT { rect(0, 0, 1920, 1040) }
++
++    #[test]
++    fn normal_caret_places_whole_popup_above_left() {
++        assert_eq!(place(rect(700, 400, 702, 424), screen(), 100, 40, 8), Some((592, 352)));
++    }
++
++    #[test]
++    fn zero_width_caret_is_a_valid_anchor() {
++        assert_eq!(place(rect(700, 400, 700, 424), screen(), 100, 40, 8), Some((592, 352)));
++    }
++
++    #[test]
++    fn left_edge_clamps_horizontally_without_losing_vertical_gap() {
++        assert_eq!(place(rect(4, 400, 4, 424), screen(), 100, 40, 8), Some((0, 352)));
++    }
++
++    #[test]
++    fn top_edge_falls_below_the_entire_input_line() {
++        assert_eq!(place(rect(700, 10, 700, 34), screen(), 100, 40, 8), Some((592, 42)));
++    }
++
++    #[test]
++    fn exact_vertical_fit_is_allowed_on_either_side() {
++        assert_eq!(place(rect(200, 48, 200, 72), screen(), 100, 40, 8), Some((92, 0)));
++        assert_eq!(place(rect(200, 10, 200, 34), rect(0, 0, 500, 82), 100, 40, 8), Some((92, 42)));
++    }
++
++    #[test]
++    fn neither_side_fitting_hides_instead_of_overlapping_text() {
++        assert_eq!(place(rect(200, 20, 200, 60), rect(0, 0, 500, 100), 100, 40, 8), None);
++    }
++
++    #[test]
++    fn negative_monitor_coordinates_preserve_monitor_and_gap() {
++        let work = rect(-1920, -1080, 0, -40);
++        assert_eq!(place(rect(-900, -600, -900, -576), work, 100, 40, 8), Some((-1008, -648)));
++        assert_eq!(place(rect(-1916, -600, -1916, -576), work, 100, 40, 8), Some((-1920, -648)));
++    }
++
++    #[test]
++    fn oversized_popup_is_not_clamped_into_the_input_line() {
++        let caret = rect(200, 200, 200, 224);
++        assert_eq!(place(caret, screen(), 1921, 40, 8), None);
++        assert_eq!(place(caret, screen(), 100, 1041, 8), None);
++    }
++
++    #[test]
++    fn invalid_rectangles_and_dimensions_are_rejected() {
++        let caret = rect(200, 200, 200, 224);
++        assert_eq!(place(rect(0, 0, 0, 0), screen(), 100, 40, 8), None);
++        assert_eq!(place(rect(201, 200, 200, 224), screen(), 100, 40, 8), None);
++        assert_eq!(place(caret, rect(0, 0, 0, 100), 100, 40, 8), None);
++        assert_eq!(place(caret, screen(), 0, 40, 8), None);
++        assert_eq!(place(caret, screen(), 100, -1, 8), None);
++        assert_eq!(place(caret, screen(), 100, 40, -1), None);
++    }
++
++    #[test]
++    fn offscreen_caret_cannot_reappear_at_a_work_area_edge() {
++        assert_eq!(place(rect(20, -40, 20, 0), screen(), 100, 40, 8), None);
++        assert_eq!(place(rect(1921, 200, 1921, 224), screen(), 100, 40, 8), None);
++        assert_eq!(place(rect(20, 1040, 20, 1064), screen(), 100, 40, 8), None);
++    }
++
++    #[test]
++    fn full_width_popup_keeps_vertical_separation() {
++        assert_eq!(place(rect(1920, 400, 1920, 424), screen(), 1920, 40, 8), Some((0, 352)));
++    }
++
++    #[test]
++    fn extreme_signed_coordinates_and_gap_do_not_overflow() {
++        let work = rect(i32::MIN, i32::MIN, i32::MAX, i32::MAX);
++        let caret = rect(i32::MIN + 8, i32::MIN + 48, i32::MIN + 8, i32::MIN + 72);
++        assert_eq!(place(caret, work, 100, 40, 8), Some((i32::MIN, i32::MIN)));
++        assert_eq!(place(rect(0, 0, 0, 24), screen(), 100, 40, i32::MAX), None);
++    }
++}
+-- 
+2.54.0 (Apple Git-157)
+

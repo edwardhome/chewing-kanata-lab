@@ -1,0 +1,25 @@
+From 9ee05f1bb1b46a1bced51e2fd391e41ba25c4dd2 Mon Sep 17 00:00:00 2001
+From: Defu Chen <edward61221@gmail.com>
+Date: Wed, 2 Dec 2026 17:44:54 +0800
+Subject: [PATCH 56/58] fix(ui): hide notifications when the host loses input
+ focus
+
+---
+ tip/src/text_service/ui_elements/notification.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/tip/src/text_service/ui_elements/notification.rs b/tip/src/text_service/ui_elements/notification.rs
+index 67db708..acee328 100644
+--- a/tip/src/text_service/ui_elements/notification.rs
++++ b/tip/src/text_service/ui_elements/notification.rs
+@@ -157,6 +157,7 @@ impl NotificationInner {
+ 
+     fn is_current(&self) -> bool {
+         self.active.get()
++            && unsafe { self.thread_mgr.IsThreadFocus() }.is_ok_and(|focused| focused.as_bool())
+             && !self.deadline.get().is_some_and(|deadline| Instant::now() >= deadline)
+             && unsafe { self.thread_mgr.GetFocus().and_then(|doc| doc.GetTop()) }
+                 .is_ok_and(|context| context == self.context)
+-- 
+2.54.0 (Apple Git-157)
+

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "baseline": "141a10aa9e822ec4511b4bf47c21691c51ad6775",
-  "tree": "5192983ae820002a9eeac4f8dd9c1b9a835d5038",
-  "preferences_commit": "3c51f8e6a7c53550ea15e7ed0bdf6e1b227d04f1",
+  "tree": "ec18e433bc15596d86e59291bc51ce92551a26f5",
+  "preferences_commit": "06b62892c5468d31db4e3056331de1a5fb73a5f4",
   "patches": [
     {
       "file": "0001-fix-preferences-restore-native-settings.patch",
@@ -123,6 +123,14 @@
     {
       "file": "0030-chore-release-identify-Windows-F-recovery-build-as-1.patch",
       "sha256": "1a59e6e9aef55b105e05ab5d8039c7aacf0fd672b545fc38bac732aded30c47c"
+    },
+    {
+      "file": "0031-chore-release-identify-notification-position-preview.patch",
+      "sha256": "6e6689231e9fd93989f7b1bace3372718e94a15c680a6fce62ebc0c6ce909b1b"
+    },
+    {
+      "file": "0032-build-ui-align-shared-crate-version-in-preview-lockf.patch",
+      "sha256": "c627d2aa2c4846c861e9eee37721c5e8cb934075fcb20a686908f4fe4b83c821"
     }
   ]
 }

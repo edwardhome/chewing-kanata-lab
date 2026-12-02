@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "baseline": "053d31ba10c089ae98508dd4a908ac2c2be3cb49",
-  "tree": "2c2e7e42d2937ce346dd83a307e43f4442565bff",
+  "tree": "0651bf52c10fedfc1309936f8a893e65b69e4cba",
   "patches": [
     {
       "file": "0001-feat-tip-embed-Kanata-number-layer-and-fix-context-m.patch",
@@ -218,7 +218,23 @@
     {
       "file": "0054-fix-input-preserve-predeadline-typing-across-late-me.patch",
       "sha256": "fba467a6241be3e84a6dff52fe863311b01a258f561d212f1c207b8c08882bed"
+    },
+    {
+      "file": "0055-fix-ui-keep-mode-notifications-above-the-current-car.patch",
+      "sha256": "40fc2f58d8d5be196a8ed7174cb0b2bac71b614f4ef3744b09214ad834a1ada4"
+    },
+    {
+      "file": "0056-fix-ui-hide-notifications-when-the-host-loses-input-.patch",
+      "sha256": "29c8eeaa8f8343f06f8f580115740e713476609c64925048c0e4eced791e58b7"
+    },
+    {
+      "file": "0057-fix-ui-preserve-notification-deadlines-across-host-v.patch",
+      "sha256": "aec4d629677aa19533fb4f41e10fc45ffb6cfe6eaa3b70c6f658754aa424a982"
+    },
+    {
+      "file": "0058-fix-ui-release-lifecycle-reads-before-reentrant-focu.patch",
+      "sha256": "4702beb55731f5d2216dff038abbef23c4bc5222eb7349a547a9e395c3d07424"
     }
   ],
-  "native_commit": "f53d4e9578fb15d7c8fe082012d6798ff6ce2659"
+  "native_commit": "467cbc4c43e0d9958eca3e6f33966d11ccd8b1b1"
 }

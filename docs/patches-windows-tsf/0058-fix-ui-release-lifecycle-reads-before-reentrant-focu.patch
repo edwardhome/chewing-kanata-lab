@@ -1,0 +1,37 @@
+From 467cbc4c43e0d9958eca3e6f33966d11ccd8b1b1 Mon Sep 17 00:00:00 2001
+From: Defu Chen <edward61221@gmail.com>
+Date: Wed, 2 Dec 2026 17:48:48 +0800
+Subject: [PATCH 58/58] fix(ui): release lifecycle reads before reentrant focus
+ checks
+
+---
+ tip/src/text_service/ui_elements/notification.rs | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/tip/src/text_service/ui_elements/notification.rs b/tip/src/text_service/ui_elements/notification.rs
+index 9360c52..5cbfa4f 100644
+--- a/tip/src/text_service/ui_elements/notification.rs
++++ b/tip/src/text_service/ui_elements/notification.rs
+@@ -239,7 +239,8 @@ impl ITfEditSession_Impl for CaretRequest_Impl {
+         let Some(target) = self.target.upgrade() else { return Ok(()); };
+         // Weak ownership and generation reject completions from an ended or
+         // host-suppressed view, even if a new view has since been allowed.
+-        if target.lifetime.borrow().generation() != self.generation || !target.is_current() {
++        let generation_matches = target.lifetime.borrow().generation() == self.generation;
++        if !generation_matches || !target.is_current() {
+             target.pending.set(false); return Ok(());
+         }
+         let rect = (|| -> WindowsResult<RECT> {
+@@ -262,7 +263,8 @@ impl ITfEditSession_Impl for CaretRequest_Impl {
+             }
+         })();
+         target.pending.set(false);
+-        if target.lifetime.borrow().generation() != self.generation || !target.is_current() { return Ok(()); }
++        let generation_matches = target.lifetime.borrow().generation() == self.generation;
++        if !generation_matches || !target.is_current() { return Ok(()); }
+         if let Ok(rect) = rect { target.position(rect); }
+         else { target.hide_window(); }
+         Ok(())
+-- 
+2.54.0 (Apple Git-157)
+

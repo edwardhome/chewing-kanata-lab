@@ -1,0 +1,411 @@
+From 175ba36732dcaa43597019b2efbec8487da018d8 Mon Sep 17 00:00:00 2001
+From: Defu Chen <edward61221@gmail.com>
+Date: Wed, 2 Dec 2026 17:48:16 +0800
+Subject: [PATCH 57/58] fix(ui): preserve notification deadlines across host
+ visibility changes
+
+---
+ tip/src/text_service/ui_elements/mod.rs       |   1 +
+ .../text_service/ui_elements/notification.rs  |  81 ++++---
+ .../ui_elements/notification_lifetime.rs      | 201 ++++++++++++++++++
+ 3 files changed, 255 insertions(+), 28 deletions(-)
+ create mode 100644 tip/src/text_service/ui_elements/notification_lifetime.rs
+
+diff --git a/tip/src/text_service/ui_elements/mod.rs b/tip/src/text_service/ui_elements/mod.rs
+index 54c4163..65e0714 100644
+--- a/tip/src/text_service/ui_elements/mod.rs
++++ b/tip/src/text_service/ui_elements/mod.rs
+@@ -5,6 +5,7 @@ mod candidate_list;
+ mod message_box;
+ mod notification;
+ mod notification_position;
++mod notification_lifetime;
+ 
+ pub(super) use candidate_list::{CandidateList, FilterKeyResult, Model};
+ pub(super) use notification::{Notification, NotificationModel};
+diff --git a/tip/src/text_service/ui_elements/notification.rs b/tip/src/text_service/ui_elements/notification.rs
+index acee328..9360c52 100644
+--- a/tip/src/text_service/ui_elements/notification.rs
++++ b/tip/src/text_service/ui_elements/notification.rs
+@@ -75,9 +75,8 @@ struct NotificationInner {
+     context: ITfContext,
+     thread_mgr: ITfThreadMgr,
+     tid: u32,
+-    active: Cell<bool>,
++    lifetime: RefCell<super::notification_lifetime::Lifetime>,
+     pending: Cell<bool>,
+-    deadline: Cell<Option<Instant>>,
+ }
+ 
+ #[derive(Default)]
+@@ -122,7 +121,8 @@ extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM
+         }
+         WM_TIMER => {
+             if wparam.0 == ID_TIMEOUT {
+-                this.stop();
++                let expired = this.lifetime.borrow().expired(Instant::now());
++                if expired { this.stop(); }
+             } else if wparam.0 == ID_FOLLOW_CARET {
+                 this.request_position();
+             }
+@@ -144,8 +144,12 @@ impl NotificationInner {
+     }
+ 
+     fn stop(&self) {
+-        // KillTimer cannot retract queued messages; callbacks also check active.
+-        self.active.set(false);
++        self.lifetime.borrow_mut().end();
++        self.pause();
++    }
++
++    fn pause(&self) {
++        // KillTimer cannot retract queued messages; callbacks also check lifetime.
+         if let Some(hwnd) = self.hwnd() {
+             unsafe {
+                 let _ = KillTimer(Some(hwnd), ID_TIMEOUT);
+@@ -156,18 +160,38 @@ impl NotificationInner {
+     }
+ 
+     fn is_current(&self) -> bool {
+-        self.active.get()
+-            && unsafe { self.thread_mgr.IsThreadFocus() }.is_ok_and(|focused| focused.as_bool())
+-            && !self.deadline.get().is_some_and(|deadline| Instant::now() >= deadline)
++        let generation = {
++            let state = self.lifetime.borrow();
++            if !state.eligible(Instant::now()) { return false; }
++            state.generation()
++        };
++        let focused = unsafe { self.thread_mgr.IsThreadFocus() }.is_ok_and(|focused| focused.as_bool())
+             && unsafe { self.thread_mgr.GetFocus().and_then(|doc| doc.GetTop()) }
+-                .is_ok_and(|context| context == self.context)
++                .is_ok_and(|context| context == self.context);
++        if !focused { self.stop(); return false; }
++        // COM can reenter Show/End; never reuse a pre-call eligibility result.
++        let state = self.lifetime.borrow();
++        state.generation() == generation && state.eligible(Instant::now())
++    }
++
++    fn start_tracking(self: &Rc<Self>) {
++        if !self.lifetime.borrow().eligible(Instant::now()) { return; }
++        self.request_position();
++        if self.lifetime.borrow().eligible(Instant::now()) {
++            if let Some(hwnd) = self.hwnd() {
++                unsafe { SetTimer(Some(hwnd), ID_FOLLOW_CARET, 80, None); }
++            }
++        }
+     }
+ 
+     fn request_position(self: &Rc<Self>) {
+-        if !self.is_current() { self.stop(); return; }
++        let expired = self.lifetime.borrow().expired(Instant::now());
++        if expired { self.stop(); return; }
++        if !self.is_current() { return; }
+         if self.hwnd().is_none() || self.pending.replace(true) { return; }
+         let session: ITfEditSession = CaretRequest {
+             context: self.context.clone(), target: Rc::downgrade(self),
++            generation: self.lifetime.borrow().generation(),
+         }.into();
+         // A timer must not demand a synchronous TSF lock. One request in flight.
+         // No RefCell borrow is held across this potentially reentrant COM call.
+@@ -179,7 +203,7 @@ impl NotificationInner {
+     }
+ 
+     fn position(&self, caret: RECT) {
+-        if !self.is_current() { self.stop(); return; }
++        if !self.is_current() { return; }
+         let point = POINT { x: caret.left, y: caret.top };
+         let dpi = get_dpi_for_point(point);
+         let mut monitor = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() };
+@@ -207,14 +231,17 @@ impl NotificationInner {
+ struct CaretRequest {
+     context: ITfContext,
+     target: Weak<NotificationInner>,
++    generation: u64,
+ }
+ 
+ impl ITfEditSession_Impl for CaretRequest_Impl {
+     fn DoEditSession(&self, ec: u32) -> WindowsResult<()> {
+         let Some(target) = self.target.upgrade() else { return Ok(()); };
+-        // Each Notification owns one immutable context and is never reactivated
+-        // after stop; weak ownership plus active checks reject delayed completions.
+-        if !target.is_current() { target.pending.set(false); target.stop(); return Ok(()); }
++        // Weak ownership and generation reject completions from an ended or
++        // host-suppressed view, even if a new view has since been allowed.
++        if target.lifetime.borrow().generation() != self.generation || !target.is_current() {
++            target.pending.set(false); return Ok(());
++        }
+         let rect = (|| -> WindowsResult<RECT> {
+             let mut selection = [TF_SELECTION::default(); 1];
+             let mut count = 0;
+@@ -235,8 +262,8 @@ impl ITfEditSession_Impl for CaretRequest_Impl {
+             }
+         })();
+         target.pending.set(false);
+-        if !target.is_current() { target.stop(); }
+-        else if let Ok(rect) = rect { target.position(rect); }
++        if target.lifetime.borrow().generation() != self.generation || !target.is_current() { return Ok(()); }
++        if let Ok(rect) = rect { target.position(rect); }
+         else { target.hide_window(); }
+         Ok(())
+     }
+@@ -467,7 +494,7 @@ impl Notification {
+             model: RefCell::new(NotificationModel::default()),
+             view: RefCell::new(View::Dummy),
+             context, thread_mgr: thread_mgr.clone(), tid,
+-            active: Cell::new(false), pending: Cell::new(false), deadline: Cell::new(None),
++            lifetime: RefCell::default(), pending: Cell::new(false),
+         });
+         let candidate_list = Notification {
+             thread_mgr,
+@@ -509,7 +536,7 @@ impl Notification {
+     }
+     pub(crate) fn set_timer(&self, dur: Duration) {
+         if dur.is_zero() { self.inner.stop(); return; }
+-        self.inner.deadline.set(Instant::now().checked_add(dur));
++        self.inner.lifetime.borrow_mut().configure(dur, Instant::now());
+         if let Some(hwnd) = self.inner.hwnd() {
+             unsafe { SetTimer(Some(hwnd), ID_TIMEOUT, dur.as_millis().min(u32::MAX as u128) as u32, None); }
+         }
+@@ -521,14 +548,8 @@ impl Notification {
+         }
+     }
+     pub(crate) fn show(&self) {
+-        if self.inner.hwnd().is_none() { return; }
+-        self.inner.active.set(true);
+-        self.inner.request_position();
+-        if self.inner.active.get() {
+-            if let Some(hwnd) = self.inner.hwnd() {
+-                unsafe { SetTimer(Some(hwnd), ID_FOLLOW_CARET, 80, None); }
+-            }
+-        }
++        self.inner.lifetime.borrow_mut().request();
++        self.inner.start_tracking();
+     }
+ 
+ }
+@@ -547,9 +568,13 @@ impl ITfUIElement_Impl for Notification_Impl {
+             let inner = Rc::downgrade(&self.inner);
+             let view = View::rendered(self.parent, inner).map_err(|_| E_FAIL)?;
+             self.inner.view.replace(view);
+-            // Registration creates a hidden view; explicit show follows model setup.
++            self.inner.lifetime.borrow_mut().set_allowed(true);
++            // Initial registration stays hidden until model, deadline and request
++            // exist; later host Show(true) resumes only before the same deadline.
++            self.inner.start_tracking();
+         } else {
+-            self.inner.stop();
++            self.inner.lifetime.borrow_mut().set_allowed(false);
++            self.inner.pause();
+             self.inner.view.replace(View::Dummy);
+         }
+         Ok(())
+diff --git a/tip/src/text_service/ui_elements/notification_lifetime.rs b/tip/src/text_service/ui_elements/notification_lifetime.rs
+new file mode 100644
+index 0000000..dfc23a8
+--- /dev/null
++++ b/tip/src/text_service/ui_elements/notification_lifetime.rs
+@@ -0,0 +1,201 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Copyright (c) 2026 AI-Chewing contributors
++
++use std::time::{Duration, Instant};
++
++/// Separates a host's temporary UI suppression from terminal notification end.
++#[derive(Default)]
++pub(super) struct Lifetime {
++    requested: bool,
++    allowed: bool,
++    ended: bool,
++    deadline: Option<Instant>,
++    generation: u64,
++}
++
++impl Lifetime {
++    fn advance(&mut self) {
++        self.generation = self.generation.wrapping_add(1);
++    }
++
++    pub(super) fn configure(&mut self, duration: Duration, now: Instant) {
++        // Configuration must not resurrect a completed or already expired UI.
++        if self.ended {
++            return;
++        }
++        if duration.is_zero() || self.expired(now) {
++            self.end();
++            return;
++        }
++        let Some(deadline) = now.checked_add(duration) else {
++            // An unrepresentable duration must not create an immortal popup.
++            self.end();
++            return;
++        };
++        if self.deadline != Some(deadline) {
++            self.deadline = Some(deadline);
++            self.advance();
++        }
++    }
++
++    pub(super) fn request(&mut self) {
++        if !self.requested {
++            self.requested = true;
++            self.advance();
++        }
++    }
++
++    pub(super) fn set_allowed(&mut self, allowed: bool) {
++        if self.allowed != allowed {
++            self.allowed = allowed;
++            self.advance();
++        }
++    }
++
++    pub(super) fn end(&mut self) {
++        if !self.ended {
++            self.ended = true;
++            self.advance();
++        }
++    }
++
++    pub(super) fn generation(&self) -> u64 {
++        self.generation
++    }
++
++    pub(super) fn eligible(&self, now: Instant) -> bool {
++        self.requested && self.allowed && !self.ended
++            && self.deadline.is_some_and(|deadline| now < deadline)
++    }
++
++    pub(super) fn expired(&self, now: Instant) -> bool {
++        self.deadline.is_some_and(|deadline| now >= deadline)
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::Lifetime;
++    use std::time::{Duration, Instant};
++
++    fn ready(now: Instant) -> Lifetime {
++        let mut state = Lifetime::default();
++        state.configure(Duration::from_secs(1), now);
++        state.request();
++        state.set_allowed(true);
++        state
++    }
++
++    #[test]
++    fn initial_notification_cannot_display() {
++        let now = Instant::now();
++        let mut state = Lifetime::default();
++        assert!(!state.eligible(now));
++        assert!(!state.expired(now));
++        state.request();
++        state.set_allowed(true);
++        assert!(!state.eligible(now));
++    }
++
++    #[test]
++    fn configuration_request_and_host_permission_are_all_required() {
++        let now = Instant::now();
++        let mut state = Lifetime::default();
++        state.configure(Duration::from_secs(1), now);
++        assert!(!state.eligible(now));
++        state.set_allowed(true);
++        assert!(!state.eligible(now));
++        state.request();
++        assert!(state.eligible(now));
++    }
++
++    #[test]
++    fn hide_show_restores_only_until_original_deadline() {
++        let now = Instant::now();
++        let mut state = ready(now);
++        state.set_allowed(false);
++        assert!(!state.eligible(now + Duration::from_millis(200)));
++        state.set_allowed(true);
++        assert!(state.eligible(now + Duration::from_millis(999)));
++        assert!(!state.eligible(now + Duration::from_secs(1)));
++    }
++
++    #[test]
++    fn expiration_cannot_be_revived_by_host_or_new_configuration() {
++        let now = Instant::now();
++        let mut state = ready(now);
++        let after = now + Duration::from_secs(1);
++        assert!(state.expired(after));
++        state.set_allowed(false);
++        state.set_allowed(true);
++        state.request();
++        assert!(!state.eligible(after));
++        state.configure(Duration::from_secs(30), after);
++        assert!(!state.eligible(after));
++    }
++
++    #[test]
++    fn explicit_end_is_terminal() {
++        let now = Instant::now();
++        let mut state = ready(now);
++        state.end();
++        state.set_allowed(false);
++        state.set_allowed(true);
++        state.request();
++        state.configure(Duration::from_secs(30), now);
++        assert!(!state.eligible(now));
++    }
++
++    #[test]
++    fn zero_duration_ends_before_or_after_initial_setup() {
++        let now = Instant::now();
++        let mut initial = Lifetime::default();
++        initial.configure(Duration::ZERO, now);
++        initial.configure(Duration::from_secs(1), now);
++        initial.request();
++        initial.set_allowed(true);
++        assert!(!initial.eligible(now));
++        let mut active = ready(now);
++        active.configure(Duration::ZERO, now);
++        assert!(!active.eligible(now));
++    }
++
++    #[test]
++    fn position_queries_do_not_renew_deadline_or_generation() {
++        let now = Instant::now();
++        let state = ready(now);
++        let generation = state.generation();
++        for elapsed in [0, 80, 160, 500, 999] {
++            assert!(state.eligible(now + Duration::from_millis(elapsed)));
++        }
++        assert_eq!(state.generation(), generation);
++        assert!(state.expired(now + Duration::from_secs(1)));
++        assert!(!state.eligible(now + Duration::from_secs(1)));
++    }
++
++    #[test]
++    fn generation_changes_only_when_state_changes() {
++        let now = Instant::now();
++        let mut state = Lifetime::default();
++        assert_eq!(state.generation(), 0);
++        state.set_allowed(false);
++        assert_eq!(state.generation(), 0);
++        state.configure(Duration::from_secs(1), now);
++        assert_eq!(state.generation(), 1);
++        state.configure(Duration::from_secs(1), now);
++        assert_eq!(state.generation(), 1);
++        state.request();
++        state.request();
++        assert_eq!(state.generation(), 2);
++        state.set_allowed(true);
++        state.set_allowed(true);
++        assert_eq!(state.generation(), 3);
++        state.set_allowed(false);
++        assert_eq!(state.generation(), 4);
++        state.set_allowed(true);
++        assert_eq!(state.generation(), 5);
++        state.end();
++        state.end();
++        assert_eq!(state.generation(), 6);
++    }
++}
+-- 
+2.54.0 (Apple Git-157)
+
