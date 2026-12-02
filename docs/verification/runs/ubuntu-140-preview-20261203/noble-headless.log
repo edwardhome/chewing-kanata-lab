@@ -1,0 +1,402 @@
+-- The C compiler identification is GNU 13.3.0
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found PkgConfig: /usr/bin/pkg-config (found version "1.8.1") 
+-- Installing in the same prefix as Fcitx, adopting their path scheme by default
+-- Found Gettext: /usr/bin/msgmerge (found version "0.21") 
+-- Checking for module 'chewing>=0.5.0'
+--   Found chewing, version 0.6.0
+ai-chewing
+-- The following REQUIRED packages have been found:
+
+ * ECM
+ * PkgConfig
+ * Fcitx5Core (required version >= 5.0.2)
+ * Gettext
+
+-- Configuring done (0.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: /work/ubuntu140-test-oD9dniQG/build
+[1/17] Building CXX object src/CMakeFiles/ai-chewing.dir/fcitx5_json.cpp.o
+[2/17] Building CXX object src/CMakeFiles/ai-chewing.dir/fcitx5_f_hold.cpp.o
+[3/17] Building CXX object src/CMakeFiles/ai-chewing.dir/eim.cpp.o
+[4/17] Building CXX object src/CMakeFiles/ai-chewing.dir/fcitx5_app_rules.cpp.o
+[5/17] Building CXX object src/CMakeFiles/ai-chewing.dir/fcitx5_ollama.cpp.o
+[6/17] Generating fcitx5-chewing-ca.mo
+[7/17] Generating fcitx5-chewing-da.mo
+[8/17] Generating fcitx5-chewing-de.mo
+[9/17] Generating fcitx5-chewing-he.mo
+[10/17] Generating fcitx5-chewing-ja.mo
+[11/17] Generating fcitx5-chewing-ko.mo
+[12/17] Generating fcitx5-chewing-ru.mo
+[13/17] Generating fcitx5-chewing-tr.mo
+[14/17] Generating fcitx5-chewing-zh_CN.mo
+[15/17] Generating fcitx5-chewing-zh_TW.mo
+[16/17] Building CXX object src/CMakeFiles/ai-chewing.dir/fcitx5_engineering_lexicon.cpp.o
+[17/17] Linking CXX shared module src/libai-chewing.so
+All 8 Fcitx5 F-hold contract test suites passed.
+All 3 Fcitx5 app input rules test suites passed.
+All 3 Fcitx5 engineering lexicon test suites passed.
+All 2 Fcitx5 Ollama protocol test suites passed.
+PASS: all 10 Fcitx5 headless E2E F-hold cases passed
+PASS: 4 Linux feature E2E cases (app rules, engineering, Ollama append, F override)
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp: In function ‘int main(int, char**)’:
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:78:78: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+   78 |     auto key = [&](KeySym sym, int time, bool up = false, KeyStates mods = {}) {
+      |                                                                              ^
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:78:78: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp: In lambda function:
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:85:50: warning: converting to ‘fcitx::CapabilityFlags’ {aka ‘fcitx::Flags<fcitx::CapabilityFlag>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::CapabilityFlag; storage_type = long unsigned int]’
+   85 |         ic.commits.clear(); ic.setCapabilityFlags({});
+      |                             ~~~~~~~~~~~~~~~~~~~~~^~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:85:50: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp: In function ‘int main(int, char**)’:
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:90:21: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+   90 |         reset(); key(FcitxKey_f, 1000); assert(preedit() == "ㄑ");
+      |                  ~~~^~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:90:21: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:91:12: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+   91 |         key(pair.first, 1040); assert(preedit() == pair.second); assert(reading().empty());
+      |         ~~~^~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:91:12: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:92:12: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+   92 |         key(FcitxKey_f, 1060, true); assert(ic.commits == std::vector<std::string>{pair.second});
+      |         ~~~^~~~~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:92:12: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:96:21: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+   96 |         reset(); key(FcitxKey_f, 2000); key(pair.first, 2040);
+      |                  ~~~^~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:96:21: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:96:44: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+   96 |         reset(); key(FcitxKey_f, 2000); key(pair.first, 2040);
+      |                                         ~~~^~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:96:44: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:97:46: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+   97 |         assert(reading() == pair.second); key(FcitxKey_f, 2100, true);
+      |                                           ~~~^~~~~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:97:46: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:100:17: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  100 |     reset(); key(FcitxKey_f, 3000); key(FcitxKey_u, 3150); key(FcitxKey_f, 3160, true);
+      |              ~~~^~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:100:17: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:100:40: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  100 |     reset(); key(FcitxKey_f, 3000); key(FcitxKey_u, 3150); key(FcitxKey_f, 3160, true);
+      |                                     ~~~^~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:100:40: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:100:63: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  100 |     reset(); key(FcitxKey_f, 3000); key(FcitxKey_u, 3150); key(FcitxKey_f, 3160, true);
+      |                                                            ~~~^~~~~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:100:63: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:103:8: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  103 |     key(FcitxKey_f, 4000); key(FcitxKey_r, 4040); key(FcitxKey_f, 4050, true);
+      |     ~~~^~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:103:8: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:103:31: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  103 |     key(FcitxKey_f, 4000); key(FcitxKey_r, 4040); key(FcitxKey_f, 4050, true);
+      |                            ~~~^~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:103:31: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:103:54: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  103 |     key(FcitxKey_f, 4000); key(FcitxKey_r, 4040); key(FcitxKey_f, 4050, true);
+      |                                                   ~~~^~~~~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:103:54: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:107:8: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  107 |     key(FcitxKey_f, 5000); key(FcitxKey_2, 5040); key(FcitxKey_f, 5050, true);
+      |     ~~~^~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:107:8: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:107:31: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  107 |     key(FcitxKey_f, 5000); key(FcitxKey_2, 5040); key(FcitxKey_f, 5050, true);
+      |                            ~~~^~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:107:31: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:107:54: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  107 |     key(FcitxKey_f, 5000); key(FcitxKey_2, 5040); key(FcitxKey_f, 5050, true);
+      |                                                   ~~~^~~~~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:107:54: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:111:17: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  111 |     reset(); key(FcitxKey_f, 7000); key(FcitxKey_2, 7040); key(FcitxKey_BackSpace, 7050);
+      |              ~~~^~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:111:17: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:111:40: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  111 |     reset(); key(FcitxKey_f, 7000); key(FcitxKey_2, 7040); key(FcitxKey_BackSpace, 7050);
+      |                                     ~~~^~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:111:40: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:111:63: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  111 |     reset(); key(FcitxKey_f, 7000); key(FcitxKey_2, 7040); key(FcitxKey_BackSpace, 7050);
+      |                                                            ~~~^~~~~~~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:111:63: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:112:35: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  112 |     assert(preedit().empty()); key(FcitxKey_f, 7060, true); assert(reading().empty());
+      |                                ~~~^~~~~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:112:35: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:114:17: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  114 |     reset(); key(FcitxKey_f, 7500); key(FcitxKey_2, 7520); key(FcitxKey_Return, 7530);
+      |              ~~~^~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:114:17: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:114:40: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  114 |     reset(); key(FcitxKey_f, 7500); key(FcitxKey_2, 7520); key(FcitxKey_Return, 7530);
+      |                                     ~~~^~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:114:40: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:114:63: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  114 |     reset(); key(FcitxKey_f, 7500); key(FcitxKey_2, 7520); key(FcitxKey_Return, 7530);
+      |                                                            ~~~^~~~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:114:63: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:115:8: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  115 |     key(FcitxKey_u, 7540); assert(preedit() == "8"); key(FcitxKey_f, 7560, true);
+      |     ~~~^~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:115:8: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:115:57: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  115 |     key(FcitxKey_u, 7540); assert(preedit() == "8"); key(FcitxKey_f, 7560, true);
+      |                                                      ~~~^~~~~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:115:57: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:117:17: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  117 |     reset(); key(FcitxKey_f, 8000); key(FcitxKey_f, 8020, true); assert(reading() == "ㄑ");
+      |              ~~~^~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:117:17: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:117:40: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  117 |     reset(); key(FcitxKey_f, 8000); key(FcitxKey_f, 8020, true); assert(reading() == "ㄑ");
+      |                                     ~~~^~~~~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:117:40: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:118:8: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  118 |     key(FcitxKey_f, 8100); assert(preedit() == "ㄑ"); key(FcitxKey_f, 8120, true);
+      |     ~~~^~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:118:8: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:118:58: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  118 |     key(FcitxKey_f, 8100); assert(preedit() == "ㄑ"); key(FcitxKey_f, 8120, true);
+      |                                                       ~~~^~~~~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:118:58: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:120:8: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  120 |     key(FcitxKey_f, 8200); key(FcitxKey_2, 8240); assert(preedit() == "@"); assert(reading().empty());
+      |     ~~~^~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:120:8: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:120:31: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  120 |     key(FcitxKey_f, 8200); key(FcitxKey_2, 8240); assert(preedit() == "@"); assert(reading().empty());
+      |                            ~~~^~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:120:31: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:121:8: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  121 |     key(FcitxKey_f, 8250, true); assert(ic.commits == std::vector<std::string>{"@"}); pass("borrowed reading early chord");
+      |     ~~~^~~~~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:121:8: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:122:8: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  122 |     key(FcitxKey_f, 8300); key(FcitxKey_r, 8340); assert(preedit() == "+");
+      |     ~~~^~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:122:8: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:122:31: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  122 |     key(FcitxKey_f, 8300); key(FcitxKey_r, 8340); assert(preedit() == "+");
+      |                            ~~~^~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:122:31: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:123:8: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  123 |     key(FcitxKey_f, 8350, true); pass("fresh gesture after borrowed reading removal");
+      |     ~~~^~~~~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:123:8: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:124:17: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  124 |     reset(); key(FcitxKey_f, 9000); key(FcitxKey_f, 9020, true);
+      |              ~~~^~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:124:17: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:124:40: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  124 |     reset(); key(FcitxKey_f, 9000); key(FcitxKey_f, 9020, true);
+      |                                     ~~~^~~~~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:124:40: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:125:8: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  125 |     key(FcitxKey_f, 9100); key(FcitxKey_BackSpace, 9140); key(FcitxKey_f, 9160, true);
+      |     ~~~^~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:125:8: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:125:31: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  125 |     key(FcitxKey_f, 9100); key(FcitxKey_BackSpace, 9140); key(FcitxKey_f, 9160, true);
+      |                            ~~~^~~~~~~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:125:31: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:125:62: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  125 |     key(FcitxKey_f, 9100); key(FcitxKey_BackSpace, 9140); key(FcitxKey_f, 9160, true);
+      |                                                           ~~~^~~~~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:125:62: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:127:17: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  127 |     reset(); key(FcitxKey_f, 10000); key(FcitxKey_u, 10030); key(FcitxKey_f, 10040, true);
+      |              ~~~^~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:127:17: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:127:41: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  127 |     reset(); key(FcitxKey_f, 10000); key(FcitxKey_u, 10030); key(FcitxKey_f, 10040, true);
+      |                                      ~~~^~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:127:41: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:127:65: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  127 |     reset(); key(FcitxKey_f, 10000); key(FcitxKey_u, 10030); key(FcitxKey_f, 10040, true);
+      |                                                              ~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:127:65: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:128:8: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  128 |     key(FcitxKey_f, 10100); key(FcitxKey_2, 10130);
+      |     ~~~^~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:128:8: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:128:32: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  128 |     key(FcitxKey_f, 10100); key(FcitxKey_2, 10130);
+      |                             ~~~^~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:128:32: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:129:37: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  129 |     assert(reading() == "ㄑㄧ"); key(FcitxKey_f, 10150, true); pass("nonisolated syllable preserved");
+      |                                  ~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:129:37: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:131:64: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  131 |     for (KeySym sym : {FcitxKey_s, FcitxKey_u, FcitxKey_3}) key(sym, 11000);
+      |                                                             ~~~^~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:131:64: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:135:8: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  135 |     key(FcitxKey_f, 11100); key(FcitxKey_f, 11120, true);
+      |     ~~~^~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:135:8: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:135:32: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  135 |     key(FcitxKey_f, 11100); key(FcitxKey_f, 11120, true);
+      |                             ~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:135:32: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:136:8: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  136 |     key(FcitxKey_f, 11200); key(FcitxKey_2, 11240);
+      |     ~~~^~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:136:8: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:136:32: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  136 |     key(FcitxKey_f, 11200); key(FcitxKey_2, 11240);
+      |                             ~~~^~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:136:32: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:139:8: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  139 |     key(FcitxKey_f, 11260, true); pass("completed Chinese prefix and cursor preserved");
+      |     ~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:139:8: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:140:17: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  140 |     reset(); key(FcitxKey_f, 12000);
+      |              ~~~^~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:140:17: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:142:8: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  142 |     key(FcitxKey_f, 12030, true); assert(reading().empty()); assert(ic.commits.empty()); pass("focus cancel no replay");
+      |     ~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:142:8: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:144:8: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  144 |     key(FcitxKey_f, 13000); key(FcitxKey_2, 13030); assert(preedit() != "@"); pass("sensitive input disables chord");
+      |     ~~~^~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:144:8: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:144:32: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  144 |     key(FcitxKey_f, 13000); key(FcitxKey_2, 13030); assert(preedit() != "@"); pass("sensitive input disables chord");
+      |                             ~~~^~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:144:32: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:145:17: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  145 |     reset(); key(FcitxKey_f, 14000); key(FcitxKey_2, 14030, false, KeyStates{KeyState::Repeat});
+      |              ~~~^~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:145:17: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:146:34: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  146 |     assert(preedit() != "@"); key(FcitxKey_f, 14050, true); pass("repeated other key does not start early chord");
+      |                               ~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:146:34: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:147:17: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  147 |     reset(); key(FcitxKey_f, 15000); key(FcitxKey_2, 15030, false, KeyStates{KeyState::Ctrl});
+      |              ~~~^~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:147:17: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:148:8: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  148 |     key(FcitxKey_f, 15050, true); assert(reading().empty()); pass("shortcut cancels preview without replay");
+      |     ~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:148:8: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:150:8: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  150 |     key(FcitxKey_2, 15520); key(FcitxKey_o, 15540);
+      |     ~~~^~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:150:8: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:150:32: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  150 |     key(FcitxKey_2, 15520); key(FcitxKey_o, 15540);
+      |                             ~~~^~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:150:32: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:151:36: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  151 |     assert(preedit() == "H2o"); key(FcitxKey_Tab, 15560);
+      |                                 ~~~^~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:151:36: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:153:17: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  153 |     reset(); key(FcitxKey_f, 16000); key(FcitxKey_f, 16020, true); key(FcitxKey_f, 16100);
+      |              ~~~^~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:153:17: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:153:41: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  153 |     reset(); key(FcitxKey_f, 16000); key(FcitxKey_f, 16020, true); key(FcitxKey_f, 16100);
+      |                                      ~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:153:41: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:153:71: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  153 |     reset(); key(FcitxKey_f, 16000); key(FcitxKey_f, 16020, true); key(FcitxKey_f, 16100);
+      |                                                                    ~~~^~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:153:71: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp: In lambda function:
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:157:43: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  157 |             assert(preedit() == "ㄑ"); key(FcitxKey_f, 16300, true);
+      |                                        ~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:157:43: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:159:16: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  159 |             key(FcitxKey_f, 16400); key(FcitxKey_2, 16430); key(FcitxKey_BackSpace, 16440);
+      |             ~~~^~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:159:16: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:159:40: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  159 |             key(FcitxKey_f, 16400); key(FcitxKey_2, 16430); key(FcitxKey_BackSpace, 16440);
+      |                                     ~~~^~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:159:40: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:159:64: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  159 |             key(FcitxKey_f, 16400); key(FcitxKey_2, 16430); key(FcitxKey_BackSpace, 16440);
+      |                                                             ~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:159:64: note: in C++11 and above a default constructor can be explicit
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:160:16: warning: converting to ‘fcitx::KeyStates’ {aka ‘fcitx::Flags<fcitx::KeyState>’} from initializer list would use explicit constructor ‘fcitx::Flags<Enum>::Flags(storage_type) [with Enum = fcitx::KeyState; storage_type = unsigned int]’
+  160 |             key(FcitxKey_f, 16450, true); assert(reading().empty()); assert(preedit().empty());
+      |             ~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/work/ubuntu-140-repo/adapters/fcitx5/ubuntu/test_140_e2e.cpp:160:16: note: in C++11 and above a default constructor can be explicit
+PASS early mapped chord
+PASS early mapped chord
+PASS early mapped chord
+PASS U/M ordinary phonetics
+PASS U/M ordinary phonetics
+PASS U exact deadline
+PASS English ordinary typing
+PASS alternate layout conservative
+PASS Shift F precedence
+PASS used empty layer never restores F
+PASS layer history survives Enter within deadline
+PASS borrowed reading short unused no duplicate
+PASS borrowed reading early chord
+PASS fresh gesture after borrowed reading removal
+PASS ordinary backspace does not resurrect borrowed reading
+PASS nonisolated syllable preserved
+PASS completed Chinese prefix and cursor preserved
+PASS focus cancel no replay
+PASS sensitive input disables chord
+PASS repeated other key does not start early chord
+PASS shortcut cancels preview without replay
+PASS packaged catalog explicit chemical selection
+PASS borrowed reading timed unused no duplicate
+PASS borrowed reading used and erased never restored
+PASS: 24 Linux 1.4 F regression cases
+PASS: Ollama late reply after destroy-engine discarded
+PASS: Ollama late reply after destroy-context discarded
+PASS: Ollama late reply after edit discarded
+PASS: Ollama late reply after focus discarded
+-- Install configuration: "Release"
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/lib/fcitx5/libai-chewing.so
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/share/fcitx5/inputmethod/ai-chewing.conf
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/share/icons/hicolor/16x16
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/share/icons/hicolor/16x16/apps
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/share/icons/hicolor/16x16/apps/org.fcitx.Fcitx5.fcitx-chewing.png
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/share/icons/hicolor/16x16/apps/fcitx-chewing.png
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/share/icons/hicolor/22x22
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/share/icons/hicolor/22x22/apps
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/share/icons/hicolor/22x22/apps/org.fcitx.Fcitx5.fcitx-chewing.png
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/share/icons/hicolor/22x22/apps/fcitx-chewing.png
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/share/icons/hicolor/24x24
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/share/icons/hicolor/24x24/apps
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/share/icons/hicolor/24x24/apps/org.fcitx.Fcitx5.fcitx-chewing.png
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/share/icons/hicolor/24x24/apps/fcitx-chewing.png
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/share/icons/hicolor/48x48
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/share/icons/hicolor/48x48/apps
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/share/icons/hicolor/48x48/apps/org.fcitx.Fcitx5.fcitx-chewing.png
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/share/icons/hicolor/48x48/apps/fcitx-chewing.png
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/share/locale/ca/LC_MESSAGES/fcitx5-chewing.mo
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/share/locale/da/LC_MESSAGES/fcitx5-chewing.mo
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/share/locale/de/LC_MESSAGES/fcitx5-chewing.mo
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/share/locale/he/LC_MESSAGES/fcitx5-chewing.mo
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/share/locale/ja/LC_MESSAGES/fcitx5-chewing.mo
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/share/locale/ko/LC_MESSAGES/fcitx5-chewing.mo
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/share/locale/ru/LC_MESSAGES/fcitx5-chewing.mo
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/share/locale/tr/LC_MESSAGES/fcitx5-chewing.mo
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/share/locale/zh_CN/LC_MESSAGES/fcitx5-chewing.mo
+-- Installing: /work/ubuntu140-test-oD9dniQG/build/stage/usr/share/locale/zh_TW/LC_MESSAGES/fcitx5-chewing.mo
+PASS: release build and headless tests; no desktop installation

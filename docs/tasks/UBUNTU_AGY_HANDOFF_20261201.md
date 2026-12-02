@@ -1,5 +1,7 @@
 # Linux AI 新酷音（Ubuntu 24.04）AGY 開發交接與分階段計畫
 
+> 2026-12-03 更新：使用者已授權發布 Linux 測試更新；新隔離分支 `feature/ubuntu-1.4.0-preview` 整合為 `1.4.0-dev.ubuntu.1`。本頁後續保留當時交接，最新結果見 [Ubuntu 1.4 驗證](../verification/runs/RUN-20261203-UBUNTU-140-PREVIEW.md)。
+
 更新時間：2026-12-01（Asia/Taipei）  
 接手對話：`8f0d8d71-18c6-4d44-8207-6394093eee4a`（WorkstationY / AGY）  
 開發分支：`feature/ubuntu-f-hold`（自 `main` `4e2fc65d1872c8533ee82ab65cde5aec954aa26a` 建立）
