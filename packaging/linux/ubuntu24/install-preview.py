@@ -8,7 +8,7 @@ import re
 import shutil
 import sys
 
-VERSION = '1.3.1-dev.ubuntu.1'
+VERSION = '1.4.0-dev.ubuntu.1'
 REQUIRED_FILES = {
     'libai-chewing.so', 'ai-chewing.conf', 'install-preview.py',
     'UPSTREAM-COPYING', 'corresponding-source.tar.gz', 'README.txt',
@@ -21,12 +21,24 @@ def exists(path):
 
 def verify_bundle(src):
     seen = set()
+    resources = src / 'resources'
+    if not resources.is_dir() or resources.is_symlink():
+        raise SystemExit('Missing or linked resources.')
+    resource_files = set()
+    for path in resources.rglob('*'):
+        if path.is_symlink():
+            raise SystemExit('Linked resource rejected.')
+        if path.is_file():
+            resource_files.add(path.relative_to(src).as_posix())
+    required = REQUIRED_FILES | resource_files
+    if not {'resources/engineering-terms.json', 'resources/check_update.py'} <= resource_files:
+        raise SystemExit('Incomplete feature resources.')
     for line in (src / 'SHA256SUMS').read_text().splitlines():
         match = re.fullmatch(r'([0-9a-f]{64})  (.+)', line)
         if not match:
             raise SystemExit('Invalid checksum manifest.')
         digest, name = match.groups()
-        if name not in REQUIRED_FILES or name in seen:
+        if name not in required or name in seen:
             raise SystemExit('Unexpected or duplicate manifest file.')
         seen.add(name)
         path = src / name
@@ -34,7 +46,7 @@ def verify_bundle(src):
             raise SystemExit(f'Missing or linked bundle file: {name}')
         if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             raise SystemExit(f'Checksum mismatch: {name}')
-    if seen != REQUIRED_FILES:
+    if seen != required:
         raise SystemExit('Incomplete checksum manifest.')
 
 
@@ -74,21 +86,29 @@ for path in (addon, entry):
     if exists(path):
         raise SystemExit(f'Existing registration preserved: {path}. Remove the old preview registration with its original installer first.')
 library = base / 'libai-chewing.so'
-if base.is_symlink() or library.is_symlink():
+resource_target = base / 'resources'
+if base.is_symlink() or library.is_symlink() or resource_target.is_symlink():
     raise SystemExit('Linked preview destination preserved.')
 if exists(base):
     if not base.is_dir() or not library.is_file() or library.read_bytes() != (src / library.name).read_bytes():
         raise SystemExit('Existing different preview preserved.')
+    if not resource_target.is_dir():
+        raise SystemExit('Existing preview missing resources; preserved for inspection.')
+    verify_bundle(base)
+    if (base / 'SHA256SUMS').read_bytes() != (src / 'SHA256SUMS').read_bytes():
+        raise SystemExit('Existing different preview resources preserved.')
 else:
     base.mkdir(parents=True)
-    shutil.copy2(src / library.name, library)
+    for name in REQUIRED_FILES | {'SHA256SUMS'}:
+        shutil.copy2(src / name, base / name)
+    shutil.copytree(src / 'resources', resource_target)
 addon.parent.mkdir(parents=True, exist_ok=True)
 entry.parent.mkdir(parents=True, exist_ok=True)
 addon_text = marker + f'[Addon]\nName=AI Chewing Ubuntu Preview\nCategory=InputMethod\nType=SharedLibrary\nOnDemand=True\nConfigurable=True\nLibrary={base}/libai-chewing\n\n[Addon/OptionalDependencies]\n0=chttrans\n'
 created = []
 try:
     # Exclusive creation protects files that appeared after the preflight.
-    for path, content in ((addon, addon_text), (entry, marker + (src / 'ai-chewing.conf').read_text())):
+    for path, content in ((addon, addon_text), (entry, marker + (src / 'ai-chewing.conf').read_text().replace('Icon=fcitx-chewing', 'Icon=' + str(resource_target / 'icons/hicolor/48x48/apps/fcitx-chewing.png')))):
         with path.open('x') as stream:
             created.append(path)
             stream.write(content)
@@ -98,4 +118,4 @@ except OSError:
     raise
 print('Registered AI Chewing Ubuntu preview. No input method was started or restarted.')
 print('When ready, restart your Fcitx5 session and add AI Chewing (Ubuntu preview) using Fcitx5 configuration.')
-print('Foundation preview: F layer, app rules and Ollama integration are not included yet.')
+print('Includes F-layer chords, app rules and engineering terms. Ollama is optional and disabled by default.')

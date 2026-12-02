@@ -33,6 +33,7 @@ class InstallerTests(unittest.TestCase):
         self.bundle.mkdir()
         for name in BUNDLE_FILES:
             shutil.copy2(SOURCE_INSTALLER.parent / name, self.bundle / name)
+        shutil.copytree(SOURCE_INSTALLER.parent / 'resources', self.bundle / 'resources')
         self.home = self.root / 'home'
         self.home.mkdir()
         self.data = self.home / 'data'
@@ -77,6 +78,33 @@ class InstallerTests(unittest.TestCase):
                          (self.bundle / 'libai-chewing.so').read_bytes())
         self.assertFalse((self.home / '.chewing').exists())
         self.assertFalse((self.data / 'chewing').exists())
+
+    def test_feature_resources_installed_and_private_terms_preserved(self):
+        private = self.data / 'ai-chewing/engineering-terms.user.json'
+        private.write_text('synthetic private terms')
+        self.run_installer('install')
+        self.assertEqual((self.base / 'resources/engineering-terms.json').read_bytes(),
+                         (self.bundle / 'resources/engineering-terms.json').read_bytes())
+        self.assertEqual(private.read_text(), 'synthetic private terms')
+        self.assertIn(str(self.base / 'resources/icons'), self.entry.read_text())
+
+    def test_tampered_resource_rejected(self):
+        (self.bundle / 'resources/engineering-terms.json').write_text('{}')
+        self.run_installer('install', success=False)
+        self.assert_no_registration()
+
+    def test_missing_resource_manifest_entry_rejected(self):
+        self.write_manifest([line for line in self.manifest_lines()
+                             if not line.endswith('resources/engineering-terms.json')])
+        self.run_installer('install', success=False)
+        self.assert_no_registration()
+
+    def test_linked_resource_rejected(self):
+        resource = self.bundle / 'resources/engineering-terms.json'
+        resource.unlink()
+        resource.symlink_to(self.dictionary)
+        self.run_installer('install', success=False)
+        self.assert_no_registration()
 
     def test_absolute_loader_path(self):
         self.run_installer('install')

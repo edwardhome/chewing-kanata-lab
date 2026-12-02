@@ -133,21 +133,30 @@ std::vector<std::string> EngineeringLexicon::completions(const std::string &pref
         return {};
     }
     const std::string lowerPrefix = toLowerAscii(prefix);
+    const bool numeric = std::any_of(prefix.begin(), prefix.end(), [](unsigned char c) {
+        return c >= '0' && c <= '9';
+    });
+    bool exactNumeric = false;
+    auto matches = [&](const std::string &candidate) {
+        return numeric && exactNumeric ? toLowerAscii(candidate) == lowerPrefix
+                       : startsWithCaseInsensitive(candidate, lowerPrefix);
+    };
     std::vector<std::string> results;
     std::unordered_set<std::string> seen;
 
     auto collect = [&](const std::vector<EngineeringTerm> &list) {
         for (const auto &term : list) {
+            exactNumeric = term.category == "materials";
             bool matched = false;
             for (const auto &alias : term.aliases) {
-                if (startsWithCaseInsensitive(alias, lowerPrefix)) {
+                if (matches(alias)) {
                     matched = true;
                     break;
                 }
             }
             if (!matched) {
                 for (const auto &out : term.outputs) {
-                    if (startsWithCaseInsensitive(out, lowerPrefix)) {
+                    if (matches(out)) {
                         matched = true;
                         break;
                     }

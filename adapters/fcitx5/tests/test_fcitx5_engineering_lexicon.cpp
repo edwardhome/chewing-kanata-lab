@@ -50,9 +50,24 @@ static void testASCIIComposition() {
     assert(comp.display() == "i2");
 }
 
+static void testChemicalPrefixProtection() {
+    EngineeringLexicon lex;
+    assert(lex.loadFromJson(R"({"version":1,"terms":[
+        {"id":"water","category":"materials","aliases":["h2o"],"outputs":["H₂O","H2O"]},
+        {"id":"peroxide","category":"materials","aliases":["h2o2"],"outputs":["H₂O₂","H2O2"]}
+    ]})"));
+    assert((lex.completions("H2O") == std::vector<std::string>{"H₂O", "H2O"}));
+    assert((lex.completions("H2O2") == std::vector<std::string>{"H₂O₂", "H2O2"}));
+    ASCIIComposition comp("H2O", lex);
+    assert(comp.display() == "H2O");
+    assert(comp.cycle(1, lex));
+    assert(comp.display() == "H₂O");
+}
+
 int main() {
+    testChemicalPrefixProtection();
     testEngineeringTermsJsonAndCompletions();
     testASCIIComposition();
-    std::cout << "All 2 Fcitx5 engineering lexicon test suites passed." << std::endl;
+    std::cout << "All 3 Fcitx5 engineering lexicon test suites passed." << std::endl;
     return 0;
 }

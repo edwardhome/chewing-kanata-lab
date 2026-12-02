@@ -271,6 +271,14 @@ bool ordinaryKeyBeforeDeadline(bool held,
     return !held && receivedElapsedMs <= delayMs;
 }
 
+bool canStartPhoneticSafeChord(uint16_t vk, bool nativeChinese,
+                               bool standardLayout, bool asciiComposition,
+                               bool fIsDown, bool hasOutput,
+                               bool repeating, bool hasModifiers) {
+    return nativeChinese && standardLayout && !asciiComposition && fIsDown &&
+           hasOutput && !repeating && !hasModifiers && vk != 0x55 && vk != 0x4D;
+}
+
 FLayerMappingSnapshot FLayerMappingSnapshot::defaults(
     const std::unordered_map<uint16_t, std::string> &overrides) {
     FLayerMappingSnapshot snap;

@@ -6,7 +6,7 @@ import sys
 import urllib.error
 import urllib.request
 
-CURRENT_VERSION = "1.3.1-dev.ubuntu.3"
+CURRENT_VERSION = "1.4.0-dev.ubuntu.1"
 RELEASES_API = "https://api.github.com/repos/edwardhome/chewing-kanata-lab/releases?per_page=10"
 
 

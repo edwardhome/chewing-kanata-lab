@@ -15,4 +15,4 @@ cmake --build "$out/build" --parallel 4
 DESTDIR="$out/stage" cmake --install "$out/build"
 file "$out/stage/usr/lib/fcitx5/libai-chewing.so"
 ldd "$out/stage/usr/lib/fcitx5/libai-chewing.so"
-echo 'Native addon built. No installation, no Fcitx5 restart, no 1.3.0 feature-parity claim.'
+echo 'Native addon built. No installation or Fcitx5 restart; desktop acceptance is separate.'

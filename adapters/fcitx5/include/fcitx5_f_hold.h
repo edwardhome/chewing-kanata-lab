@@ -108,6 +108,12 @@ bool ordinaryKeyBeforeDeadline(bool held,
                                uint32_t keyTimeMs,
                                bool layerUsed);
 
+// Early chords are limited to unambiguous standard Chinese input.
+bool canStartPhoneticSafeChord(uint16_t vk, bool nativeChinese,
+                               bool standardLayout, bool asciiComposition,
+                               bool fIsDown, bool hasOutput,
+                               bool repeating, bool hasModifiers);
+
 /**
  * @brief Immutable snapshot of QWERTY F-layer mappings for an active gesture.
  *

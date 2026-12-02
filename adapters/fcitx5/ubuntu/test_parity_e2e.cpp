@@ -180,10 +180,9 @@ int main(int argc, char **argv) {
             // Verify Ollama AuxDown arrived, accept with Tab
             assert(icFirefox.inputPanel().auxDown().toString() == "AI (Tab):  bus");
             sendKey(engine, entry, icFirefox, FcitxKey_Tab, KeyStates(), false, 300);
-            assert(!icFirefox.commits.empty() && icFirefox.commits.back() == " bus");
-            // Commit Shift+Letter composition with Return
-            sendKey(engine, entry, icFirefox, FcitxKey_Return, KeyStates(), false, 310);
-            assert(icFirefox.commits.back() == "I²C");
+            assert(!icFirefox.commits.empty() && icFirefox.commits.back() == "I²C bus");
+            assert(icFirefox.inputPanel().preedit().toString().empty());
+
 
             // Test custom F-layer override 'J' -> "λ"
             sendKey(engine, entry, icFirefox, FcitxKey_f, KeyStates(), false, 400);
@@ -209,6 +208,6 @@ int main(int argc, char **argv) {
     assert(!std::filesystem::exists(tempHome / "data/chewing"));
     assert(!std::filesystem::exists(tempHome / ".chewing"));
 
-    std::cout << "PASS: all Windows 1.3.1 parity E2E cases passed on Fcitx5\n";
+    std::cout << "PASS: 4 Linux feature E2E cases (app rules, engineering, Ollama append, F override)\n";
     return 0;
 }

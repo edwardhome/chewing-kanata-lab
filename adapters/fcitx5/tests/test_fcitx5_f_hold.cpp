@@ -134,7 +134,26 @@ static void testQwertySnapshotMapping() {
     assert(!snap.resolve(FLayerMappingSnapshot::keySymToQwertyVk('f')).has_value());
 }
 
+static void testPhoneticSafeChords() {
+    auto snap = FLayerMappingSnapshot::defaults();
+    for (uint16_t vk : {0x32, 0x52, 0x4A, 0x1B, 0x20}) {
+        assert(canStartPhoneticSafeChord(vk, true, true, false, true,
+                                        snap.resolve(vk).has_value(), false, false));
+    }
+    for (uint16_t vk : {0x55, 0x4D}) {
+        assert(!canStartPhoneticSafeChord(vk, true, true, false, true, true, false, false));
+    }
+    assert(!canStartPhoneticSafeChord(0x52, false, true, false, true, true, false, false));
+    assert(!canStartPhoneticSafeChord(0x52, true, false, false, true, true, false, false));
+    assert(!canStartPhoneticSafeChord(0x52, true, true, true, true, true, false, false));
+    assert(!canStartPhoneticSafeChord(0x52, true, true, false, false, true, false, false));
+    assert(!canStartPhoneticSafeChord(0x52, true, true, false, true, false, false, false));
+    assert(!canStartPhoneticSafeChord(0x52, true, true, false, true, true, true, false));
+    assert(!canStartPhoneticSafeChord(0x52, true, true, false, true, true, false, true));
+}
+
 int main() {
+    testPhoneticSafeChords();
     testDelayClampingAndDefaults();
     testStrictBoundaryElapsedVsDelay();
     testPreDeadlineOtherKeyAndNoReactivation();
@@ -142,6 +161,6 @@ int main() {
     testCancelNeverReplays();
     testPreDeadlineDeliveryOrderGuard();
     testQwertySnapshotMapping();
-    std::cout << "All 7 Fcitx5 F-hold contract test suites passed." << std::endl;
+    std::cout << "All 8 Fcitx5 F-hold contract test suites passed." << std::endl;
     return 0;
 }

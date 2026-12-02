@@ -32,7 +32,7 @@ replace(
     'src/eim.h',
     '#include <type_traits>',
     '#include <atomic>\n#include <chrono>\n#include <memory>\n#include <mutex>\n#include <string>\n#include <type_traits>\n#include <unordered_map>\n#include <fcitx-utils/event.h>\n'
-    '#include "fcitx5_f_hold.h"\n#include "fcitx5_app_rules.h"\n'
+    '#include <fcitx-utils/eventdispatcher.h>\n#include "fcitx5_f_hold.h"\n#include "fcitx5_app_rules.h"\n'
     '#include "fcitx5_engineering_lexicon.h"\n#include "fcitx5_ollama.h"',
 )
 replace(
@@ -86,6 +86,7 @@ replace(
     '    InputContext *fHoldIc_ = nullptr;\n'
     '    uint64_t fHoldGeneration_ = 0;\n'
     '    bool fPreviewActive_ = false;\n'
+    '    bool fReusesReading_ = false;\n'
     '    std::string fPreviewText_;\n'
     '    std::chrono::steady_clock::time_point fPressSteady_{};\n'
     '    bool fHasPressEventTime_ = false;\n'
@@ -99,14 +100,20 @@ replace(
     '    std::mutex ollamaMutex_;\n'
     '    uint64_t ollamaGeneration_ = 0;\n'
     '    std::string ollamaSuggestion_;\n'
-    '    std::unique_ptr<EventSource> ollamaDefer_;',
+    '    std::shared_ptr<EventDispatcher> ollamaDispatcher_ = std::make_shared<EventDispatcher>();\n'
+    '    std::shared_ptr<std::atomic<bool>> ollamaBusy_ = std::make_shared<std::atomic<bool>>(false);',
 )
+
+replace('src/eim.h', 'namespace fcitx {',
+        'namespace fcitx {\nstd::string aiChewingLocaleDir();')
+replace('src/eim.h', 'registerDomain("fcitx5-chewing", FCITX_INSTALL_LOCALEDIR);',
+        'registerDomain("fcitx5-chewing", aiChewingLocaleDir().c_str());')
 
 # --- Patch src/eim.cpp ---
 replace(
     'src/eim.cpp',
     '#include <cstdarg>',
-    '#include <cstdarg>\n#include <cctype>\n#include <cstdlib>\n#include <filesystem>\n#include <fstream>\n#include <sstream>\n#include <stdexcept>\n#include <thread>\n#include "fcitx5_json.h"',
+    '#include <cstdarg>\n#include <cctype>\n#include <cstdlib>\n#include <filesystem>\n#include <fstream>\n#include <dlfcn.h>\n#include <sstream>\n#include <stdexcept>\n#include <thread>\n#include "fcitx5_json.h"',
 )
 
 f = p / 'src/eim.cpp'
@@ -153,6 +160,14 @@ ChewingContext *getChewingContext() {
     return context;
 }
 
+std::string aiChewingLocaleDir() {
+    Dl_info info{};
+    if (dladdr(reinterpret_cast<void *>(&getAiChewingDataDir), &info) && info.dli_fname) {
+        return (std::filesystem::path(info.dli_fname).parent_path() / "resources/locale").string();
+    }
+    return FCITX_INSTALL_LOCALEDIR;
+}
+
 ChewingContext *getPreviewChewingContext() {
     auto *context = chewing_new2(nullptr, ":memory:", nullptr, nullptr);
     if (!context) {
@@ -170,7 +185,8 @@ replace(
     'src/eim.cpp',
     ': instance_(instance), context_(getChewingContext()) {',
     ': instance_(instance), context_(getChewingContext()),\n'
-    '      previewContext_(getPreviewChewingContext()) {',
+    '      previewContext_(getPreviewChewingContext()) {\n'
+    '    ollamaDispatcher_->attach(&instance_->eventLoop());',
 )
 replace(
     'src/eim.cpp',
@@ -178,7 +194,7 @@ replace(
     'ChewingEngine::~ChewingEngine() {\n'
     '    alive_->store(false);\n'
     '    invalidateFHoldTimer();\n'
-    '    ollamaDefer_.reset();\n'
+    '    ollamaDispatcher_->detach();\n'
     '}',
 )
 replace(
@@ -191,6 +207,7 @@ replace(
     '    readAsIni(config_, "conf/ai-chewing.conf");\n'
     '    populateConfig();\n'
     '    loadFeatureConfigs();\n'
+    '    { std::lock_guard<std::mutex> lk(ollamaMutex_); ++ollamaGeneration_; ollamaSuggestion_.clear(); }\n'
     '}',
 )
 replace(
@@ -278,6 +295,11 @@ new_key_event_prefix = '''void ChewingEngine::loadFeatureConfigs() {
         appRules_.loadFromJsonFile((cfgDir / "app-rules.json").string());
 
         if (*config_.EnableEngineeringLexicon) {
+            Dl_info moduleInfo{};
+            if (dladdr(reinterpret_cast<void *>(&getAiChewingDataDir), &moduleInfo) && moduleInfo.dli_fname) {
+                const auto resources = std::filesystem::path(moduleInfo.dli_fname).parent_path() / "resources";
+                lexicon_.loadFromFile((resources / "engineering-terms.json").string(), false);
+            }
             lexicon_.loadFromFile((dataDir / "engineering-terms.json").string(), false);
             lexicon_.loadFromFile((dataDir / "engineering-terms.user.json").string(), true);
         } else {
@@ -359,7 +381,6 @@ void ChewingEngine::startFHoldTimer(InputContext *ic, uint64_t delayMs) {
                     fPreviewActive_ = false;
                     fPreviewText_.clear();
                     fBuffer_.clear();
-                    fSnapshot_ = chewing_kanata::FLayerMappingSnapshot::defaults(fLayerOverrides_);
                     updateUI(targetIc);
                 }
             }
@@ -373,6 +394,7 @@ void ChewingEngine::cancelFHold(InputContext *ic, bool updateUi) {
         fHold_.ownsKeyUp() || fPreviewActive_ || !fBuffer_.symbols().empty();
     invalidateFHoldTimer();
     fHold_.handle(chewing_kanata::FHoldEventType::Cancel);
+    fReusesReading_ = false;
     fPreviewActive_ = false;
     fPreviewText_.clear();
     fBuffer_.clear();
@@ -509,8 +531,9 @@ void ChewingEngine::triggerOllamaPrediction(InputContext *ic) {
         UniqueCPtr<char, chewing_free> buf(chewing_buffer_String(context_.get()));
         if (buf) prefix = buf.get();
     }
-    if (prefix.empty()) return;
+    if (prefix.empty() || chewing_bopomofo_String_static(context_.get())[0] != 0) return;
 
+    if (ollamaBusy_->exchange(true)) return;
     const std::string model = *config_.OllamaModel;
     const uint16_t port = static_cast<uint16_t>(*config_.OllamaPort);
     uint64_t gen = 0;
@@ -520,7 +543,12 @@ void ChewingEngine::triggerOllamaPrediction(InputContext *ic) {
         ollamaSuggestion_.clear();
     }
     auto aliveFlag = alive_;
-    std::thread([this, aliveFlag, ic, model, port, prefix, isChinese, gen]() {
+    auto dispatcher = ollamaDispatcher_;
+    auto busy = ollamaBusy_;
+    auto contextRef = ic->watch();
+    std::thread([this, aliveFlag, dispatcher, busy, contextRef, model, port, prefix, isChinese, gen]() {
+        struct BusyReset { std::shared_ptr<std::atomic<bool>> flag;
+            ~BusyReset() { flag->store(false); } } reset{busy};
         auto tags = chewing_kanata::OllamaLocalClient::loopbackRequest(port, "GET", "/api/tags");
         if (!tags) return;
         auto verified = chewing_kanata::OllamaLocalClient::selectLocalModel(*tags, model);
@@ -533,16 +561,16 @@ void ChewingEngine::triggerOllamaPrediction(InputContext *ic) {
             *chat, *verified, prefix, isChinese);
         if (!cont || !aliveFlag->load()) return;
 
-        std::lock_guard<std::mutex> lk(ollamaMutex_);
-        if (gen != ollamaGeneration_ || !aliveFlag->load()) return;
-        ollamaSuggestion_ = *cont;
-        ollamaDefer_ = instance_->eventLoop().addDeferEvent([this, ic, gen](EventSource *) {
-            std::lock_guard<std::mutex> lk2(ollamaMutex_);
+        dispatcher->schedule([this, aliveFlag, contextRef, gen, continuation = *cont]() {
+            // Object and input-context lifetime checks run only on the event-loop thread.
+            if (!aliveFlag->load()) return;
+            auto *target = contextRef.get();
+            if (!target) return;
+            std::lock_guard<std::mutex> lk(ollamaMutex_);
             if (gen == ollamaGeneration_) {
-                updateUI(ic);
+                ollamaSuggestion_ = continuation;
+                updateUI(target);
             }
-            ollamaDefer_.reset();
-            return true;
         });
     }).detach();
 }
@@ -574,12 +602,13 @@ void ChewingEngine::keyEvent(const InputMethodEntry &entry,
                     fBuffer_.clear();
                     needUi = true;
                 } else if (eff == chewing_kanata::FHoldEffect::ReplayTap) {
-                    replayFTap(ic);
+                    if (!fReusesReading_) replayFTap(ic);
                     needUi = true;
                 } else if (eff == chewing_kanata::FHoldEffect::Consume) {
                     keyEvent.filterAndAccept();
                 }
             }
+            fReusesReading_ = false;
             if (needUi) {
                 updateUI(ic);
             }
@@ -599,6 +628,7 @@ void ChewingEngine::keyEvent(const InputMethodEntry &entry,
 
     // Check Ollama suggestion accept (Tab) or trigger (Ctrl+Alt+Space)
     if (keyEvent.key().check(FcitxKey_space, KeyStates{KeyState::Ctrl, KeyState::Alt})) {
+        cancelFHold(ic, false);
         triggerOllamaPrediction(ic);
         keyEvent.filterAndAccept();
         return;
@@ -612,7 +642,16 @@ void ChewingEngine::keyEvent(const InputMethodEntry &entry,
             ++ollamaGeneration_;
         }
         if (!sugg.empty() && keyEvent.key().check(FcitxKey_Tab)) {
-            ic->commitString(sugg);
+            if (!asciiComp_.empty()) {
+                ic->commitString(asciiComp_.display() + sugg);
+                asciiComp_.clear();
+            } else {
+                chewing_handle_Enter(context_.get());
+                if (chewing_commit_Check(context_.get())) {
+                    UniqueCPtr<char, chewing_free> prefix(chewing_commit_String(context_.get()));
+                    ic->commitString(std::string(prefix.get()) + sugg);
+                }
+            }
             updateUI(ic);
             keyEvent.filterAndAccept();
             return;
@@ -637,7 +676,8 @@ void ChewingEngine::keyEvent(const InputMethodEntry &entry,
 
     const bool isShiftF = shiftHeld && isFKey && !fBuffer_.layerUsed();
     if (isFKey && !isShiftF) {
-        const bool repeating = fHold_.ownsKeyUp();
+        const bool repeating = fHold_.ownsKeyUp() ||
+            keyEvent.rawKey().states().test(KeyState::Repeat);
         const bool eligible = !ic->inputPanel().candidateList() && asciiComp_.empty();
         if (!repeating &&
             fHold_.phase() == chewing_kanata::FHoldPhase::Idle &&
@@ -658,7 +698,11 @@ void ChewingEngine::keyEvent(const InputMethodEntry &entry,
                 fPressEventTimeMs_ = static_cast<uint32_t>(keyEvent.time());
                 fBuffer_.clear();
                 fSnapshot_ = chewing_kanata::FLayerMappingSnapshot::defaults(fLayerOverrides_);
-                fPreviewText_ = computeNativeFPreview();
+                const char *reading = chewing_bopomofo_String_static(context_.get());
+                fReusesReading_ = chewing_get_ChiEngMode(context_.get()) == CHINESE_MODE &&
+                    chewing_get_KBType(context_.get()) == chewing_KBStr2Num("KB_DEFAULT") &&
+                    reading && std::string(reading) == "ㄑ";
+                fPreviewText_ = fReusesReading_ ? std::string() : computeNativeFPreview();
                 fPreviewActive_ = true;
                 startFHoldTimer(ic, fHold_.delayMs());
                 updateUI(ic);
@@ -687,10 +731,27 @@ void ChewingEngine::keyEvent(const InputMethodEntry &entry,
             fPressEventTimeMs_,
             keyEvent.time() != 0,
             static_cast<uint32_t>(keyEvent.time()),
-            fBuffer_.layerUsed());
+            fHold_.layerUsed());
 
-        if (fHold_.phase() == chewing_kanata::FHoldPhase::Pending ||
-            preDeadline) {
+        const uint16_t chordVk = chewing_kanata::FLayerMappingSnapshot::keySymToQwertyVk(
+            static_cast<uint32_t>(keyEvent.key().sym()));
+        const bool earlyChord = chewing_kanata::canStartPhoneticSafeChord(
+            chordVk, chewing_get_ChiEngMode(context_.get()) == CHINESE_MODE,
+            chewing_get_KBType(context_.get()) == chewing_KBStr2Num("KB_DEFAULT"),
+            !asciiComp_.empty(), fHold_.ownsKeyUp(), fSnapshot_.resolve(chordVk).has_value(),
+            keyEvent.rawKey().states().test(KeyState::Repeat),
+            keyEvent.rawKey().states().testAny(KeyStates{KeyState::Shift, KeyState::Ctrl,
+                KeyState::Alt, KeyState::Super, KeyState::CapsLock}));
+        if (earlyChord && fHold_.phase() == chewing_kanata::FHoldPhase::Pending) {
+            fHold_.handle(chewing_kanata::FHoldEventType::Timeout);
+            invalidateFHoldTimer();
+            fHoldIc_ = ic;
+            fPreviewActive_ = false;
+            fPreviewText_.clear();
+        }
+
+        if (!earlyChord && (fHold_.phase() == chewing_kanata::FHoldPhase::Pending ||
+            preDeadline)) {
             if (fHold_.phase() == chewing_kanata::FHoldPhase::Held) {
                 fHold_.handle(chewing_kanata::FHoldEventType::ObservedRelease);
             } else {
@@ -700,7 +761,8 @@ void ChewingEngine::keyEvent(const InputMethodEntry &entry,
             fPreviewActive_ = false;
             fPreviewText_.clear();
             fBuffer_.clear();
-            replayFTap(ic);
+            if (!fReusesReading_) replayFTap(ic);
+            fReusesReading_ = false;
             processNormalKeyEvent(entry, keyEvent);
             if (!keyEvent.filtered()) {
                 updateUI(ic);
@@ -727,6 +789,15 @@ void ChewingEngine::keyEvent(const InputMethodEntry &entry,
         if (auto mapped = fSnapshot_.resolve(vk)) {
             fBuffer_.append(*mapped);
             if (fBuffer_.layerUsed()) {
+                if (fReusesReading_) {
+                    // Remove only the borrowed, still-isolated reading after accepted output.
+                    // Backspace preserves completed Chinese text and its cursor.
+                    const char *reading = chewing_bopomofo_String_static(context_.get());
+                    if (reading && std::string(reading) == "ㄑ") {
+                        chewing_handle_Backspace(context_.get());
+                    }
+                    fReusesReading_ = false;
+                }
                 fHold_.handle(chewing_kanata::FHoldEventType::LayerCommand);
             }
             updateUI(ic);
@@ -817,7 +888,7 @@ replace(
     fcitx5_app_rules.cpp
     fcitx5_engineering_lexicon.cpp
     fcitx5_ollama.cpp)
-target_link_libraries(ai-chewing Fcitx5::Core Fcitx5::Config ${CHEWING_TARGET})
+target_link_libraries(ai-chewing Fcitx5::Core Fcitx5::Config ${CHEWING_TARGET} ${CMAKE_DL_LIBS})
 target_compile_features(ai-chewing PRIVATE cxx_std_17)
 target_compile_definitions(ai-chewing PRIVATE FCITX_GETTEXT_DOMAIN="fcitx5-chewing")
 fcitx5_add_i18n_definition(TARGETS ai-chewing)
