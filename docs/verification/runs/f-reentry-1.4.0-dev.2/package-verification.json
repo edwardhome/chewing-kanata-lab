@@ -1,0 +1,15 @@
+{
+  "version": "1.4.0-dev.2",
+  "source_commit": "466fad4472601f1dc401142070daef2985cb70d3",
+  "windows_source_commit": "98a4d1042ff1cdf2ff61244fb6ca579fb9b79902",
+  "preferences_source_commit": "9999f87bd2f933bb68e844a7b393c52359469145",
+  "archive": "/Users/defu/Documents/AI-Chewing/1.4.0-dev.2/AI-Chewing-Windows-x64-1.4.0-dev.2.zip",
+  "sha256": "a3b890ce5696e04cf7a141678cb9c32d09f9cc86ce363f029280f8b07f4a036d",
+  "bytes": 11272725,
+  "manifest_files_verified": 29,
+  "zip_crc": "PASS",
+  "pe_amd64_verified": 3,
+  "executable_resource_versions": "1.4.0-dev.2",
+  "synology_local_copy": "/Users/defu/Library/CloudStorage/SynologyDrive-Drive/Codex-Handoff/AI-Chewing/1.4.0-dev.2",
+  "zbook_sync": "NOT_VERIFIED"
+}

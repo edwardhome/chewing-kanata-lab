@@ -1,0 +1,10 @@
+{"Path":"C:\\Users\\Defu\\Documents\\gis-code\\chewing-kanata-lab","Branch":"main","Head":"2f6c2cd075492f44bb9c565a95e4a87bfcef3915","Clean":true}
+{"Path":"C:\\Users\\Defu\\Documents\\gis-code\\chewing-kanata-lab/upstream/windows-chewing-tsf","Branch":"feature/app-input-rules-1.3.0","Head":"f192c2b9e0b85c8fb01d5a80441d5c63a168b972","Clean":true}
+{"Path":"C:\\Users\\Defu\\Documents\\gis-code\\chewing-kanata-lab/upstream/windows-chewing-preferences","Branch":"feature/app-input-rules-1.3.0","Head":"94e1c2f071452b2b55c66a8c73df5adb2a2dd4ee","Clean":true}
+{"Path":"C:\\Users\\Defu\\Documents\\gis-code\\chewing-kanata-lab\\.cache\\input-140","Branch":"fix/windows-f-reentry-140-dev2","Head":"466fad4472601f1dc401142070daef2985cb70d3","Clean":true}
+{"Path":"C:\\Users\\Defu\\Documents\\gis-code\\chewing-kanata-lab\\.cache\\input-140/upstream/windows-chewing-tsf","Branch":"fix/windows-f-reentry-140-dev2","Head":"98a4d1042ff1cdf2ff61244fb6ca579fb9b79902","Clean":true}
+{"Path":"C:\\Users\\Defu\\Documents\\gis-code\\chewing-kanata-lab\\.cache\\input-140/upstream/windows-chewing-preferences","Branch":"fix/windows-f-reentry-140-dev2","Head":"9999f87bd2f933bb68e844a7b393c52359469145","Clean":true}
+Native source tree matches the reviewed series.
+Preferences source tree matches the reviewed series.
+
+

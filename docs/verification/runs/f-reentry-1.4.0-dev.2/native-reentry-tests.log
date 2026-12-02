@@ -1,0 +1,466 @@
+warning: function `chewing_dll_channel` is never used
+  --> crates\chewing_tip_core\src\update\version.rs:25:15
+   |
+25 | pub(crate) fn chewing_dll_channel() -> String {
+   |               ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `chewing_tip_core` (lib) generated 1 warning
+   Compiling chewing_tip v1.4.0-dev.2 (C:\Users\Defu\Documents\gis-code\chewing-kanata-lab\.cache\input-140\upstream\windows-chewing-tsf\tip)
+warning: unused variable: `input_processor_profile_mgr`
+   --> crates\tsfreg\src\main.rs:106:13
+    |
+106 |         let input_processor_profile_mgr: ITfInputProcessorProfileMgr =
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_input_processor_profile_mgr`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tsfreg` (bin "tsfreg" test) generated 1 warning (run `cargo fix --bin "tsfreg" -p tsfreg --tests` to apply 1 suggestion)
+warning: `chewing_tip_core` (lib test) generated 1 warning (1 duplicate)
+warning: unused variable: `ev`
+   --> crates\chewing_tip_host\src\text_service\chewing.rs:231:41
+    |
+231 |     pub(crate) fn on_keydown(&mut self, ev: SystemKeyboardEvent) -> Result<bool, TipError> {
+    |                                         ^^ help: if this is intentional, prefix it with an underscore: `_ev`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `ev`
+   --> crates\chewing_tip_host\src\text_service\chewing.rs:234:44
+    |
+234 |     pub(crate) fn on_test_keyup(&mut self, ev: SystemKeyboardEvent) -> Result<bool, TipError> {
+    |                                            ^^ help: if this is intentional, prefix it with an underscore: `_ev`
+
+warning: unused variable: `ev`
+   --> crates\chewing_tip_host\src\text_service\chewing.rs:237:39
+    |
+237 |     pub(crate) fn on_keyup(&mut self, ev: SystemKeyboardEvent) -> Result<bool, TipError> {
+    |                                       ^^ help: if this is intentional, prefix it with an underscore: `_ev`
+
+warning: field `output_simp_chinese` is never read
+  --> crates\chewing_tip_host\src\text_service\chewing.rs:23:5
+   |
+21 | pub(crate) struct TipSession {
+   |                   ---------- field in this struct
+22 |     // FIXME: use global override
+23 |     output_simp_chinese: bool,
+   |     ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `TipSession` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `init_chewing_context` and `apply_init_config` are never used
+  --> crates\chewing_tip_host\src\text_service\chewing.rs:51:19
+   |
+32 | impl TipSession {
+   | --------------- methods in this implementation
+...
+51 |     pub(crate) fn init_chewing_context(&mut self) {
+   |                   ^^^^^^^^^^^^^^^^^^^^
+...
+66 |     fn apply_init_config(&mut self) -> Result<(), TipError> {
+   |        ^^^^^^^^^^^^^^^^^
+
+warning: methods `on_focus`, `on_blur`, `on_keydown`, `on_test_keyup`, and `on_keyup` are never used
+   --> crates\chewing_tip_host\src\text_service\chewing.rs:114:19
+    |
+113 | impl TipSession {
+    | --------------- methods in this implementation
+114 |     pub(crate) fn on_focus(&mut self) -> Result<(), TipError> {
+    |                   ^^^^^^^^
+...
+117 |     pub(crate) fn on_blur(&mut self) -> Result<(), TipError> {
+    |                   ^^^^^^^
+...
+231 |     pub(crate) fn on_keydown(&mut self, ev: SystemKeyboardEvent) -> Result<bool, TipError> {
+    |                   ^^^^^^^^^^
+...
+234 |     pub(crate) fn on_test_keyup(&mut self, ev: SystemKeyboardEvent) -> Result<bool, TipError> {
+    |                   ^^^^^^^^^^^^^
+...
+237 |     pub(crate) fn on_keyup(&mut self, ev: SystemKeyboardEvent) -> Result<bool, TipError> {
+    |                   ^^^^^^^^
+
+warning: variants `Chinese`, `DisabledChinese`, and `DisabledEnglish` are never constructed
+   --> crates\chewing_tip_host\src\text_service\chewing.rs:300:5
+    |
+299 | enum TsfLangMode {
+    |      ----------- variants in this enum
+300 |     Chinese,
+    |     ^^^^^^^
+301 |     English,
+302 |     DisabledChinese,
+    |     ^^^^^^^^^^^^^^^
+303 |     DisabledEnglish,
+    |     ^^^^^^^^^^^^^^^
+    |
+    = note: `TsfLangMode` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: fields `action` and `param` are never read
+  --> crates\chewing_tip_host\src\text_service\keybind.rs:12:16
+   |
+10 | pub(crate) struct Keybinding {
+   |                   ---------- fields in this struct
+11 |     pub(crate) key: KeyboardEvent,
+12 |     pub(crate) action: String,
+   |                ^^^^^^
+13 |     pub(crate) param: String,
+   |                ^^^^^
+   |
+   = note: `Keybinding` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: `chewing_tip_host` (bin "chewing_tip_host" test) generated 8 warnings (run `cargo fix --bin "chewing_tip_host" -p chewing_tip_host --tests` to apply 3 suggestions)
+warning: unused import: `super::pending_transition::PendingTransitionQueue`
+  --> tip\src\text_service\chewing.rs:60:5
+   |
+60 | use super::pending_transition::PendingTransitionQueue;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: use of deprecated method `std::sync::atomic::Atomic::<u32>::fetch_update`: renamed to `try_update` for consistency
+  --> tip\src\text_service\initial_hold_timer.rs:18:31
+   |
+18 |         let generation = NEXT.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_add(1)).ok()?;
+   |                               ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+18 -         let generation = NEXT.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_add(1)).ok()?;
+18 +         let generation = NEXT.try_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_add(1)).ok()?;
+   |
+
+warning: associated function `new` is never used
+   --> tip\src\text_service\edit_session.rs:252:19
+    |
+251 | impl EndComposition {
+    | ------------------- associated function in this implementation
+252 |     pub(super) fn new(
+    |                   ^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `map_kanata_number_layer` is never used
+  --> tip\src\text_service\kanata_layer.rs:34:15
+   |
+34 | pub(crate) fn map_kanata_number_layer(vk: u16) -> Option<&'static str> {
+   |               ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `CompositionPayload` is never constructed
+  --> tip\src\text_service\pending_transition.rs:20:19
+   |
+20 | pub(super) struct CompositionPayload {
+   |                   ^^^^^^^^^^^^^^^^^^
+
+warning: associated items `new` and `is_empty` are never used
+  --> tip\src\text_service\pending_transition.rs:28:19
+   |
+27 | impl CompositionPayload {
+   | ----------------------- associated items in this implementation
+28 |     pub(super) fn new(
+   |                   ^^^
+...
+42 |     pub(super) fn is_empty(&self) -> bool {
+   |                   ^^^^^^^^
+
+warning: method `payload` is never used
+  --> tip\src\text_service\pending_transition.rs:69:19
+   |
+68 | impl SubmissionSnapshot {
+   | ----------------------- method in this implementation
+69 |     pub(super) fn payload(&self) -> CompositionPayload {
+   |                   ^^^^^^^
+
+warning: methods `current_payload`, `pending_commit_str`, `preedit_str`, `in_flight_generation`, and `reset` are never used
+   --> tip\src\text_service\pending_transition.rs:179:19
+    |
+151 | impl PendingTransitionQueue {
+    | --------------------------- methods in this implementation
+...
+179 |     pub(super) fn current_payload(&self) -> CompositionPayload {
+    |                   ^^^^^^^^^^^^^^^
+...
+276 |     pub(super) fn pending_commit_str(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^^^^^
+...
+281 |     pub(super) fn preedit_str(&self) -> &str {
+    |                   ^^^^^^^^^^^
+...
+291 |     pub(super) fn in_flight_generation(&self) -> Option<u64> {
+    |                   ^^^^^^^^^^^^^^^^^^^^
+...
+298 |     pub(super) fn reset(&mut self) {
+    |                   ^^^^^
+
+warning: constant `ID_WEBSITE` is never used
+  --> tip\src\text_service\resources.rs:33:18
+   |
+33 | pub(super) const ID_WEBSITE: u32 = 40007;
+   |                  ^^^^^^^^^^
+
+warning: constant `ID_GROUP` is never used
+  --> tip\src\text_service\resources.rs:34:18
+   |
+34 | pub(super) const ID_GROUP: u32 = 40008;
+   |                  ^^^^^^^^
+
+warning: constant `ID_BUGREPORT` is never used
+  --> tip\src\text_service\resources.rs:35:18
+   |
+35 | pub(super) const ID_BUGREPORT: u32 = 40009;
+   |                  ^^^^^^^^^^^^
+
+warning: constant `ID_DICT_BUGREPORT` is never used
+  --> tip\src\text_service\resources.rs:36:18
+   |
+36 | pub(super) const ID_DICT_BUGREPORT: u32 = 40010;
+   |                  ^^^^^^^^^^^^^^^^^
+
+warning: method `hide` is never used
+   --> tip\src\ui\window.rs:128:19
+    |
+ 55 | impl Window {
+    | ----------- method in this implementation
+...
+128 |     pub(crate) fn hide(&self) {
+    |                   ^^^^
+
+warning: method `is_empty` is never used
+  --> tip\src\text_service\pending_transition.rs:42:19
+   |
+27 | impl CompositionPayload {
+   | ----------------------- method in this implementation
+...
+42 |     pub(super) fn is_empty(&self) -> bool {
+   |                   ^^^^^^^^
+
+warning: methods `current_payload` and `in_flight_generation` are never used
+   --> tip\src\text_service\pending_transition.rs:179:19
+    |
+151 | impl PendingTransitionQueue {
+    | --------------------------- methods in this implementation
+...
+179 |     pub(super) fn current_payload(&self) -> CompositionPayload {
+    |                   ^^^^^^^^^^^^^^^
+...
+291 |     pub(super) fn in_flight_generation(&self) -> Option<u64> {
+    |                   ^^^^^^^^^^^^^^^^^^^^
+
+warning: linker stdout: symbols.o : warning LNK4104: 符號 'DllGetClassObject' 的匯出應為 PRIVATE
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `chewing_tip` (lib) generated 14 warnings (run `cargo fix --lib -p chewing_tip` to apply 2 suggestions)
+warning: `chewing_tip` (lib test) generated 10 warnings (8 duplicates)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.36s
+     Running unittests src\lib.rs (C:\Users\Defu\AppData\Local\Temp\ckai-tip-release-target\debug\deps\chewing_tip-3031f1b6da5b7586.exe)
+
+running 123 tests
+test text_service::chewing::f_and_shift_handoff_tests::initial_hold_elapsed_keyup_fallback_is_single_conversion ... ok
+test text_service::chewing::f_and_shift_handoff_tests::cancelled_f_rearms_only_a_new_unowned_physical_press ... ok
+test text_service::app_input_rules::tests::delayed_event_and_tick_wrap ... ok
+test text_service::chewing::f_and_shift_handoff_tests::compartment_variants_distinguish_unset_closed_and_invalid ... ok
+test text_service::chewing::f_and_shift_handoff_tests::failed_or_unset_compartment_preserves_every_mode ... ok
+test text_service::chewing::f_and_shift_handoff_tests::repeated_compartment_notifications_are_idempotent ... ok
+test text_service::chewing::f_and_shift_handoff_tests::explicit_toggle_recovers_disabled_modes ... ok
+test keybind::tests::match_ctrl_shift_a ... ok
+test keybind::tests::match_shift_alt ... ok
+test keybind::tests::match_ctrl_f12 ... ok
+test text_service::chewing::f_and_shift_handoff_tests::test_f_gesture_state_lifecycle ... ok
+test text_service::chewing::f_and_shift_handoff_tests::test_durable_commit_success_prevents_duplicate_commit_on_later_failures ... ok
+test text_service::chewing::f_and_shift_handoff_tests::test_f_buffer_layer_accumulation_and_backspace ... ok
+test text_service::chewing::f_and_shift_handoff_tests::test_lifecycle_epoch_advances_and_prevents_stale_draining ... ok
+test text_service::chewing::f_and_shift_handoff_tests::production_f_guard_requires_a_symbol_or_existing_layer_text ... ok
+test text_service::chewing::f_and_shift_handoff_tests::reused_lone_f_enters_layer_and_allows_the_next_gesture ... ok
+test text_service::chewing::f_and_shift_handoff_tests::production_guards_preserve_real_editor_syllable ... ok
+test text_service::chewing::f_and_shift_handoff_tests::reused_f_unmapped_backspace_does_not_resurrect_reading ... ok
+test text_service::chewing::f_and_shift_handoff_tests::configured_f_guard_uses_saved_mapping_and_preserves_syllable ... ok
+test text_service::chewing::f_and_shift_handoff_tests::test_ordered_chinese_commit_then_layer_symbols ... ok
+test text_service::app_input_rules::tests::shared_visit_roundtrip_preserves_manual_choice ... ok
+test text_service::chewing::f_and_shift_handoff_tests::reused_f_never_clears_other_readings_or_unmapped_commands ... ok
+test text_service::chewing::f_and_shift_handoff_tests::test_pre_write_failure_preserves_pending_queue ... ok
+test text_service::chewing::f_and_shift_handoff_tests::test_reentrant_enqueue_survives_in_flight_acknowledgement ... ok
+test text_service::chewing::f_and_shift_handoff_tests::test_shift_modifier_alone_no_commit ... ok
+test text_service::chewing::recovery_shift_tests::missing_shift_up_does_not_make_later_letters_english ... ok
+test text_service::chewing::recovery_shift_tests::physical_shift_still_handles_uppercase_and_shift_f ... ok
+test text_service::chewing::recovery_shift_tests::shift_event_keeps_release_timing_for_double_shift ... ok
+test text_service::chewing::reversible_f_native_tests::standard_f_preview_uses_native_reading_without_editing_original ... ok
+test text_service::chewing::reversible_f_native_tests::alternative_layout_preview_matches_native_engine ... ok
+test text_service::composition_session::tests::accepted_commit_stays_owned_when_deferred_end_request_is_rejected ... ok
+test text_service::composition_session::tests::admitted_candidate_survives_rejected_request_and_is_not_replayed ... ok
+test text_service::composition_session::tests::commit_then_end_drains_before_ending_in_same_callback ... ok
+test text_service::composition_session::tests::failed_end_preserves_lifetime_and_rejected_request_is_not_spun ... ok
+test text_service::composition_session::tests::failed_prewrite_retains_data_and_only_explicit_retry_unblocks ... ok
+test text_service::composition_session::tests::new_input_during_end_starts_after_end_without_loss ... ok
+test text_service::composition_session::tests::old_invalidated_callbacks_cannot_drain_new_context_state ... ok
+test text_service::composition_session::tests::partial_write_and_shift_failure_never_replay_commits ... ok
+test text_service::composition_session::tests::quarantine_retains_new_input_without_scheduling_it ... ok
+test text_service::composition_session::tests::queued_next_preedit_keeps_commit_and_cancels_not_yet_started_end ... ok
+test text_service::composition_session::tests::reentrant_enqueue_schedules_once_after_current_callback ... ok
+test text_service::composition_session::tests::retired_commit_is_not_restored_by_decoration_failure ... ok
+test text_service::f_preview::delivery_order_tests::timer_first_does_not_reclassify_earlier_keyboard_message ... ok
+test text_service::f_preview::delivery_order_tests::wrapping_clock_and_used_layer_do_not_replay_twice ... ok
+test text_service::display_attribute::test::enum_tf_display_attribute_info ... ok
+test text_service::f_preview::tests::deadline_is_strict_and_early_tick_is_rescheduled ... ok
+test text_service::f_preview::tests::ascii_middle_preview_is_not_appended_or_committed ... ok
+test text_service::f_preview::tests::native_prefix_suffix_and_source_survive_preview ... ok
+test text_service::f_preview::tests::supplementary_characters_use_utf16_caret ... ok
+test text_service::chewing::f_and_shift_handoff_tests::initial_hold_lowers_only_untouched_current_letter ... ok
+test text_service::chewing::f_and_shift_handoff_tests::initial_hold_works_for_f_key ... ok
+test text_service::chewing::f_and_shift_handoff_tests::test_shift_letter_handoff_atomic_commit_and_preedit ... ok
+test text_service::kanata_layer::tests::test_kanata_number_layer_numpad ... ok
+test text_service::kanata_layer::tests::test_kanata_number_layer_symbols ... ok
+test text_service::kanata_layer::tests::test_phonetic_overlap_keys ... ok
+test text_service::kanata_layer::tests::test_prefers_phonetic_f_chord ... ok
+test text_service::key_event::idle_edit_tests::editor_or_tsf_composition_keeps_editing_keys ... ok
+test text_service::key_event::idle_edit_tests::idle_enter_backspace_delete_belong_to_application ... ok
+test text_service::pending_transition::tests::test_backspace_to_empty_preedit_creates_unsubmitted_change ... ok
+test text_service::pending_transition::tests::test_commit_plus_newer_preedit_before_submission ... ok
+test text_service::pending_transition::tests::test_fast_next_preedit_before_edit_session ... ok
+test text_service::pending_transition::tests::test_generation_exhaustion_fails_closed ... ok
+test text_service::pending_transition::tests::test_idle_after_successful_nonempty_preedit ... ok
+test text_service::pending_transition::tests::test_mismatch_retaining_text ... ok
+test text_service::chewing::f_and_shift_handoff_tests::reused_f_keeps_resolved_prefix_until_actual_symbol_acceptance ... ok
+test text_service::pending_transition::tests::test_redacted_debug_does_not_leak_raw_text ... ok
+test text_service::pending_transition::tests::test_reset_then_stale_acknowledgement ... ok
+test text_service::pending_transition::tests::test_simulated_failed_apply ... ok
+test text_service::pending_transition::tests::test_success_acknowledgement_while_newer_edit_queued ... ok
+test text_service::pending_transition::tests::test_two_ordered_commits ... ok
+test text_service::recovery::tests::test_boundary_exact_30000_accepted ... ok
+test text_service::recovery::tests::test_deferred_token_eventually_expires ... ok
+test text_service::recovery::tests::test_deferred_when_busy_then_accepted_when_idle ... ok
+test text_service::recovery::tests::test_deferred_when_unsafe_then_accepted_when_safe ... ok
+test text_service::recovery::tests::test_eligible_request_consumed_once ... ok
+test text_service::recovery::tests::test_future_request_rejected_and_consumed ... ok
+test text_service::recovery::tests::test_stale_request_rejected_and_consumed ... ok
+test text_service::recovery::tests::test_zero_request_rejected ... ok
+test text_service::recovery::tests::valid_token_after_clock_rollback_is_accepted ... ok
+test text_service::recovery::tests::valid_token_after_rejected_future_timestamp_is_accepted ... ok
+test text_service::shared_lexicon::tests::busy_global_worker_can_retry_without_blocking ... ok
+test text_service::shared_lexicon::tests::canonical_reading_removes_only_first_tone ... ok
+test text_service::shared_lexicon::tests::actual_editor_rejects_unfinished_syllable_after_completed_text ... ok
+test text_service::shared_lexicon::tests::actual_editor_rejects_mixed_symbols_even_when_scalar_count_matches ... ok
+test text_service::shared_lexicon::tests::empty_editor_has_no_shared_reading ... ok
+test text_service::shared_lexicon::tests::actual_editor_whole_reading_survives_candidate_cursor_clamp ... ok
+test text_service::shared_lexicon::tests::invalid_or_disabled_snapshot_clears_only_at_idle ... ok
+test text_service::shared_lexicon::tests::failed_refresh_retains_approved_index_but_disable_still_applies ... ok
+test text_service::shared_lexicon::tests::pending_snapshot_waits_for_idle_and_keeps_latest ... ok
+test text_service::shared_lexicon::tests::received_snapshot_and_removal_wait_until_next_idle_boundary ... ok
+test text_service::shared_lexicon::tests::requests_are_bounded_and_never_duplicated_in_flight ... ok
+test text_service::ui_elements::candidate_list::paging_tests::complete_last_page_maps_local_slots_to_global_indexes ... ok
+test text_service::theme::tests::test_theme_detection ... ok
+test text_service::ui_elements::candidate_list::paging_tests::empty_and_invalid_geometry_are_safe ... ok
+test text_service::theme::tests::test_theme_info ... ok
+test text_service::ui_elements::candidate_list::paging_tests::legacy_known_page_is_one_accessible_page_and_geometry_cannot_diverge ... ok
+test text_service::ui_elements::candidate_list::paging_tests::page_index_query_and_short_buffer_do_not_overwrite_memory ... ok
+test text_service::ui_elements::notification_lifetime::tests::configuration_request_and_host_permission_are_all_required ... ok
+test text_service::ui_elements::notification_lifetime::tests::expiration_cannot_be_revived_by_host_or_new_configuration ... ok
+test text_service::ui_elements::notification_lifetime::tests::explicit_end_is_terminal ... ok
+test text_service::ui_elements::notification_lifetime::tests::generation_changes_only_when_state_changes ... ok
+test text_service::ui_elements::notification_lifetime::tests::hide_show_restores_only_until_original_deadline ... ok
+test text_service::ui_elements::notification_lifetime::tests::initial_notification_cannot_display ... ok
+test text_service::ui_elements::notification_lifetime::tests::position_queries_do_not_renew_deadline_or_generation ... ok
+test text_service::ui_elements::notification_lifetime::tests::zero_duration_ends_before_or_after_initial_setup ... ok
+test text_service::ui_elements::notification_position::tests::exact_vertical_fit_is_allowed_on_either_side ... ok
+test text_service::ui_elements::notification_position::tests::extreme_signed_coordinates_and_gap_do_not_overflow ... ok
+test text_service::ui_elements::notification_position::tests::full_width_popup_keeps_vertical_separation ... ok
+test text_service::ui_elements::notification_position::tests::invalid_rectangles_and_dimensions_are_rejected ... ok
+test text_service::ui_elements::notification_position::tests::left_edge_clamps_horizontally_without_losing_vertical_gap ... ok
+test text_service::ui_elements::notification_position::tests::negative_monitor_coordinates_preserve_monitor_and_gap ... ok
+test text_service::ui_elements::notification_position::tests::neither_side_fitting_hides_instead_of_overlapping_text ... ok
+test text_service::ui_elements::notification_position::tests::normal_caret_places_whole_popup_above_left ... ok
+test text_service::ui_elements::notification_position::tests::offscreen_caret_cannot_reappear_at_a_work_area_edge ... ok
+test text_service::ui_elements::notification_position::tests::oversized_popup_is_not_clamped_into_the_input_line ... ok
+test text_service::ui_elements::notification_position::tests::top_edge_falls_below_the_entire_input_line ... ok
+test text_service::ui_elements::notification_position::tests::zero_width_caret_is_a_valid_anchor ... ok
+test ui::gfx::test::color_alpha_only ... ok
+test ui::gfx::test::color_rgb ... ok
+test ui::gfx::test::color_rgba ... ok
+test text_service::initial_hold_timer::tests::cancelled_thread_timer_never_delivers ... ok
+test text_service::initial_hold_timer::tests::actual_thread_timer_delivers_once_with_generation ... ok
+test text_service::initial_hold_timer::f_deadline_tests::f_timer_updates_production_queue_without_another_key ... ok
+
+test result: ok. 123 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+     Running unittests src\lib.rs (C:\Users\Defu\AppData\Local\Temp\ckai-tip-release-target\debug\deps\chewing_tip_core-8e85805dd7cf8078.exe)
+
+running 35 tests
+test config::test::parse_keybind_param ... ok
+test config::test::parse_keybind_action ... ok
+test f_layer::tests::table_has_unique_non_modifier_keys ... ok
+test f_layer::tests::rejects_modifiers_controls_and_multiple_characters ... ok
+test config::test::serialize_keybind ... ok
+test config::legacy_preferences_tests::older_preferences_keep_missing_fields_at_safe_defaults ... ok
+test f_layer::tests::defaults_and_overrides_are_independent ... ok
+test f_layer::tests::serialized_overrides_roundtrip_and_empty_restores_defaults ... ok
+test native_lexicon::tests::accepts_comments_bom_and_keeps_weights ... ok
+test native_lexicon::tests::local_removal_does_not_delete_other_process_addition ... ok
+test native_lexicon::tests::malformed_data_is_not_silently_emptied ... ok
+test native_lexicon::tests::public_dictionary_full_editor_roundtrip_and_readonly_startup ... ignored, requires explicitly supplied public packaged Dictionary via CKAIPUBLICDICTIONARY
+test update::version::tests::compare_build_test ... ok
+test update::version::tests::compare_major_test ... ok
+test update::version::tests::compare_minor_test ... ok
+test update::version::tests::compare_patch_test ... ok
+test update::version::tests::parse_version_test ... ok
+test native_lexicon::tests::busy_startup_reads_legacy_when_canonical_has_not_been_migrated ... ok
+test native_lexicon::tests::incomplete_syllable_and_wrong_range_are_rejected_without_committing ... ok
+test native_lexicon::tests::busy_startup_can_read_canonical_without_mutating_it ... ok
+test native_lexicon::tests::missing_canonical_is_recreated_after_migration ... ok
+test native_lexicon::tests::invalid_migration_preserves_canonical_bytes ... ok
+test native_lexicon::tests::busy_first_startup_reads_union_with_canonical_weights_winning ... ok
+test native_lexicon::tests::candidate_open_learning_preserves_text_and_original_cursor ... ok
+test native_lexicon::tests::failed_atomic_replace_retains_dirty_phrase_for_retry ... ok
+test native_lexicon::tests::success_is_readable_by_a_fresh_editor ... ok
+test native_lexicon::tests::migration_marker_does_not_resurrect_later_deletions ... ok
+test native_lexicon::tests::busy_lock_never_claims_success_and_retries ... ok
+test native_lexicon::tests::two_stale_editors_keep_both_additions_after_more_keys ... ok
+test native_lexicon::tests::explicit_relearning_can_restore_a_native_banned_phrase ... ok
+test native_lexicon::tests::explicit_relearning_restores_an_externally_deleted_word ... ok
+test native_lexicon::tests::migrates_both_locations_without_deleting_originals ... ok
+test native_lexicon::tests::history_tracks_loaded_disk_bytes_separately_from_serialized_memory ... ok
+test native_lexicon::tests::concurrent_history_is_preserved_as_verified_pending_snapshot ... ok
+test native_lexicon::tests::two_through_five_character_phrases_roundtrip_from_backward_selection ... ok
+
+test result: ok. 34 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running unittests src\main.rs (C:\Users\Defu\AppData\Local\Temp\ckai-tip-release-target\debug\deps\chewing_tip_host-68146883ffc4d494.exe)
+
+running 6 tests
+test ui::gfx::test::color_alpha_only ... ok
+test text_service::keybind::tests::match_shift_alt ... ok
+test text_service::keybind::tests::match_ctrl_shift_a ... ok
+test text_service::keybind::tests::match_ctrl_f12 ... ok
+test ui::gfx::test::color_rgb ... ok
+test ui::gfx::test::color_rgba ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\main.rs (C:\Users\Defu\AppData\Local\Temp\ckai-tip-release-target\debug\deps\tsfreg-b6493071a5549f51.exe)
+
+running 3 tests
+test tests::registration_requires_exact_icon_argument ... ok
+test tests::unknown_arguments_never_unregister ... ok
+test tests::unregister_requires_explicit_flag ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\main.rs (C:\Users\Defu\AppData\Local\Temp\ckai-tip-release-target\debug\deps\xtask-f65535c77581ef25.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests chewing_tip
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests chewing_tip_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

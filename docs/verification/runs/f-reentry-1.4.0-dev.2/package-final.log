@@ -1,0 +1,40 @@
+Updating ecbc1c3..98a4d10
+Fast-forward
+ tip/rc/version.rc | 16 ++++++++--------
+ 1 file changed, 8 insertions(+), 8 deletions(-)
+warning: method `hide` is never used
+   --> tip\src\ui\window.rs:128:19
+    |
+ 55 | impl Window {
+    | ----------- method in this implementation
+...
+128 |     pub(crate) fn hide(&self) {
+    |                   ^^^^
+
+warning: linker stdout: symbols.o : warning LNK4104: 蝚西? 'DllGetClassObject' ??箸???PRIVATE
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `chewing_tip` (lib) generated 14 warnings (run `cargo fix --lib -p chewing_tip` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.89s
+Updating d948028..466fad4
+Fast-forward
+ ...-resource-version-with-F-recovery-preview.patch | 34 ++++++++++++++++++++++
+ docs/patches-windows-tsf/series.json               |  8 +++--
+ 2 files changed, 40 insertions(+), 2 deletions(-)
+ create mode 100644 docs/patches-windows-tsf/0066-chore-release-align-native-resource-version-with-F-recovery-preview.patch
+Native source tree matches the reviewed series.
+Preferences source tree matches the reviewed series.
+{"File":"chewing_tip.dll","FileVersion":"1.4.0-dev.2","ProductVersion":"1.4.0-dev.2"}
+{"File":"ChewingPreferences.exe","FileVersion":"1.4.0-dev.2","ProductVersion":"1.4.0-dev.2"}
+Verified package created: C:\Users\Defu\Documents\AI-Chewing\1.4.0-dev.2
+Package preflight passed; no changes made.
+{"Hash":"A3B890CE5696E04CF7A141678CB9C32D09F9CC86CE363F029280F8B07F4A036D","Path":"C:\\Users\\Defu\\Documents\\AI-Chewing\\AI-Chewing-Windows-x64-1.4.0-dev.2.zip"}
+{"Length":11272725}
+## main...origin/main
+
+From C:\Users\Defu/ckai-input-1402-native-final.bundle
+ * branch              HEAD       -> FETCH_HEAD
+From C:\Users\Defu/ckai-input-1402-root-final.bundle
+ * branch            HEAD       -> FETCH_HEAD
+

@@ -1,0 +1,18 @@
+   Compiling chewing_tip_core v1.4.0-dev.2 (C:\Users\Defu\Documents\gis-code\chewing-kanata-lab\.cache\input-140\upstream\windows-chewing-tsf\crates\chewing_tip_core)
+warning: function `chewing_dll_channel` is never used
+  --> crates\chewing_tip_core\src\update\version.rs:25:15
+   |
+25 | pub(crate) fn chewing_dll_channel() -> String {
+   |               ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `chewing_tip_core` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.71s
+     Running unittests src\lib.rs (C:\Users\Defu\AppData\Local\Temp\ckai-tip-release-target\debug\deps\chewing_tip_core-590de463add8ae66.exe)
+
+running 1 test
+test native_lexicon::tests::public_dictionary_full_editor_roundtrip_and_readonly_startup ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 0.23s
+
