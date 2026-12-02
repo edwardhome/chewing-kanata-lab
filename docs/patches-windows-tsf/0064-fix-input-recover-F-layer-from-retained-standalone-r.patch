@@ -1,0 +1,322 @@
+From 0abccf1585602dac87a53e1c5bef02e3eff98748 Mon Sep 17 00:00:00 2001
+From: Defu Chen <edward61221@gmail.com>
+Date: Thu, 3 Dec 2026 00:43:46 +0800
+Subject: [PATCH 64/65] fix(input): recover F layer from retained standalone
+ reading
+
+---
+ Cargo.lock                      |   8 +-
+ Cargo.toml                      |   2 +-
+ tip/src/text_service/chewing.rs | 170 +++++++++++++++++++++++++++++++-
+ 3 files changed, 172 insertions(+), 8 deletions(-)
+
+diff --git a/Cargo.lock b/Cargo.lock
+index a8e56ba..fa406e8 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -328,7 +328,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "chewing_tip"
+-version = "1.4.0-dev.1"
++version = "1.4.0-dev.2"
+ dependencies = [
+  "anyhow",
+  "cc",
+@@ -352,7 +352,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "chewing_tip_core"
+-version = "1.4.0-dev.1"
++version = "1.4.0-dev.2"
+ dependencies = [
+  "base64 0.22.1",
+  "base64-serde",
+@@ -374,7 +374,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "chewing_tip_host"
+-version = "1.4.0-dev.1"
++version = "1.4.0-dev.2"
+ dependencies = [
+  "anyhow",
+  "chewing",
+@@ -2794,7 +2794,7 @@ checksum = "06bdbd8cfc056b8d2e2e85f29b56a3bdbecb527cef81eb39e3e7b98af4652770"
+ 
+ [[package]]
+ name = "tsfreg"
+-version = "1.4.0-dev.1"
++version = "1.4.0-dev.2"
+ dependencies = [
+  "chewing_tip_core",
+  "scoped-error",
+diff --git a/Cargo.toml b/Cargo.toml
+index cb869d0..9876051 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -9,7 +9,7 @@ members = [
+ ]
+ 
+ [workspace.package]
+-version = "1.4.0-dev.1"
++version = "1.4.0-dev.2"
+ 
+ [workspace.dependencies]
+ anyhow = "1"
+diff --git a/tip/src/text_service/chewing.rs b/tip/src/text_service/chewing.rs
+index 4bcce11..8ee06ee 100644
+--- a/tip/src/text_service/chewing.rs
++++ b/tip/src/text_service/chewing.rs
+@@ -230,6 +230,7 @@ pub(super) struct ChewingTextService {
+     f_buffer: Option<FCompositionBuffer>,
+     f_timer: Option<HoldTimer>,
+     f_preview_active: bool,
++    f_reused_reading: bool,
+     f_target: Option<Rc<CompositionSession>>,
+     f_mode: Option<TsfLangMode>,
+     f_invalidated: Cell<bool>,
+@@ -376,6 +377,7 @@ impl ChewingTextService {
+             f_buffer: None,
+             f_timer: None,
+             f_preview_active: false,
++            f_reused_reading: false,
+             f_target: None,
+             f_mode: None,
+             f_invalidated: Cell::new(false),
+@@ -726,6 +728,14 @@ impl ChewingTextService {
+             return Ok(false);
+         }
+ 
++        // A real new F press proves an earlier release even when its key-up was
++        // lost during focus changes. Never revive a still-owned or repeated press.
++        if rearm_cancelled_f(&mut self.f_key_state, ev,
++            self.f_target.is_some() || self.f_buffer.is_some() || self.f_timer.is_some()) {
++            self.f_reused_reading = false;
++            self.f_event = None;
++        }
++
+         // Shift itself is a modifier, never an instruction to commit an English word.
+         if (evt.ksym == SYM_LEFTSHIFT || evt.ksym == SYM_RIGHTSHIFT) && self.f_target.is_none() { return Ok(false); }
+ 
+@@ -742,7 +752,7 @@ impl ChewingTextService {
+             // Shift+F belongs strictly to English casing (ShiftLetterSession), never F layer.
+         } else {
+             if ev.vk == 0x46 && self.f_key_state != kanata_layer::FKeyState::Up { return Ok(true); }
+-            if !other_modifiers && ev.vk == 0x46 && !self.chewing_editor.is_selecting() && self.chewing_editor.syllable_buffer_display().is_empty() && self.f_preview_supported(ev) {
++            if !other_modifiers && ev.vk == 0x46 && self.can_start_f_preview(ev) {
+                 return Ok(true);
+             }
+             if matches!(self.f_key_state, kanata_layer::FKeyState::Down { .. } | kanata_layer::FKeyState::Held { .. }) {
+@@ -897,10 +907,11 @@ impl ChewingTextService {
+         if !is_shift_f {
+             if ev.vk == 0x46 && self.f_key_state != kanata_layer::FKeyState::Up { return Ok(true); }
+             if ev.vk == 0x46 && !evt.is_state_on(KeyState::Control) && !evt.is_state_on(KeyState::Alt)
+-                && !evt.is_state_on(KeyState::Super) && !self.chewing_editor.is_selecting() && self.chewing_editor.syllable_buffer_display().is_empty() && self.f_preview_supported(ev) {
++                && !evt.is_state_on(KeyState::Super) && self.can_start_f_preview(ev) {
+                 if self.f_key_state == kanata_layer::FKeyState::Up && !ev.repeating {
+                     let delay = Duration::from_millis(self.cfg.chewing_tsf.f_hold_delay_ms.clamp(100, 1000) as u64);
+                     let mappings = self.cfg.chewing_tsf.f_layer_mappings.clone();
++                    self.f_reused_reading = self.can_reuse_lone_f();
+                     self.f_event = Some(ev);
+                     self.f_buffer = Some(FCompositionBuffer::new(self.shift_session.take(), &self.lexicon));
+                     self.f_key_state = kanata_layer::FKeyState::Down {
+@@ -952,7 +963,9 @@ impl ChewingTextService {
+                     shift_held || evt.is_state_on(KeyState::Control)
+                         || evt.is_state_on(KeyState::Alt) || evt.is_state_on(KeyState::Super),
+                 );
+-                if (!pending || early_chord) && can_handle_configured_f_layer(&self.chewing_editor, ev.vk, has_symbols, &mappings) {
++                let reuse_reading = self.f_reused_reading
++                    && self.f_buffer.as_ref().is_some_and(|buffer| !buffer.layer_used());
++                if (!pending || early_chord) && prepare_f_layer_entry(&mut self.chewing_editor, ev.vk, has_symbols, &mappings, reuse_reading) {
+                     let is_backspace = ev.vk == 0x08;
+                     let mapped_symbol = chewing_tip_core::f_layer::resolve(&mappings, ev.vk).map(str::to_owned);
+ 
+@@ -1806,6 +1819,7 @@ impl ChewingTextService {
+         self.f_timer = None;
+         self.f_target = None;
+         self.f_mode = None;
++        self.f_reused_reading = false;
+         self.f_event = None;
+         self.f_preview_active = false;
+         self.f_key_state = kanata_layer::FKeyState::Cancelled;
+@@ -1822,6 +1836,21 @@ impl ChewingTextService {
+         Ok(())
+     }
+ 
++    fn can_reuse_lone_f(&self) -> bool {
++        self.lang_mode.get() == TsfLangMode::Chinese
++            && self.kbtype == KeyboardLayoutCompat::Default
++            && self.cfg.chewing_tsf.simulate_english_layout == 0
++            && self.shift_session.is_none()
++            && self.f_buffer.as_ref().is_none_or(|buffer| buffer.base.is_none())
++            && has_reusable_lone_f(&self.chewing_editor)
++    }
++
++    fn can_start_f_preview(&self, event: SystemKeyboardEvent) -> bool {
++        !self.chewing_editor.is_selecting()
++            && (self.chewing_editor.syllable_buffer_display().is_empty() || self.can_reuse_lone_f())
++            && self.f_preview_supported(event)
++    }
++
+     fn f_preview_supported(&self, event: SystemKeyboardEvent) -> bool {
+         self.lang_mode.get() != TsfLangMode::Chinese || self.shift_session.is_some()
+             || phonetic_f_preview(self.kbtype,event.to_keyboard_event(self.keymap)).is_some()
+@@ -1976,6 +2005,13 @@ impl ChewingTextService {
+     fn replay_f_tap(&mut self, context: &ITfContext) -> Result<()> {
+         let Some(event) = self.f_event.take() else { return Ok(()); };
+         if let Some(buffer) = self.f_buffer.take() { self.shift_session = buffer.base; }
++        // Reusing an existing reading never owns a second F. Until an actual
++        // mapped symbol is accepted, the native editor retains that exact reading.
++        if std::mem::replace(&mut self.f_reused_reading, false) {
++            self.update_candidates(context)?;
++            self.update_preedit(context, String::new())?;
++            return Ok(());
++        }
+         let shifted = event.to_keyboard_event(self.keymap).is_state_on(KeyState::Shift);
+         let literal = if event.ascii_code == b'F' || shifted { "F" } else { "f" };
+         if let Some(session) = self.shift_session.take() {
+@@ -2838,6 +2874,37 @@ fn lowered_initial_session(session: &ShiftLetterSession, uppercase: char, lowerc
+     Some(next)
+ }
+ 
++fn rearm_cancelled_f(state: &mut kanata_layer::FKeyState, event: SystemKeyboardEvent, owned: bool) -> bool {
++    if *state == kanata_layer::FKeyState::Cancelled && !owned
++        && event.vk == 0x46 && !event.repeating && event.key_state[0x46] & 0x80 != 0 {
++        *state = kanata_layer::FKeyState::Up;
++        return true;
++    }
++    false
++}
++
++// A previously restored standalone F reading may be borrowed by the next
++// gesture. Pending/unused/cancelled gestures do not modify the native editor.
++fn has_reusable_lone_f(editor: &Editor) -> bool {
++    editor.entering_syllable() && !editor.is_selecting()
++        && editor.syllable_buffer_display() == "ㄑ"
++}
++
++// Called only after the timing/chord policy accepts this actual key. A symbol
++// consumes the borrowed reading; empty/unmapped gestures and other readings do not.
++fn prepare_f_layer_entry(editor: &mut Editor, vk: u16, has_symbols: bool,
++    mappings: &std::collections::BTreeMap<String, String>, reuse_reading: bool) -> bool {
++    if reuse_reading {
++        if !has_reusable_lone_f(editor) || chewing_tip_core::f_layer::resolve(mappings, vk).is_none() {
++            return false;
++        }
++        // Clearing only the buffer leaves EnteringSyllable active and blocks the
++        // next F. Use the engine transition that also leaves the reading state.
++        editor.cancel_entering_syllable();
++    }
++    can_handle_configured_f_layer(editor, vk, has_symbols, mappings)
++}
++
+ // Handoff only resolved text; an unfinished syllable remains owned by the engine.
+ // These guards are shared by interception, execution, and real-Editor tests.
+ fn can_handoff_to_ascii(editor: &Editor) -> bool {
+@@ -3089,6 +3156,103 @@ mod f_and_shift_handoff_tests {
+         }
+     }
+ 
++    fn enter_test_keys(editor: &mut Editor, text: &str) {
++        for key in text.bytes() {
++            editor.process_keyevent(chewing::input::keymap::map_ascii(&chewing::input::keymap::QWERTY_MAP, key));
++        }
++    }
++
++    #[test]
++    fn reused_lone_f_enters_layer_and_allows_the_next_gesture() {
++        let mut editor = Editor::fallback();
++        enter_test_keys(&mut editor, "f");
++        assert!(has_reusable_lone_f(&editor));
++        assert!(prepare_f_layer_entry(&mut editor, 0x32, false, &Default::default(), true));
++        assert_eq!(editor.syllable_buffer_display(), "");
++        assert!(!editor.entering_syllable());
++        assert!(can_handle_f_layer(&editor, 0x4a, false));
++        // Repeat the actual native reading -> layer transition, not just one pass.
++        enter_test_keys(&mut editor, "f");
++        assert!(has_reusable_lone_f(&editor));
++        assert!(prepare_f_layer_entry(&mut editor, 0x4a, false, &Default::default(), true));
++        assert!(can_handoff_to_ascii(&editor));
++    }
++
++    #[test]
++    fn reused_f_never_clears_other_readings_or_unmapped_commands() {
++        for text in ["fu", "fm", "h", "hk", "f3"] {
++            let mut editor = Editor::fallback();
++            enter_test_keys(&mut editor, text);
++            let before = editor.syllable_buffer_display();
++            assert!(!has_reusable_lone_f(&editor), "{text}");
++            assert!(!prepare_f_layer_entry(&mut editor, 0x32, false, &Default::default(), true));
++            assert_eq!(editor.syllable_buffer_display(), before);
++        }
++        for vk in [0x54, 0x08] {
++            let mut editor = Editor::fallback();
++            enter_test_keys(&mut editor, "f");
++            assert!(!prepare_f_layer_entry(&mut editor, vk, false, &Default::default(), true));
++            assert_eq!(editor.syllable_buffer_display(), "ㄑ");
++        }
++        let mut editor = Editor::fallback();
++        enter_test_keys(&mut editor, "f");
++        let map = std::collections::BTreeMap::from([("50".into(), String::new())]);
++        assert!(!prepare_f_layer_entry(&mut editor, 0x32, false, &map, true));
++        assert_eq!(editor.syllable_buffer_display(), "ㄑ");
++    }
++
++    #[test]
++    fn reused_f_keeps_resolved_prefix_until_actual_symbol_acceptance() {
++        use chewing::{dictionary::StringTable, editor::EditorBuilder, user::UserDict};
++        let table = StringTable::new();
++        let dictionary = UserDict::from_reader("測,ㄘㄜˋ,0\n".as_bytes(), table.clone()).unwrap();
++        let mut editor = EditorBuilder::new().string_table(table).user_dict(dictionary).build();
++        enter_test_keys(&mut editor, "hk4f");
++        let prefix = editor.intervals().map(|interval| interval.text).collect::<String>();
++        let cursor = editor.cursor();
++        assert_eq!(prefix, "測");
++        assert!(has_reusable_lone_f(&editor));
++        // Empty hold / cancel / an unmapped key must leave both native portions intact.
++        assert!(!prepare_f_layer_entry(&mut editor, 0x54, false, &Default::default(), true));
++        assert_eq!(editor.syllable_buffer_display(), "ㄑ");
++        assert_eq!(editor.cursor(), cursor);
++        assert_eq!(editor.intervals().map(|interval| interval.text).collect::<String>(), prefix);
++        assert!(prepare_f_layer_entry(&mut editor, 0x32, false, &Default::default(), true));
++        assert_eq!(editor.cursor(), cursor);
++        assert_eq!(editor.intervals().map(|interval| interval.text).collect::<String>(), prefix);
++        editor.commit().unwrap();
++        assert_eq!(editor.display_commit(), "測");
++        editor.ack();
++        assert!(editor.is_empty());
++        assert!(can_handoff_to_ascii(&editor));
++    }
++
++    #[test]
++    fn reused_f_unmapped_backspace_does_not_resurrect_reading() {
++        let mut editor = Editor::fallback();
++        enter_test_keys(&mut editor, "f");
++        assert!(!prepare_f_layer_entry(&mut editor, 0x08, false, &Default::default(), true));
++        // The borrowed gesture does not replay F; the original Backspace reaches
++        // native processing once, and no new reading is synthesized on F-up.
++        editor.process_keyevent(KeyboardEvent::builder().ksym(SYM_BACKSPACE).build());
++        assert_eq!(editor.syllable_buffer_display(), "");
++        assert!(!has_reusable_lone_f(&editor));
++        assert!(can_handoff_to_ascii(&editor));
++    }
++
++    #[test]
++    fn cancelled_f_rearms_only_a_new_unowned_physical_press() {
++        let mut event = SystemKeyboardEvent { vk:0x46, message_time:Some(100), repeating:false, scan_code:0x21, ascii_code:b'f', key_state:[0;256] };
++        event.key_state[0x46] = 0x80;
++        let mut state = kanata_layer::FKeyState::Cancelled;
++        assert!(!rearm_cancelled_f(&mut state, SystemKeyboardEvent { repeating: true, ..event }, false));
++        assert!(!rearm_cancelled_f(&mut state, event, true));
++        assert!(!rearm_cancelled_f(&mut state, SystemKeyboardEvent { key_state: [0;256], ..event }, false));
++        assert!(rearm_cancelled_f(&mut state, event, false));
++        assert_eq!(state, kanata_layer::FKeyState::Up);
++        assert!(!rearm_cancelled_f(&mut state, event, false));
++    }
++
+     #[test]
+     fn production_guards_preserve_real_editor_syllable() {
+         let mut editor = Editor::fallback();
+-- 
+2.54.0 (Apple Git-157)
+

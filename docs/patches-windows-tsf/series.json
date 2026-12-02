@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "baseline": "053d31ba10c089ae98508dd4a908ac2c2be3cb49",
-  "tree": "bf5def3db326487f2f507c96dcc1160d5f25ca13",
+  "tree": "085b6ee4c2d0314e03bc2cc3944783372eb58a22",
   "patches": [
     {
       "file": "0001-feat-tip-embed-Kanata-number-layer-and-fix-context-m.patch",
@@ -254,7 +254,15 @@
     {
       "file": "0063-fix-lexicon-allow-explicit-re-add-of-a-previously-re.patch",
       "sha256": "cc13cd882cee34ad63edda8779124fc0ff70de0237d33ce7386b937c5f80d21a"
+    },
+    {
+      "file": "0064-fix-input-recover-F-layer-from-retained-standalone-r.patch",
+      "sha256": "e8fee2573ba2280120174bbbc6edb809eab6e368e03fec1f0deb61958780b0d6"
+    },
+    {
+      "file": "0065-fix-input-clear-borrowed-reading-ownership-on-gestur.patch",
+      "sha256": "f09367ef1920369109f32fe7bd8acbfd64e5a635c80ee8b2d0127aa2626ed48e"
     }
   ],
-  "native_commit": "cdedb8036e8ce45dba9851f6af1a3377fda670e9"
+  "native_commit": "ecbc1c307c1fe2a745112edad2c43bd4d3e5a714"
 }

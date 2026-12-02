@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "baseline": "141a10aa9e822ec4511b4bf47c21691c51ad6775",
-  "tree": "ae26e21f5d5ecb817af72546d15c9023c219bfb6",
-  "preferences_commit": "c7e5ba8aa5dc64a70d6c9a8da657581efbe205bc",
+  "tree": "fec564ede76104c81735ab80b06e5a3da6959bc5",
+  "preferences_commit": "9999f87bd2f933bb68e844a7b393c52359469145",
   "patches": [
     {
       "file": "0001-fix-preferences-restore-native-settings.patch",
@@ -151,6 +151,10 @@
     {
       "file": "0037-fix-build-preserve-preferences-dependency-version-in.patch",
       "sha256": "a7a1e808db17e8ff32dbfa9a70d0d656f82f5f1ab1d34ad7960386f3c851eb7f"
+    },
+    {
+      "file": "0038-chore-release-identify-F-reentry-preview-1.4.0-dev.2.patch",
+      "sha256": "557f47e6a23e212cb8dafcca9051d44f0e8e056a17499c2ec0ecfe386f520a3d"
     }
   ]
 }

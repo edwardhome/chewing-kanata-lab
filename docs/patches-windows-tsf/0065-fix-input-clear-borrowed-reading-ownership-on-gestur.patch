@@ -1,0 +1,82 @@
+From ecbc1c307c1fe2a745112edad2c43bd4d3e5a714 Mon Sep 17 00:00:00 2001
+From: Defu Chen <edward61221@gmail.com>
+Date: Thu, 3 Dec 2026 00:46:30 +0800
+Subject: [PATCH 65/65] fix(input): clear borrowed reading ownership on gesture
+ teardown
+
+---
+ tip/src/text_service/chewing.rs | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/tip/src/text_service/chewing.rs b/tip/src/text_service/chewing.rs
+index 8ee06ee..0f2c09c 100644
+--- a/tip/src/text_service/chewing.rs
++++ b/tip/src/text_service/chewing.rs
+@@ -456,6 +456,7 @@ impl ChewingTextService {
+         }
+         self.f_key_state = kanata_layer::FKeyState::Up;
+         self.f_event = None;
++        self.f_reused_reading = false;
+         self.f_buffer = None;
+         self.f_timer = None;
+         self.f_preview_active = false;
+@@ -613,6 +614,7 @@ impl ChewingTextService {
+         self.reset_shift_gesture();
+         self.f_key_state = kanata_layer::FKeyState::Up;
+         self.f_event = None;
++        self.f_reused_reading = false;
+         self.f_timer = None;
+         self.f_preview_active = false;
+         self.chewing_editor = editor;
+@@ -660,6 +662,7 @@ impl ChewingTextService {
+             self.reset_shift_gesture();
+             self.f_key_state = kanata_layer::FKeyState::Up;
+             self.f_event = None;
++            self.f_reused_reading = false;
+             self.f_buffer = None;
+             self.f_timer = None;
+             self.f_preview_active = false;
+@@ -1412,6 +1415,7 @@ impl ChewingTextService {
+                 _ => {}
+             }
+             self.f_event = None;
++            self.f_reused_reading = false;
+             self.f_target = None;
+             self.f_mode = None;
+             return Ok(true);
+@@ -1524,6 +1528,7 @@ impl ChewingTextService {
+         debug!(has_focus=self.has_focus; "on_composition_terminated_tail");
+         self.f_key_state = kanata_layer::FKeyState::Up;
+         self.f_event = None;
++        self.f_reused_reading = false;
+         self.f_buffer = None;
+         self.f_timer = None;
+         self.f_preview_active = false;
+@@ -1916,6 +1921,7 @@ impl ChewingTextService {
+         let had_shift = self.shift_session.is_some();
+         let base = self.f_buffer.take().and_then(|b| b.base).or_else(|| self.shift_session.take());
+         self.f_event = None;
++        self.f_reused_reading = false;
+         self.f_key_state = kanata_layer::FKeyState::Up;
+         self.double_shift.reset();
+         if active { self.commit_ascii(context, base.as_ref().map_or("", |s| s.composition.raw.as_str()))?; }
+@@ -1999,6 +2005,7 @@ impl ChewingTextService {
+             }
+         }
+         self.f_event = None;
++        self.f_reused_reading = false;
+         Ok(())
+     }
+ 
+@@ -3234,7 +3241,7 @@ mod f_and_shift_handoff_tests {
+         assert!(!prepare_f_layer_entry(&mut editor, 0x08, false, &Default::default(), true));
+         // The borrowed gesture does not replay F; the original Backspace reaches
+         // native processing once, and no new reading is synthesized on F-up.
+-        editor.process_keyevent(KeyboardEvent::builder().ksym(SYM_BACKSPACE).build());
++        editor.process_keyevent(KeyboardEvent::builder().ksym(chewing::input::keysym::SYM_BACKSPACE).build());
+         assert_eq!(editor.syllable_buffer_display(), "");
+         assert!(!has_reusable_lone_f(&editor));
+         assert!(can_handoff_to_ascii(&editor));
+-- 
+2.54.0 (Apple Git-157)
+
