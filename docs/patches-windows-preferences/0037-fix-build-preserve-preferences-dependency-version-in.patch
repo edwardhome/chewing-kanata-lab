@@ -1,0 +1,26 @@
+From c7e5ba8aa5dc64a70d6c9a8da657581efbe205bc Mon Sep 17 00:00:00 2001
+From: Defu Chen <edward61221@gmail.com>
+Date: Wed, 2 Dec 2026 23:47:27 +0800
+Subject: [PATCH 37/37] fix(build): preserve preferences dependency version in
+ preview lockfile
+
+---
+ src-tauri/Cargo.lock | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src-tauri/Cargo.lock b/src-tauri/Cargo.lock
+index 1a34dd6..2411eeb 100644
+--- a/src-tauri/Cargo.lock
++++ b/src-tauri/Cargo.lock
+@@ -266,7 +266,7 @@ checksum = "5e764a1d40d510daf35e07be9eb06e75770908c27d411ee6c92109c9840eaaf7"
+ 
+ [[package]]
+ name = "bitflags"
+-version = "1.4.0-dev.1"
++version = "1.3.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "bef38d45163c2f1dde094a7dfd33ccf595c92905c8f8f4fdc18d06fb1037718a"
+ 
+-- 
+2.54.0 (Apple Git-157)
+

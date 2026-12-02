@@ -1,0 +1,1076 @@
+From 445201997b47bf4dfd525ae28b71c45d08bb119a Mon Sep 17 00:00:00 2001
+From: Defu Chen <edward61221@gmail.com>
+Date: Wed, 2 Dec 2026 23:45:42 +0800
+Subject: [PATCH 60/63] feat(input): persist native phrases and accelerate safe
+ F chords
+
+---
+ Cargo.lock                                    |  13 +-
+ Cargo.toml                                    |   2 +-
+ crates/chewing_tip_core/Cargo.toml            |   1 +
+ crates/chewing_tip_core/src/lib.rs            |   1 +
+ crates/chewing_tip_core/src/native_lexicon.rs | 676 ++++++++++++++++++
+ crates/chewing_tip_core/src/shell.rs          |   5 +-
+ .../src/text_service/chewing.rs               |  29 +-
+ tip/rc/version.rc                             |  14 +-
+ tip/src/text_service/chewing.rs               |  77 +-
+ 9 files changed, 751 insertions(+), 67 deletions(-)
+ create mode 100644 crates/chewing_tip_core/src/native_lexicon.rs
+
+diff --git a/Cargo.lock b/Cargo.lock
+index 9ee49a8..ab82f40 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -161,7 +161,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "bitflags"
+-version = "1.3.2"
++version = "1.4.0-dev.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "bef38d45163c2f1dde094a7dfd33ccf595c92905c8f8f4fdc18d06fb1037718a"
+ 
+@@ -328,7 +328,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "chewing_tip"
+-version = "1.3.2"
++version = "1.4.0-dev.1"
+ dependencies = [
+  "anyhow",
+  "cc",
+@@ -352,10 +352,11 @@ dependencies = [
+ 
+ [[package]]
+ name = "chewing_tip_core"
+-version = "1.3.2"
++version = "1.4.0-dev.1"
+ dependencies = [
+  "base64 0.22.1",
+  "base64-serde",
++ "bstr",
+  "chewing",
+  "fnv",
+  "interprocess",
+@@ -373,7 +374,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "chewing_tip_host"
+-version = "1.3.2"
++version = "1.4.0-dev.1"
+ dependencies = [
+  "anyhow",
+  "chewing",
+@@ -643,7 +644,7 @@ version = "1.2.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "e4a0795ac740cb54d7b3775c9c17345f6aaecf884c01733b39d6017738e0e3e1"
+ dependencies = [
+- "bitflags 1.3.2",
++ "bitflags 1.4.0-dev.1",
+  "defmt-macros",
+ ]
+ 
+@@ -2793,7 +2794,7 @@ checksum = "06bdbd8cfc056b8d2e2e85f29b56a3bdbecb527cef81eb39e3e7b98af4652770"
+ 
+ [[package]]
+ name = "tsfreg"
+-version = "1.3.2"
++version = "1.4.0-dev.1"
+ dependencies = [
+  "chewing_tip_core",
+  "scoped-error",
+diff --git a/Cargo.toml b/Cargo.toml
+index 23b640e..cb869d0 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -9,7 +9,7 @@ members = [
+ ]
+ 
+ [workspace.package]
+-version = "1.3.2"
++version = "1.4.0-dev.1"
+ 
+ [workspace.dependencies]
+ anyhow = "1"
+diff --git a/crates/chewing_tip_core/Cargo.toml b/crates/chewing_tip_core/Cargo.toml
+index 0546d3a..ef5ebc5 100644
+--- a/crates/chewing_tip_core/Cargo.toml
++++ b/crates/chewing_tip_core/Cargo.toml
+@@ -6,6 +6,7 @@ edition = "2024"
+ [dependencies]
+ base64 = "0.22.1"
+ base64-serde = "0.8.0"
++bstr = "1.12.1"
+ chewing.workspace = true
+ fnv = "1.0.7"
+ interprocess.workspace = true
+diff --git a/crates/chewing_tip_core/src/lib.rs b/crates/chewing_tip_core/src/lib.rs
+index eda0e01..bec5473 100644
+--- a/crates/chewing_tip_core/src/lib.rs
++++ b/crates/chewing_tip_core/src/lib.rs
+@@ -1,5 +1,6 @@
+ pub mod config;
+ pub mod ipc;
++pub mod native_lexicon;
+ pub mod sandbox;
+ pub mod shell;
+ pub mod update;
+diff --git a/crates/chewing_tip_core/src/native_lexicon.rs b/crates/chewing_tip_core/src/native_lexicon.rs
+new file mode 100644
+index 0000000..b4258dd
+--- /dev/null
++++ b/crates/chewing_tip_core/src/native_lexicon.rs
+@@ -0,0 +1,676 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++//! Checked native user-dictionary storage. No default or official-user paths are consulted.
++use std::{
++    collections::BTreeMap,
++    fs::{self, File, OpenOptions},
++    io::{self, BufReader, Write},
++    ops::{Deref, DerefMut},
++    path::{Path, PathBuf},
++    time::{Duration, Instant, SystemTime},
++};
++
++use bstr::ByteSlice;
++use chewing::{
++    conversion::{ChewingEngine, Decoder, LatticeBuilder},
++    dictionary::{CompositeDict, LookupStrategy, StringTable},
++    editor::{AbbrevTable, BasicEditor, Editor, EditorKeyBehavior, SymbolSelector, UserPhraseAddDirection},
++    input::KeyboardEvent,
++    lm::{LoadMode, StaticDict, StaticLm},
++    user::{HistoryDict, SessionHistoryDict, UserDict},
++    zhuyin::{Syllable, SyllableVec},
++};
++
++type Records = BTreeMap<(String, String), i8>;
++
++fn invalid(message: &str) -> io::Error { io::Error::new(io::ErrorKind::InvalidData, message) }
++fn storage_error(error: impl std::fmt::Display) -> io::Error { io::Error::other(error.to_string()) }
++
++pub fn dictionary_path(root: &Path) -> PathBuf { root.join("v4").join("user_dict.csv") }
++
++fn parse(bytes: &[u8]) -> io::Result<Records> {
++    let text = std::str::from_utf8(bytes).map_err(|_| invalid("詞庫不是有效 UTF-8"))?;
++    let mut records = Records::new();
++    for line in text.trim_start_matches('\u{feff}').lines() {
++        let line = line.trim();
++        if line.is_empty() || line.starts_with('#') { continue; }
++        let mut fields = line.split(',');
++        let word = fields.next().unwrap_or_default().trim();
++        let reading = fields.next().ok_or_else(|| invalid("詞庫列缺少注音欄位"))?;
++        let syllables: SyllableVec = reading.trim().parse().map_err(|_| invalid("詞庫包含無效注音"))?;
++        if word.is_empty() || syllables.is_empty() { return Err(invalid("詞庫包含空白詞彙或注音")); }
++        let boost = fields.next().map(str::trim).filter(|s| !s.is_empty())
++            .map(str::parse::<i8>).transpose().map_err(|_| invalid("詞庫權重不是有效整數"))?
++            .unwrap_or(0).clamp(UserDict::MIN, UserDict::MAX);
++        if fields.next().is_some() { return Err(invalid("詞庫欄位過多")); }
++        let reading = syllables.iter().map(ToString::to_string).collect::<Vec<_>>().join(" ");
++        records.insert((word.to_owned(), reading), boost);
++    }
++    Ok(records)
++}
++
++fn serialize(records: &Records) -> Vec<u8> {
++    let mut bytes = Vec::new();
++    for ((word, reading), boost) in records {
++        writeln!(bytes, "{word},{reading},{boost}").expect("writing to Vec cannot fail");
++    }
++    bytes
++}
++
++fn read_optional(path: &Path) -> io::Result<Vec<u8>> {
++    match fs::read(path) {
++        Ok(bytes) => Ok(bytes),
++        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(Vec::new()),
++        Err(error) => Err(error),
++    }
++}
++
++/// Existing disk entries survive unless this editor actually changed that exact entry.
++fn merge_changes(before: &Records, current: &Records, mut disk: Records) -> Records {
++    for key in before.keys() {
++        if !current.contains_key(key) { disk.remove(key); }
++    }
++    for (key, value) in current {
++        if before.get(key) != Some(value) { disk.insert(key.clone(), *value); }
++    }
++    disk
++}
++
++fn lock(root: &Path) -> io::Result<File> {
++    let directory = root.join("v4");
++    fs::create_dir_all(&directory)?;
++    let file = OpenOptions::new().create(true).truncate(false).read(true).write(true)
++        .open(directory.join(".native-lexicon.lock"))?;
++    // Never wait for another application from an IME/UI thread. The dirty baseline
++    // remains intact and the next native event retries a contended write.
++    file.try_lock().map_err(|_| io::Error::new(io::ErrorKind::WouldBlock, "詞庫正由其他程式儲存，請稍後重試"))?;
++    Ok(file)
++}
++
++fn write_checked(path: &Path, bytes: &[u8]) -> io::Result<()> {
++    let parent = path.parent().ok_or_else(|| invalid("詞庫路徑無效"))?;
++    let temporary = parent.join(format!(".native-lexicon-{}.tmp", uuid::Uuid::new_v4()));
++    let result = (|| {
++        let mut file = OpenOptions::new().create_new(true).write(true).open(&temporary)?;
++        file.write_all(bytes)?;
++        file.sync_all()?;
++        drop(file);
++        fs::rename(&temporary, path)?;
++        if fs::read(path)? != bytes { return Err(invalid("詞庫寫入後驗證不符")); }
++        Ok(())
++    })();
++    if result.is_err() { let _ = fs::remove_file(&temporary); }
++    result
++}
++
++fn backup(path: &Path, directory: &Path, label: &str) -> io::Result<()> {
++    if !path.is_file() { return Ok(()); }
++    fs::create_dir_all(directory)?;
++    let destination = directory.join(format!("{label}-{}.csv", uuid::Uuid::new_v4()));
++    let mut source = File::open(path)?;
++    let mut target = OpenOptions::new().create_new(true).write(true).open(destination)?;
++    io::copy(&mut source, &mut target)?;
++    target.sync_all()
++}
++
++/// Runs only when an editor is created. Original legacy files are never removed.
++pub fn prepare(root: &Path) -> io::Result<()> {
++    let _lock = lock(root)?;
++    let canonical = dictionary_path(root);
++    let marker = root.join("v4").join(".native-lexicon-migration-v1");
++    let current_bytes = read_optional(&canonical)?;
++    let mut current = parse(&current_bytes)?;
++    if !marker.is_file() {
++        let legacy = root.join("chewing.dat").join("v4").join("user_dict.csv");
++        // A v3 binary named chewing.dat is not the accidentally nested v4 directory.
++        let legacy_bytes = if root.join("chewing.dat").is_dir() { read_optional(&legacy)? } else { Vec::new() };
++        let legacy_records = parse(&legacy_bytes)?;
++        let backups = root.join("v4").join("migration-backups");
++        backup(&canonical, &backups, "canonical")?;
++        if root.join("chewing.dat").is_dir() { backup(&legacy, &backups, "legacy-nested")?; }
++        for (key, value) in legacy_records { current.entry(key).or_insert(value); }
++        let history = root.join("v4").join("history_dict.bin");
++        let old_history = root.join("chewing.dat").join("v4").join("history_dict.bin");
++        if !history.exists() && old_history.is_file() {
++            // Validate before copying; leave both originals untouched on any error.
++            HistoryDict::open(&old_history, StringTable::new()).map_err(storage_error)?;
++            write_checked(&history, &fs::read(&old_history)?)?;
++        }
++        write_checked(&canonical, &serialize(&current))?;
++        write_checked(&marker, b"native-lexicon-v1\n")?;
++    } else if !canonical.is_file() || current_bytes != serialize(&current) {
++        // The editor UI allows explanatory comments, while upstream's CSV reader does not.
++        backup(&canonical, &root.join("v4").join("migration-backups"), "before-normalize")?;
++        write_checked(&canonical, &serialize(&current))?;
++    }
++    Ok(())
++}
++
++/// Owns persistence because upstream's void flush cannot report failed disk writes.
++/// The wrapped Editor always has user_datadir=None, so no key, commit or Drop can
++/// overwrite a second application's dictionary outside the checked transaction.
++#[derive(Debug)]
++pub struct PersistentEditor {
++    editor: Editor,
++    history: HistoryDict,
++    root: PathBuf,
++    baseline: Records,
++    history_baseline: Vec<u8>,
++    history_disk_baseline: Vec<u8>,
++    pending_history: PathBuf,
++    history_warning: bool,
++    readonly_startup: bool,
++    persistence_error: Option<String>,
++    error_reported: bool,
++    disk_stamp: Option<(u64, SystemTime)>,
++    last_retry: Instant,
++}
++
++impl Deref for PersistentEditor { type Target = Editor; fn deref(&self) -> &Editor { &self.editor } }
++impl DerefMut for PersistentEditor { fn deref_mut(&mut self) -> &mut Editor { &mut self.editor } }
++
++impl PersistentEditor {
++    pub fn open(root: &Path, dictionaries: &Path) -> io::Result<Self> {
++        let readonly_startup = prepare_for_reading(root)?;
++        let locate = |name: &str| {
++            let nested = root.join("chewing.dat").join(name);
++            if nested.is_file() { return nested; }
++            let custom = root.join(name);
++            if custom.is_file() { custom } else { dictionaries.join(name) }
++        };
++        let string_table = StringTable::open_bin(locate("static_words.bin")).map_err(storage_error)?;
++        let static_dict = StaticDict::open(locate("static_dict.bin")).map_err(storage_error)?;
++        let rare_dict = StaticDict::open(locate("rare_dict.bin")).map_err(storage_error)?;
++        let lm = StaticLm::from_reader(BufReader::new(File::open(locate("static_lm.bin"))?), LoadMode::Lazy)
++            .map_err(storage_error)?;
++        let user_bytes = load_existing_records(root)?;
++        let user_dict = UserDict::from_reader(serialize(&user_bytes).as_slice(), string_table.clone()).map_err(storage_error)?;
++        let mut history_path = root.join("v4").join("history_dict.bin");
++        if !history_path.is_file() {
++            let nested = root.join("chewing.dat").join("v4").join("history_dict.bin");
++            if nested.is_file() { history_path = nested; }
++        }
++        let history = if history_path.exists() {
++            HistoryDict::open(history_path, string_table.clone()).map_err(storage_error)?
++        } else { HistoryDict::new(string_table.clone()) };
++        let session = SessionHistoryDict::new(string_table.clone());
++        let dict = CompositeDict::new(static_dict, rare_dict, history.clone(), session.clone(), user_dict.clone());
++        let decoder = Decoder { lm, hist: history.clone(), lambda: Decoder::LAMBDA };
++        let engine = ChewingEngine {
++            word_lattice_builder: LatticeBuilder { dict: dict.clone(), lookup_strategy: LookupStrategy::Standard },
++            decoder: decoder.clone(), string_table: string_table.clone(),
++        };
++        let abbrev_path = locate("swkb.dat");
++        let symbol_path = locate("symbols.dat");
++        let abbrev = if abbrev_path.is_file() { AbbrevTable::open(abbrev_path)? } else { AbbrevTable::new() };
++        let symbols = if symbol_path.is_file() { SymbolSelector::open(symbol_path)? } else { SymbolSelector::default() };
++        let editor = Editor::new(None, Box::new(engine), string_table, dict, user_dict, history.clone(), session, decoder, abbrev, symbols);
++        let mut persistent = Self::from_editor(editor, history, root.to_owned())?;
++        persistent.readonly_startup = readonly_startup;
++        if readonly_startup { persistent.persistence_error = Some("詞庫目前唯讀，輸入仍可使用；新增詞彙需稍後儲存".into()); }
++        Ok(persistent)
++    }
++
++    fn from_editor(editor: Editor, history: HistoryDict, root: PathBuf) -> io::Result<Self> {
++        let mut bytes = Vec::new();
++        editor.user_dict().to_writer(&mut bytes).map_err(storage_error)?;
++        let baseline = parse(&bytes)?;
++        let mut history_baseline = Vec::new();
++        history.to_writer(&mut history_baseline).map_err(storage_error)?;
++        let history_disk_baseline = read_optional(&root.join("v4").join("history_dict.bin"))?;
++        let pending_history = root.join("v4").join(format!("history-pending-{}.bin", uuid::Uuid::new_v4()));
++        let disk_stamp = stamp(&dictionary_path(&root));
++        Ok(Self { editor, history, root, baseline, history_baseline, history_disk_baseline, pending_history,
++            history_warning: false, readonly_startup: false, persistence_error: None, error_reported: false,
++            disk_stamp, last_retry: Instant::now() })
++    }
++
++    fn refresh_external_additions(&mut self) -> io::Result<()> {
++        let path = dictionary_path(&self.root);
++        let observed = stamp(&path);
++        if observed == self.disk_stamp { return Ok(()); }
++        let disk = parse(&read_optional(&path)?)?;
++        let mut bytes = Vec::new();
++        self.editor.user_dict().to_writer(&mut bytes).map_err(storage_error)?;
++        let current = parse(&bytes)?;
++        for ((word, reading), boost) in &disk {
++            let key = (word.clone(), reading.clone());
++            // Never resurrect an entry this editor has deliberately removed.
++            if !current.contains_key(&key) && !self.baseline.contains_key(&key) {
++                let syllables: SyllableVec = reading.parse().map_err(|_| invalid("詞庫包含無效注音"))?;
++                self.editor.user_dict().insert(&syllables, word);
++                let memory_boost = if *boost == UserDict::MIN {
++                    self.editor.user_dict().ban(&syllables, word);
++                    UserDict::MIN
++                } else { 0 };
++                // Manual additions have boost=0 and become available immediately.
++                // Existing arbitrary editor weights are reloaded on editor creation;
++                // keep the disk weight intact until then, without synthesizing boosts.
++                self.baseline.insert(key, memory_boost);
++            }
++        }
++        self.disk_stamp = observed;
++        Ok(())
++    }
++
++    pub fn flush_pending(&mut self) -> io::Result<()> {
++        let mut bytes = Vec::new();
++        self.editor.user_dict().to_writer(&mut bytes).map_err(storage_error)?;
++        let current = parse(&bytes)?;
++        let mut history = Vec::new();
++        self.history.to_writer(&mut history).map_err(storage_error)?;
++        if current == self.baseline && history == self.history_baseline { return Ok(()); }
++        if !self.root.join("v4").join(".native-lexicon-migration-v1").is_file() { prepare(&self.root)?; }
++        let _lock = lock(&self.root)?;
++        self.readonly_startup = false;
++        if current != self.baseline {
++            let path = dictionary_path(&self.root);
++            let disk = parse(&read_optional(&path)?)?;
++            let merged = merge_changes(&self.baseline, &current, disk);
++            write_checked(&path, &serialize(&merged))?;
++            // Baseline is this editor's snapshot, not unrelated disk entries. Thus
++            // an external addition is not interpreted as a deletion on the next key.
++            self.baseline = current;
++            self.disk_stamp = stamp(&path);
++        }
++        if history != self.history_baseline {
++            let path = self.root.join("v4").join("history_dict.bin");
++            let disk = read_optional(&path)?;
++            // History has no merge API. Do not overwrite another process's newer
++            // history snapshot; native manual phrases are stored independently above.
++            if disk == self.history_disk_baseline {
++                write_checked(&path, &history)?;
++                self.history_disk_baseline = history.clone();
++            } else {
++                // Preserve both concurrent histories durably. Never acknowledge a
++                // skipped write or overwrite the other application's newer history.
++                write_checked(&self.pending_history, &history)?;
++                self.history_warning = true;
++            }
++            self.history_baseline = history;
++        }
++        Ok(())
++    }
++
++    fn save_after_event(&mut self) {
++        self.last_retry = Instant::now();
++        match self.flush_pending() {
++            Ok(()) if !self.readonly_startup => { self.persistence_error = None; self.error_reported = false; }
++            Ok(()) => {}
++            Err(error) => {
++                let message = error.to_string();
++                if self.persistence_error.as_ref() != Some(&message) { self.error_reported = false; }
++                self.persistence_error = Some(message);
++            }
++        }
++    }
++
++    pub fn take_persistence_warning(&mut self) -> Option<&'static str> {
++        if self.persistence_error.is_some() && !self.error_reported {
++            self.error_reported = true;
++            Some("詞庫尚未儲存，請稍後重試；目前組字已保留")
++        } else if self.history_warning && !self.error_reported {
++            self.error_reported = true;
++            Some("詞彙已儲存；同時變動的學習紀錄已另存，等待合併")
++        } else { None }
++    }
++
++    pub fn commit(&mut self) -> Result<(), chewing::editor::EditorError> {
++        self.editor.commit()?; self.save_after_event(); Ok(())
++    }
++    pub fn select(&mut self, index: usize) -> Result<(), chewing::editor::EditorError> {
++        self.editor.select(index)?; self.save_after_event(); Ok(())
++    }
++    pub fn unlearn_phrase(&mut self, syllables: &[Syllable], phrase: &str) -> Result<(), chewing::editor::EditorError> {
++        self.editor.unlearn_phrase(syllables, phrase)?; self.save_after_event(); Ok(())
++    }
++
++    pub fn learn_native_phrase(&mut self, count: usize) -> io::Result<String> {
++        self.refresh_external_additions()?;
++        if !(2..=9).contains(&count) || self.editor.entering_syllable() {
++            return Err(invalid("請先完成注音，再記憶 2 至 9 字的中文詞彙"));
++        }
++        // Cancelling selection restores its saved insertion cursor and keeps the
++        // already chosen native composition. A highlighted row is never committed.
++        if self.editor.is_selecting() { self.editor.cancel_selecting().map_err(storage_error)?; }
++        let cursor = self.editor.cursor();
++        let (start, end) = match self.editor.editor_options().user_phrase_add_dir {
++            UserPhraseAddDirection::Backward => (cursor.checked_sub(count).ok_or_else(|| invalid("游標前的中文字數不足"))?, cursor),
++            UserPhraseAddDirection::Forward => (cursor, cursor.checked_add(count).ok_or_else(|| invalid("中文字數不符"))?),
++        };
++        let symbols = self.editor.symbols().get(start..end).ok_or_else(|| invalid("指定方向的中文字數不足"))?;
++        let syllables: Option<Vec<_>> = symbols.iter().map(|symbol| symbol.to_syllable()).collect();
++        let syllables = syllables.ok_or_else(|| invalid("請選擇純注音組字，工程與英文詞彙請使用各自詞庫"))?;
++        let display = self.editor.display();
++        let phrase: String = display.as_bytes().graphemes().skip(start).take(count).collect();
++        if phrase.as_bytes().graphemes().count() != count { return Err(invalid("中文字數與注音不符")); }
++        self.editor.learn_phrase(&syllables, &phrase).map_err(storage_error)?;
++        let reading = syllables.iter().map(ToString::to_string).collect::<Vec<_>>().join(" ");
++        // Ctrl+number is an explicit request to persist this exact phrase, including
++        // re-adding a word removed on disk while this editor still held its old copy.
++        self.baseline.remove(&(phrase.clone(), reading.clone()));
++        self.save_after_event();
++        if self.persistence_error.is_some() { return Err(io::Error::other("詞彙已暫存，但尚未寫入詞庫；請稍後重試")); }
++        // A no-op existing entry still needs a disk check: memory presence alone
++        // must never be reported as a successful persistent save.
++        let _lock = lock(&self.root)?;
++        let disk = parse(&read_optional(&dictionary_path(&self.root))?)?;
++        if disk.get(&(phrase.clone(), reading)).is_none_or(|boost| *boost == UserDict::MIN) {
++            return Err(invalid("詞庫讀回未找到此詞，請稍後重試"));
++        }
++        Ok(phrase)
++    }
++}
++
++impl BasicEditor for PersistentEditor {
++    fn process_keyevent(&mut self, event: KeyboardEvent) -> EditorKeyBehavior {
++        let refresh_error = self.refresh_external_additions().err();
++        let result = self.editor.process_keyevent(event);
++        // Upstream mutates history on commit, and user words on explicit learning
++        // (including Shift+selection). Ordinary phonetic and cursor keys do not
++        // serialize either dictionary. Failed writes retry at most once per second.
++        if result == EditorKeyBehavior::Commit || !self.editor.notification().is_empty()
++            || (self.persistence_error.is_some() && self.last_retry.elapsed() >= Duration::from_secs(1)) {
++            self.save_after_event();
++        }
++        if self.persistence_error.is_none() {
++            if let Some(error) = refresh_error {
++                self.persistence_error = Some(error.to_string());
++                self.error_reported = false;
++            }
++        }
++        result
++    }
++}
++
++fn stamp(path: &Path) -> Option<(u64, SystemTime)> {
++    let metadata = fs::metadata(path).ok()?;
++    Some((metadata.len(), metadata.modified().ok()?))
++}
++
++fn load_existing_records(root: &Path) -> io::Result<Records> {
++    let canonical = dictionary_path(root);
++    match fs::read(canonical) {
++        Ok(bytes) => parse(&bytes),
++        Err(error) if error.kind() == io::ErrorKind::NotFound => {
++            let legacy = root.join("chewing.dat").join("v4").join("user_dict.csv");
++            if root.join("chewing.dat").is_dir() { parse(&read_optional(&legacy)?) } else { Ok(Records::new()) }
++        }
++        Err(error) => Err(error),
++    }
++}
++
++fn prepare_for_reading(root: &Path) -> io::Result<bool> {
++    match prepare(root) {
++        Ok(()) => Ok(false),
++        Err(error) if matches!(error.kind(), io::ErrorKind::PermissionDenied | io::ErrorKind::WouldBlock) => {
++            // Validate what can be read before allowing a read-only startup. A bad
++            // CSV is still an error, never silently replaced by an empty dictionary.
++            load_existing_records(root)?;
++            Ok(true)
++        }
++        Err(error) => Err(error),
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use chewing::{editor::EditorBuilder, input::{keymap::{map_ascii, QWERTY_MAP}, keysym}};
++
++    struct Fixture(PathBuf);
++    impl Fixture {
++        fn new() -> Self {
++            let path = std::env::temp_dir().join(format!("chewing-native-lexicon-test-{}", uuid::Uuid::new_v4()));
++            fs::create_dir_all(&path).unwrap();
++            Self(path)
++        }
++        fn editor(&self) -> PersistentEditor {
++            prepare(&self.0).unwrap();
++            let table = StringTable::new();
++            let bytes = read_optional(&dictionary_path(&self.0)).unwrap();
++            let dictionary = UserDict::from_reader(bytes.as_slice(), table.clone()).unwrap();
++            for (reading, word) in [("ㄘㄜˋ", "測"), ("ㄕˋ", "試"), ("ㄒㄧㄣ", "新")] {
++                let syllables: SyllableVec = reading.parse().unwrap();
++                dictionary.insert(&syllables, word);
++            }
++            let history = HistoryDict::new(table.clone());
++            let mut editor = EditorBuilder::new().string_table(table).user_dict(dictionary)
++                .history_dict(history.clone()).build();
++            editor.set_editor_options(|options| {
++                options.user_phrase_add_dir = UserPhraseAddDirection::Backward;
++                options.phrase_choice_rearward = true;
++                options.sort_candidates_by_frequency = true;
++                options.disable_auto_learn_phrase = true;
++            });
++            PersistentEditor::from_editor(editor, history, self.0.clone()).unwrap()
++        }
++    }
++    impl Drop for Fixture { fn drop(&mut self) { let _ = fs::remove_dir_all(&self.0); } }
++    fn type_keys(editor: &mut PersistentEditor, keys: &str) {
++        for key in keys.bytes() { editor.process_keyevent(map_ascii(&QWERTY_MAP, key)); }
++    }
++    fn event(editor: &mut PersistentEditor, symbol: chewing::input::keysym::Keysym) {
++        editor.process_keyevent(KeyboardEvent::builder().ksym(symbol).build());
++    }
++    fn has(root: &Path, word: &str) -> bool {
++        parse(&fs::read(dictionary_path(root)).unwrap()).unwrap().keys().any(|key| key.0 == word)
++    }
++
++    #[test]
++    fn accepts_comments_bom_and_keeps_weights() {
++        let records = parse("\u{feff}# 使用者註解\n\n測試, ㄘㄜˋ ㄕˋ,17\n".as_bytes()).unwrap();
++        assert_eq!(records.get(&("測試".into(), "ㄘㄜˋ ㄕˋ".into())), Some(&17));
++    }
++    #[test]
++    fn malformed_data_is_not_silently_emptied() {
++        assert!(parse(b"invalid row\n").is_err());
++        assert!(parse("測試,wrong reading,0\n".as_bytes()).is_err());
++    }
++    #[test]
++    fn migrates_both_locations_without_deleting_originals() {
++        let fixture = Fixture::new();
++        fs::create_dir_all(fixture.0.join("v4")).unwrap();
++        fs::create_dir_all(fixture.0.join("chewing.dat/v4")).unwrap();
++        let canonical = "測試,ㄘㄜˋ ㄕˋ,17\n".as_bytes();
++        let legacy = "測試,ㄘㄜˋ ㄕˋ,0\n試測,ㄕˋ ㄘㄜˋ,0\n".as_bytes();
++        fs::write(dictionary_path(&fixture.0), canonical).unwrap();
++        let old = fixture.0.join("chewing.dat/v4/user_dict.csv");
++        fs::write(&old, legacy).unwrap();
++        prepare(&fixture.0).unwrap();
++        assert!(has(&fixture.0, "測試") && has(&fixture.0, "試測"));
++        assert_eq!(fs::read(old).unwrap(), legacy);
++        let backups: Vec<_> = fs::read_dir(fixture.0.join("v4/migration-backups")).unwrap().collect();
++        assert_eq!(backups.len(), 2);
++        assert_eq!(parse(&fs::read(dictionary_path(&fixture.0)).unwrap()).unwrap().get(&("測試".into(), "ㄘㄜˋ ㄕˋ".into())), Some(&17));
++    }
++    #[test]
++    fn migration_marker_does_not_resurrect_later_deletions() {
++        let fixture = Fixture::new();
++        fs::create_dir_all(fixture.0.join("chewing.dat/v4")).unwrap();
++        fs::write(fixture.0.join("chewing.dat/v4/user_dict.csv"), "測試,ㄘㄜˋ ㄕˋ,0\n").unwrap();
++        prepare(&fixture.0).unwrap();
++        fs::write(dictionary_path(&fixture.0), "").unwrap();
++        prepare(&fixture.0).unwrap();
++        assert!(!has(&fixture.0, "測試"));
++    }
++    #[test]
++    fn invalid_migration_preserves_canonical_bytes() {
++        let fixture = Fixture::new();
++        fs::create_dir_all(fixture.0.join("chewing.dat/v4")).unwrap();
++        fs::create_dir_all(fixture.0.join("v4")).unwrap();
++        let original = b"# explanation\n";
++        fs::write(dictionary_path(&fixture.0), original).unwrap();
++        fs::write(fixture.0.join("chewing.dat/v4/user_dict.csv"), "broken").unwrap();
++        assert!(prepare(&fixture.0).is_err());
++        assert_eq!(fs::read(dictionary_path(&fixture.0)).unwrap(), original);
++    }
++    #[test]
++    fn success_is_readable_by_a_fresh_editor() {
++        let fixture = Fixture::new();
++        let mut editor = fixture.editor();
++        type_keys(&mut editor, "hk4g4");
++        assert_eq!(editor.learn_native_phrase(2).unwrap(), "測試");
++        let fresh = fixture.editor();
++        let reading: SyllableVec = "ㄘㄜˋ ㄕˋ".parse().unwrap();
++        assert!(fresh.user_dict().lookup(&reading, LookupStrategy::Standard).iter()
++            .any(|(id, _)| fresh.user_dict().get_text(*id).as_deref() == Some("測試")));
++    }
++    #[test]
++    fn candidate_open_learning_preserves_text_and_original_cursor() {
++        let fixture = Fixture::new();
++        let mut editor = fixture.editor();
++        type_keys(&mut editor, "hk4g4");
++        let cursor = editor.cursor();
++        let text = editor.display();
++        event(&mut editor, keysym::SYM_DOWN);
++        assert!(editor.is_selecting());
++        assert_eq!(editor.learn_native_phrase(2).unwrap(), "測試");
++        assert_eq!(editor.display(), text);
++        assert_eq!(editor.cursor(), cursor);
++        assert!(!editor.is_selecting());
++    }
++    #[test]
++    fn incomplete_syllable_and_wrong_range_are_rejected_without_committing() {
++        let fixture = Fixture::new();
++        let mut editor = fixture.editor();
++        type_keys(&mut editor, "hk4g");
++        let before = editor.display();
++        assert!(editor.learn_native_phrase(2).is_err());
++        assert_eq!(editor.display(), before);
++        type_keys(&mut editor, "4");
++        assert!(editor.learn_native_phrase(3).is_err());
++        assert_eq!(editor.display(), "測試");
++    }
++    #[test]
++    fn two_stale_editors_keep_both_additions_after_more_keys() {
++        let fixture = Fixture::new();
++        let mut first = fixture.editor();
++        let mut second = fixture.editor();
++        type_keys(&mut first, "hk4g4");
++        first.learn_native_phrase(2).unwrap();
++        type_keys(&mut second, "g4hk4");
++        second.learn_native_phrase(2).unwrap();
++        event(&mut first, keysym::SYM_RETURN);
++        type_keys(&mut first, "hk4");
++        assert!(has(&fixture.0, "測試") && has(&fixture.0, "試測"));
++    }
++    #[test]
++    fn failed_atomic_replace_retains_dirty_phrase_for_retry() {
++        let fixture = Fixture::new();
++        let mut editor = fixture.editor();
++        type_keys(&mut editor, "hk4g4");
++        let path = dictionary_path(&fixture.0);
++        let original = fs::read(&path).unwrap();
++        fs::remove_file(&path).unwrap();
++        fs::create_dir(&path).unwrap();
++        assert!(editor.learn_native_phrase(2).is_err());
++        assert_eq!(editor.display(), "測試");
++        fs::remove_dir(&path).unwrap();
++        fs::write(&path, original).unwrap();
++        assert_eq!(editor.learn_native_phrase(2).unwrap(), "測試");
++        assert!(has(&fixture.0, "測試"));
++    }
++    #[test]
++    fn busy_lock_never_claims_success_and_retries() {
++        let fixture = Fixture::new();
++        let mut editor = fixture.editor();
++        type_keys(&mut editor, "hk4g4");
++        let held = lock(&fixture.0).unwrap();
++        assert!(editor.learn_native_phrase(2).is_err());
++        assert!(!has(&fixture.0, "測試"));
++        drop(held);
++        assert_eq!(editor.learn_native_phrase(2).unwrap(), "測試");
++    }
++    #[test]
++    fn local_removal_does_not_delete_other_process_addition() {
++        let before = parse("測試,ㄘㄜˋ ㄕˋ,0\n".as_bytes()).unwrap();
++        let disk = parse("測試,ㄘㄜˋ ㄕˋ,0\n試測,ㄕˋ ㄘㄜˋ,0\n".as_bytes()).unwrap();
++        let result = merge_changes(&before, &Records::new(), disk);
++        assert_eq!(result.len(), 1);
++        assert!(result.keys().any(|key| key.0 == "試測"));
++    }
++    #[test]
++    fn missing_canonical_is_recreated_after_migration() {
++        let fixture = Fixture::new();
++        prepare(&fixture.0).unwrap();
++        fs::remove_file(dictionary_path(&fixture.0)).unwrap();
++        prepare(&fixture.0).unwrap();
++        assert!(dictionary_path(&fixture.0).is_file());
++    }
++    #[test]
++    fn explicit_relearning_restores_an_externally_deleted_word() {
++        let fixture = Fixture::new();
++        let mut editor = fixture.editor();
++        type_keys(&mut editor, "hk4g4");
++        editor.learn_native_phrase(2).unwrap();
++        fs::write(dictionary_path(&fixture.0), "").unwrap();
++        assert_eq!(editor.learn_native_phrase(2).unwrap(), "測試");
++        assert!(has(&fixture.0, "測試"));
++    }
++    #[test]
++    fn history_tracks_loaded_disk_bytes_separately_from_serialized_memory() {
++        let fixture = Fixture::new();
++        let mut first = fixture.editor();
++        type_keys(&mut first, "hk4g4");
++        first.learn_native_phrase(2).unwrap();
++        // Relearning an existing phrase updates native history.
++        first.learn_native_phrase(2).unwrap();
++        let path = fixture.0.join("v4/history_dict.bin");
++        let original_disk = fs::read(&path).unwrap();
++        let mut second = fixture.editor();
++        assert_eq!(second.history_disk_baseline, original_disk);
++        assert_ne!(second.history_baseline, original_disk);
++        type_keys(&mut second, "hk4g4");
++        second.learn_native_phrase(2).unwrap();
++        let mut expected = Vec::new();
++        second.history.to_writer(&mut expected).unwrap();
++        assert_eq!(fs::read(path).unwrap(), expected);
++        assert!(!second.history_warning);
++    }
++    #[test]
++    fn concurrent_history_is_preserved_as_verified_pending_snapshot() {
++        let fixture = Fixture::new();
++        let mut first = fixture.editor();
++        let mut second = fixture.editor();
++        type_keys(&mut first, "hk4g4");
++        first.learn_native_phrase(2).unwrap();
++        first.learn_native_phrase(2).unwrap();
++        let path = fixture.0.join("v4/history_dict.bin");
++        let first_history = fs::read(&path).unwrap();
++        type_keys(&mut second, "g4hk4");
++        second.learn_native_phrase(2).unwrap();
++        second.learn_native_phrase(2).unwrap();
++        assert_eq!(fs::read(path).unwrap(), first_history);
++        let mut expected = Vec::new();
++        second.history.to_writer(&mut expected).unwrap();
++        assert_eq!(fs::read(&second.pending_history).unwrap(), expected);
++        assert!(second.history_warning);
++        assert!(has(&fixture.0, "測試") && has(&fixture.0, "試測"));
++    }
++    #[test]
++    fn busy_startup_can_read_canonical_without_mutating_it() {
++        let fixture = Fixture::new();
++        prepare(&fixture.0).unwrap();
++        let bytes = "# 保留\n測試,ㄘㄜˋ ㄕˋ,0\n".as_bytes();
++        fs::write(dictionary_path(&fixture.0), bytes).unwrap();
++        let held = lock(&fixture.0).unwrap();
++        assert!(prepare_for_reading(&fixture.0).unwrap());
++        assert!(load_existing_records(&fixture.0).unwrap().keys().any(|key| key.0 == "測試"));
++        assert_eq!(fs::read(dictionary_path(&fixture.0)).unwrap(), bytes);
++        drop(held);
++    }
++    #[test]
++    fn busy_startup_reads_legacy_when_canonical_has_not_been_migrated() {
++        let fixture = Fixture::new();
++        fs::create_dir_all(fixture.0.join("chewing.dat/v4")).unwrap();
++        let legacy = fixture.0.join("chewing.dat/v4/user_dict.csv");
++        let bytes = "測試,ㄘㄜˋ ㄕˋ,0\n".as_bytes();
++        fs::write(&legacy, bytes).unwrap();
++        let held = lock(&fixture.0).unwrap();
++        assert!(prepare_for_reading(&fixture.0).unwrap());
++        assert!(load_existing_records(&fixture.0).unwrap().keys().any(|key| key.0 == "測試"));
++        assert!(!dictionary_path(&fixture.0).exists());
++        assert_eq!(fs::read(legacy).unwrap(), bytes);
++        drop(held);
++    }
++}
+diff --git a/crates/chewing_tip_core/src/shell.rs b/crates/chewing_tip_core/src/shell.rs
+index 15fcd5d..ff95f60 100644
+--- a/crates/chewing_tip_core/src/shell.rs
++++ b/crates/chewing_tip_core/src/shell.rs
+@@ -70,11 +70,10 @@ pub fn program_dir() -> Result<PathBuf, ShellError> {
+ 
+ /// Supplying both paths prevents libchewing from consulting the official user's
+ /// dictionary or the CHEWING_PATH environment variable inside a host process.
+-pub fn isolated_editor() -> Result<chewing::editor::Editor, ShellError> {
++pub fn isolated_editor() -> Result<crate::native_lexicon::PersistentEditor, ShellError> {
+     expect_error("Failed to create isolated ChewingDev editor", || {
+         let user = user_dir()?;
+-        let dictionaries = format!("{};{}", user.display(), program_dir()?.join("Dictionary").display());
+-        Ok(chewing::editor::Editor::chewing(Some(dictionaries), Some(user.join("chewing.dat").to_string_lossy().into_owned()))?)
++        Ok(crate::native_lexicon::PersistentEditor::open(&user, &program_dir()?.join("Dictionary"))?)
+     })
+ }
+ 
+diff --git a/crates/chewing_tip_host/src/text_service/chewing.rs b/crates/chewing_tip_host/src/text_service/chewing.rs
+index f3f2fdb..ed26f8c 100644
+--- a/crates/chewing_tip_host/src/text_service/chewing.rs
++++ b/crates/chewing_tip_host/src/text_service/chewing.rs
+@@ -1,6 +1,6 @@
+ use chewing::{
+     editor::{
+-        CharacterForm, ConversionEngineKind, Editor, LanguageMode, UserPhraseAddDirection,
++        CharacterForm, ConversionEngineKind, LanguageMode, UserPhraseAddDirection,
+         zhuyin_layout::{self, KeyboardLayoutCompat, SyllableEditor},
+     },
+     input::{
+@@ -11,7 +11,7 @@ use chewing::{
+ use chewing_tip_core::{
+     config::{ChewingTsfConfig, Config},
+     ipc::values::IpcShiftKeyState,
+-    shell::{program_dir, user_dir},
++    native_lexicon::PersistentEditor,
+ };
+ use scoped_error::{ErrorExt, expect_error, impl_context_error};
+ 
+@@ -26,7 +26,7 @@ pub(crate) struct TipSession {
+     lang_mode: TsfLangMode,
+     kbtype: KeyboardLayoutCompat,
+     keybindings: Vec<Keybinding>,
+-    chewing_editor: Editor,
++    chewing_editor: PersistentEditor,
+ }
+ 
+ impl TipSession {
+@@ -182,11 +182,6 @@ impl TipSession {
+                 if is_composing && evt.ksym.is_digit() {
+                     // need to handle userphrase
+                     return Ok(true);
+-                } else if evt.is_state_on(KeyState::Shift)
+-                    && self.cfg.chewing_tsf.easy_symbols_with_shift_ctrl
+-                {
+-                    // need to handle easy symbol input
+-                    return Ok(true);
+                 } else {
+                     log::debug!("key not handled - Ctrl modifier key was down");
+                     return Ok(false);
+@@ -244,23 +239,11 @@ impl TipSession {
+     }
+ }
+ 
+-fn build_editor_from_cfg(cfg: &ChewingTsfConfig) -> Result<Editor, TipError> {
++fn build_editor_from_cfg(cfg: &ChewingTsfConfig) -> Result<PersistentEditor, TipError> {
+     expect_error("Failed to build chewing editor from config", || {
+-        let user_path = user_dir()?;
+-        let chewing_path = format!(
+-            "{};{}",
+-            user_path.display(),
+-            program_dir()?.join("Dictionary").display()
+-        );
+-        let user_dict_path = user_path.join("chewing.dat");
+-        // Recreate editor to load latest user files
+-        let mut editor = Editor::chewing(
+-            Some(chewing_path),
+-            // NB: the current API requires a *file* path
+-            Some(user_dict_path.to_string_lossy().into_owned()),
+-        )?;
++        let mut editor = chewing_tip_core::shell::isolated_editor()?;
+         editor.set_editor_options(|opt| {
+-            opt.easy_symbol_input = cfg.easy_symbols_with_shift || cfg.easy_symbols_with_shift_ctrl;
++            opt.easy_symbol_input = false;
+             // NB: Historically the config was inverted
+             opt.user_phrase_add_dir = if cfg.add_phrase_forward {
+                 UserPhraseAddDirection::Backward
+diff --git a/tip/rc/version.rc b/tip/rc/version.rc
+index 16cefc9..03689f3 100644
+--- a/tip/rc/version.rc
++++ b/tip/rc/version.rc
+@@ -1,8 +1,8 @@
+-#define VER_FILEVERSION             1,3,2,0
+-#define VER_FILEVERSION_STR         "1.3.2\0"
+-#define VER_PRODUCTVERSION          1,3,2,0
+-#define VER_PRODUCTVERSION_STR      "1.3.2\0"
+-#define ABOUT_CAPTION_WITH_VER      "關於AI新酷音輸入法 (1.3.2)\0"
+-#define ABOUT_VERSION_STR           "版本：1.3.2\0"
++#define VER_FILEVERSION             1,4,0,1
++#define VER_FILEVERSION_STR         "1.4.0-dev.1\0"
++#define VER_PRODUCTVERSION          1,4,0,1
++#define VER_PRODUCTVERSION_STR      "1.4.0-dev.1\0"
++#define ABOUT_CAPTION_WITH_VER      "關於AI新酷音輸入法 (1.4.0-dev.1)\0"
++#define ABOUT_VERSION_STR           "版本：1.4.0-dev.1\0"
+ #define ABOUT_RELEASE_DATE_STR      "發行日期：2026 年 12 月 2 日\0"
+-#define PREFS_TITLE_WITH_VER        "設定AI新酷音輸入法 (1.3.2)\0"
++#define PREFS_TITLE_WITH_VER        "設定AI新酷音輸入法 (1.4.0-dev.1)\0"
+diff --git a/tip/src/text_service/chewing.rs b/tip/src/text_service/chewing.rs
+index ff78225..4bcce11 100644
+--- a/tip/src/text_service/chewing.rs
++++ b/tip/src/text_service/chewing.rs
+@@ -22,6 +22,7 @@ use chewing::input::keysym::{Keysym, SYM_CAPSLOCK, SYM_LEFTSHIFT, SYM_RIGHTSHIFT
+ use chewing::input::{KeyState, KeyboardEvent, keycode, keysym};
+ use chewing::zhuyin::Syllable;
+ use chewing_tip_core::config::{ChewingTsfConfig, Config};
++use chewing_tip_core::native_lexicon::PersistentEditor;
+ use chewing_tip_core::shell::open_url;
+ use chewing_policy_core::candidate_snapshot::{CandidateSnapshot, CandidateAction, CandidateSource};
+ use chewing_policy_core::shift_letter::{ASCIIComposition, FCompositionBuffer, ShiftMode};
+@@ -238,7 +239,7 @@ pub(super) struct ChewingTextService {
+     kbtype: KeyboardLayoutCompat,
+     keymap: KeymapOp,
+     keybindings: Vec<Keybinding>,
+-    chewing_editor: Editor,
++    chewing_editor: PersistentEditor,
+     notification: Option<ComObject<Notification>>,
+     candidate_list: Option<ComObject<CandidateList>>,
+     candidate_snapshot: Option<CandidateSnapshot>,
+@@ -601,6 +602,7 @@ impl ChewingTextService {
+         }
+         // Construct first so a failure cannot discard the working editor.
+         let form = self.chewing_editor.editor_options().character_form;
++        self.chewing_editor.flush_pending()?;
+         let mut editor = Self::build_editor_from_cfg(&self.cfg.chewing_tsf)?;
+         editor.set_editor_options(|opt| {
+             opt.language_mode = LanguageMode::Chinese;
+@@ -811,11 +813,6 @@ impl ChewingTextService {
+             if self.is_composing() && evt.ksym.is_digit() {
+                 // need to handle userphrase
+                 return Ok(true);
+-            } else if evt.is_state_on(KeyState::Shift)
+-                && self.cfg.chewing_tsf.easy_symbols_with_shift_ctrl
+-            {
+-                // need to handle easy symbol input
+-                return Ok(true);
+             } else {
+                 debug!("key not handled - Ctrl modifier key was down");
+                 return Ok(false);
+@@ -938,7 +935,24 @@ impl ChewingTextService {
+                     self.f_buffer.as_ref().is_some_and(|buffer|buffer.layer_used()));
+                 let has_symbols = self.f_buffer.as_ref().is_some_and(|b| !b.symbols().is_empty());
+ 
+-                if !pending && can_handle_configured_f_layer(&self.chewing_editor, ev.vk, has_symbols, &mappings) {
++                // Only unambiguous standard Chinese chords bypass the deadline.
++                // Use the key event's keyboard state, not a later asynchronous
++                // sample, so a queued F release cannot turn normal typing into a chord.
++                let early_chord = chewing_policy_core::f_hold::can_start_phonetic_safe_chord(
++                    ev.vk,
++                    chewing_policy_core::f_hold::PhoneticChordContext {
++                        native_chinese: self.lang_mode.get() == TsfLangMode::Chinese,
++                        standard_layout: self.kbtype == KeyboardLayoutCompat::Default
++                            && self.cfg.chewing_tsf.simulate_english_layout == 0,
++                        ascii_composition: self.f_buffer.as_ref().is_some_and(|b| b.base.is_some()),
++                        f_is_down: ev.key_state[0x46] & 0x80 != 0,
++                    },
++                    chewing_tip_core::f_layer::resolve(&mappings, ev.vk).is_some(),
++                    ev.repeating,
++                    shift_held || evt.is_state_on(KeyState::Control)
++                        || evt.is_state_on(KeyState::Alt) || evt.is_state_on(KeyState::Super),
++                );
++                if (!pending || early_chord) && can_handle_configured_f_layer(&self.chewing_editor, ev.vk, has_symbols, &mappings) {
+                     let is_backspace = ev.vk == 0x08;
+                     let mapped_symbol = chewing_tip_core::f_layer::resolve(&mappings, ev.vk).map(str::to_owned);
+ 
+@@ -1094,6 +1108,26 @@ impl ChewingTextService {
+             return Ok(true);
+         }
+ 
++        // Native Chinese phrase memory is independent of candidate selection keys
++        // and of the English/engineering candidate catalog.
++        if evt.is_state_on(KeyState::Control)
++            && !evt.is_state_on(KeyState::Alt) && !evt.is_state_on(KeyState::Super)
++            && !evt.is_state_on(KeyState::Shift)
++            && self.lang_mode.get() == TsfLangMode::Chinese
++            && evt.ksym.to_digit().is_some_and(|digit| (2..=9).contains(&digit))
++            && !self.chewing_editor.symbols().is_empty()
++        {
++            let result = self.chewing_editor.learn_native_phrase(evt.ksym.to_digit().unwrap() as usize);
++            self.hide_candidates();
++            self.update_preedit(context, String::new())?;
++            let message = match result {
++                Ok(phrase) => format!("已儲存：{phrase}"),
++                Err(error) => error.to_string(),
++            };
++            self.show_message(context, &HSTRING::from(message), Duration::from_millis(1800))?;
++            return Ok(true);
++        }
++
+         if self.handle_shared_candidate_key(context, evt)? { return Ok(true); }
+         // Never leave a mixed list visible after discarding its typed actions.
+         if self.candidate_snapshot.is_some() { self.hide_candidates(); }
+@@ -1143,15 +1177,10 @@ impl ChewingTextService {
+             if evt.is_state_on(KeyState::Shift)
+                 && matches!(self.lang_mode.get(), TsfLangMode::Chinese)
+                 && (!self.cfg.chewing_tsf.full_shape_symbols || evt.ksym.is_atoz())
+-                && !self.cfg.chewing_tsf.easy_symbols_with_shift
+-                && !(evt.is_state_on(KeyState::Control)
+-                    && self.cfg.chewing_tsf.easy_symbols_with_shift_ctrl)
+             {
+                 momentary_english_mode = true;
+-                // First determine the case by Shift
+-                if !self.cfg.chewing_tsf.upper_case_with_shift {
+-                    upper_case = false;
+-                }
++                // Shift casing is always enabled; the obsolete preference no
++                // longer changes this fallback path during native composition.
+                 // Then invert it with CapsLock state
+                 if evt.is_state_on(KeyState::CapsLock) {
+                     upper_case = !upper_case;
+@@ -1305,7 +1334,9 @@ impl ChewingTextService {
+ 
+         self.update_preedit(context, commit)?;
+ 
+-        if !self.chewing_editor.notification().is_empty() {
++        if let Some(warning) = self.chewing_editor.take_persistence_warning() {
++            self.show_message(context, &HSTRING::from(warning), Duration::from_millis(1800))?;
++        } else if !self.chewing_editor.notification().is_empty() {
+             let msg = HSTRING::from(self.chewing_editor.notification());
+             self.show_message(context, &msg, Duration::from_millis(500))?;
+         }
+@@ -2187,20 +2218,11 @@ impl ChewingTextService {
+             if !self.chewing_editor.is_selecting() { self.hide_candidates(); return Ok(()); }
+             let original = self.chewing_editor.display();
+             let native = self.chewing_editor.all_candidates()?;
+-            let engineering = if !self.chewing_editor.entering_syllable()
+-                && self.lang_mode.get() == TsfLangMode::Chinese {
+-                self.lexicon.chinese_candidate_items(&original)
+-            } else { vec![] };
+             let reading = full_composition_reading(&self.chewing_editor);
+-            let shared_index = self.shared_lexicon.index();
+-            let shared = if self.lang_mode.get() == TsfLangMode::Chinese {
+-                shared_index.as_ref().zip(reading.as_deref())
+-                    .map_or_else(Vec::new, |(index, reading)| index.chinese(reading))
+-            } else { vec![] };
+             let size = self.chewing_editor.editor_options().candidates_per_page.max(1);
+             self.candidate_generation = self.candidate_generation.checked_add(1)
+                 .ok_or_else(|| anyhow::anyhow!("candidate generation exhausted"))?;
+-            let snapshot = CandidateSnapshot::new_with_shared(self.candidate_generation, &original, &native, &engineering, &shared, size)
++            let snapshot = CandidateSnapshot::native_chinese(self.candidate_generation, &original, &native, size)
+                 .map_err(|_| anyhow::anyhow!("invalid candidate page size"))?;
+             if snapshot.page_count() == 0 {
+                 self.chewing_editor.cancel_selecting()?;
+@@ -2575,11 +2597,11 @@ impl ChewingTextService {
+         Ok(())
+     }
+ 
+-    fn build_editor_from_cfg(cfg: &ChewingTsfConfig) -> Result<Editor> {
++    fn build_editor_from_cfg(cfg: &ChewingTsfConfig) -> Result<PersistentEditor> {
+         // Recreate editor to load latest user files
+         let mut editor = chewing_tip_core::shell::isolated_editor()?;
+         editor.set_editor_options(|opt| {
+-            opt.easy_symbol_input = cfg.easy_symbols_with_shift || cfg.easy_symbols_with_shift_ctrl;
++            opt.easy_symbol_input = false;
+             // NB: Historically the config was inverted
+             opt.user_phrase_add_dir = if cfg.add_phrase_forward {
+                 UserPhraseAddDirection::Backward
+@@ -2657,6 +2679,7 @@ impl ChewingTextService {
+             self.keymap = sim.into();
+         }
+         let form = self.chewing_editor.editor_options().character_form;
++        self.chewing_editor.flush_pending()?;
+         let mut editor = Self::build_editor_from_cfg(cfg)?;
+         editor.set_editor_options(|opt| {
+             opt.language_mode = self.lang_mode.get().into();
+-- 
+2.54.0 (Apple Git-157)
+

@@ -1,0 +1,44 @@
+From cdedb8036e8ce45dba9851f6af1a3377fda670e9 Mon Sep 17 00:00:00 2001
+From: Defu Chen <edward61221@gmail.com>
+Date: Wed, 2 Dec 2026 23:51:08 +0800
+Subject: [PATCH 63/63] fix(lexicon): allow explicit re-add of a previously
+ removed phrase
+
+---
+ crates/chewing_tip_core/src/native_lexicon.rs | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+diff --git a/crates/chewing_tip_core/src/native_lexicon.rs b/crates/chewing_tip_core/src/native_lexicon.rs
+index 56bbe48..e160c4d 100644
+--- a/crates/chewing_tip_core/src/native_lexicon.rs
++++ b/crates/chewing_tip_core/src/native_lexicon.rs
+@@ -344,6 +344,8 @@ impl PersistentEditor {
+         let phrase: String = display.as_bytes().graphemes().skip(start).take(count).collect();
+         if phrase.as_bytes().graphemes().count() != count { return Err(invalid("中文字數與注音不符")); }
+         self.editor.learn_phrase(&syllables, &phrase).map_err(storage_error)?;
++        // Explicit re-add reverses a prior native ban while preserving ordinary weights.
++        self.editor.user_dict().insert(&syllables, &phrase);
+         let reading = syllables.iter().map(ToString::to_string).collect::<Vec<_>>().join(" ");
+         // Ctrl+number is an explicit request to persist this exact phrase, including
+         // re-adding a word removed on disk while this editor still held its old copy.
+@@ -767,4 +769,17 @@ mod tests {
+         }
+     }
+ 
++    #[test]
++    fn explicit_relearning_can_restore_a_native_banned_phrase() {
++        let fixture = Fixture::new();
++        let mut editor = fixture.editor();
++        type_keys(&mut editor, "hk4g4");
++        editor.learn_native_phrase(2).unwrap();
++        let syllables: SyllableVec = "ㄘㄜˋ ㄕˋ".parse().unwrap();
++        editor.unlearn_phrase(&syllables, "測試").unwrap();
++        assert_eq!(editor.learn_native_phrase(2).unwrap(), "測試");
++        let records = parse(&fs::read(dictionary_path(&fixture.0)).unwrap()).unwrap();
++        assert_ne!(records.get(&("測試".into(), "ㄘㄜˋ ㄕˋ".into())), Some(&UserDict::MIN));
++    }
++
+ }
+-- 
+2.54.0 (Apple Git-157)
+

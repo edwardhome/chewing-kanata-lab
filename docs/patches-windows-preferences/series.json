@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "baseline": "141a10aa9e822ec4511b4bf47c21691c51ad6775",
-  "tree": "2c4ae9aeecfbc135a13aa153334127ebbda396e3",
-  "preferences_commit": "94e1c2f071452b2b55c66a8c73df5adb2a2dd4ee",
+  "tree": "ae26e21f5d5ecb817af72546d15c9023c219bfb6",
+  "preferences_commit": "c7e5ba8aa5dc64a70d6c9a8da657581efbe205bc",
   "patches": [
     {
       "file": "0001-fix-preferences-restore-native-settings.patch",
@@ -135,6 +135,22 @@
     {
       "file": "0033-chore-release-promote-accepted-notification-build-to.patch",
       "sha256": "cd06369f770ca1b98a6945a5e00ec8bb58489c36faf579b7caf2d5aa15f3aca4"
+    },
+    {
+      "file": "0034-feat-settings-group-F-and-Shift-timing-with-their-in.patch",
+      "sha256": "14e9d517e3e098058b7f1e544e459a77971255d4effe27d9ab1c200ff8606f69"
+    },
+    {
+      "file": "0035-chore-release-identify-Windows-input-refinement-prev.patch",
+      "sha256": "b389507a3dd5cfa784aa44b5bd66f33b844dc0bdcb0ac40222d7de9245c33930"
+    },
+    {
+      "file": "0036-build-settings-align-native-persistence-dependency-l.patch",
+      "sha256": "1c70bf4784f584e4a6570fa376655a338a43844d63373648e2ae3f3f3f97f177"
+    },
+    {
+      "file": "0037-fix-build-preserve-preferences-dependency-version-in.patch",
+      "sha256": "a7a1e808db17e8ff32dbfa9a70d0d656f82f5f1ab1d34ad7960386f3c851eb7f"
     }
   ]
 }

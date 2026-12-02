@@ -1,0 +1,463 @@
+From 2a2211efc932da3553e03d784e25b670b07af8bd Mon Sep 17 00:00:00 2001
+From: Defu Chen <edward61221@gmail.com>
+Date: Wed, 2 Dec 2026 23:38:01 +0800
+Subject: [PATCH 34/37] feat(settings): group F and Shift timing with their
+ input behavior
+
+---
+ src/App.tsx              | 201 ++++++++++++++++-----------------------
+ src/EngineeringTerms.tsx |   2 +-
+ src/FLayerMappings.tsx   |  15 ++-
+ src/UnifiedLexicon.tsx   |   4 +-
+ 4 files changed, 99 insertions(+), 123 deletions(-)
+
+diff --git a/src/App.tsx b/src/App.tsx
+index c0b94cc..a46bfaa 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -49,9 +49,26 @@ type FontFamilyName = {
+ 
+ const useStyles = makeStyles({
+   root: {
+-    position: "relative",
++    boxSizing: "border-box",
++    height: "100%",
++    minHeight: 0,
++    display: "flex",
++    flexDirection: "column",
++    overflow: "hidden",
+     padding: "5px 0px 0px 5px",
+   },
++  tabs: {
++    flexWrap: "nowrap",
++    overflowX: "auto",
++    whiteSpace: "nowrap",
++    flexShrink: 0,
++    "& .fui-Tab": { flexShrink: 0 },
++  },
++  panels: {
++    flex: 1,
++    minHeight: 0,
++    overflow: "auto",
++  },
+   content: {
+     margin: "16px",
+     display: "flex",
+@@ -74,13 +91,12 @@ const useStyles = makeStyles({
+     },
+   },
+   action: {
+-    position: "absolute",
+-    bottom: "-4em",
+-    right: "16px",
+-    paddingBottom: "1em",
++    flexShrink: 0,
++    padding: "12px 16px",
+     display: "flex",
+     flexDirection: "row",
+-    gap: "3px",
++    justifyContent: "flex-end",
++    gap: "8px",
+   },
+   textarea: {
+     height: "60vh",
+@@ -194,7 +210,6 @@ function App() {
+   const [config, setConfig] = React.useState<ChewingTsfConfig>();
+   const [symbols_dat, setSymbolsDat] = React.useState<string>("");
+   const [swkb_dat, setSwkbDat] = React.useState<string>("");
+-  const [showAdvanced, setShowAdvanced] = React.useState<boolean>(false);
+ 
+   useEffect(() => {
+     const unlisten_import = listen("import", async () => {
+@@ -322,7 +337,7 @@ function App() {
+   return (
+     <form className={styles.root} name="configs" onSubmit={(event) => event.preventDefault()}>
+       <TabList
+-        style={{ flexWrap: "nowrap", overflowX: "auto", whiteSpace: "nowrap", flexShrink: 0 }}
++        className={styles.tabs}
+         appearance="subtle"
+         selectedValue={selectedTab}
+         onTabSelect={onTabSelect}
+@@ -337,54 +352,53 @@ function App() {
+         <Tab value="shared">使用者與工程詞庫</Tab>
+         <Tab value="6">其他設定</Tab>
+       </TabList>
+-      {selectedTab === "1" && config && (
+-        <InputBehaviors
+-          config={config}
+-          styles={styles}
+-          showAdvanced={showAdvanced}
+-          setShowAdvanced={setShowAdvanced}
+-          setConfig={setConfig}
+-          setBooleanConfig={setBooleanConfig}
+-        />
+-      )}
+-      {selectedTab === "2" && config && (
+-        <Appearance
+-          config={config}
+-          styles={styles}
+-          systemFonts={systemFonts}
+-          showAdvanced={showAdvanced}
+-          setShowAdvanced={setShowAdvanced}
+-          setConfig={setConfig}
+-          setStringConfig={setStringConfig}
+-          setNumberConfig={setNumberConfig}
+-        />
+-      )}
+-      {selectedTab === "3" && config && (
+-        <Layout
+-          config={config}
+-          styles={styles}
+-          showAdvanced={showAdvanced}
+-          setShowAdvanced={setShowAdvanced}
+-          setConfig={setConfig}
+-        />
+-      )}
+-      {selectedTab === "appRules" && config && <AppInputRules config={config} onChange={setConfig} />}
+-      {selectedTab === "flayer" && config && (
+-        <FLayerMappings
+-          mappings={config.f_layer_mappings ?? {}}
+-          onChange={(next) => setConfig({ ...config, f_layer_mappings: next })}
+-        />
+-      )}
+-      {selectedTab === "6" && config && (
+-        <Others config={config} styles={styles} setConfig={setConfig} />
+-      )}
+-      {selectedTab === "keybind" && config && (
+-        <KeybindingTab keybind={config.keybind} setKeybind={setKeybind} />
+-      )}
+-      <div hidden={selectedTab !== "shared"}><UnifiedLexicon /></div>
+-      <div hidden={selectedTab !== "engineering"}><EngineeringTerms onDirtyChange={setEngineeringDirty} /></div>
++      <div className={styles.panels}>
++        {selectedTab === "1" && config && (
++          <InputBehaviors
++            config={config}
++            styles={styles}
++            setConfig={setConfig}
++            setBooleanConfig={setBooleanConfig}
++          />
++        )}
++        {selectedTab === "2" && config && (
++          <Appearance
++            config={config}
++            styles={styles}
++            systemFonts={systemFonts}
++            setConfig={setConfig}
++            setStringConfig={setStringConfig}
++            setNumberConfig={setNumberConfig}
++          />
++        )}
++        {selectedTab === "3" && config && (
++          <Layout
++            config={config}
++            styles={styles}
++            setConfig={setConfig}
++          />
++        )}
++        {selectedTab === "appRules" && config && <AppInputRules config={config} onChange={setConfig} />}
++        {selectedTab === "flayer" && config && (
++          <FLayerMappings
++            mappings={config.f_layer_mappings ?? {}}
++            onChange={(next) => setConfig({ ...config, f_layer_mappings: next })}
++            delayMs={config.f_hold_delay_ms ?? 150}
++            onDelayChange={(next) => setConfig({ ...config, f_hold_delay_ms: next })}
++          />
++        )}
++        {selectedTab === "6" && config && (
++          <Others styles={styles} />
++        )}
++        {selectedTab === "keybind" && config && (
++          <KeybindingTab keybind={config.keybind} setKeybind={setKeybind} />
++        )}
++        <div hidden={selectedTab !== "shared"}><UnifiedLexicon /></div>
++        <div hidden={selectedTab !== "engineering"}><EngineeringTerms onDirtyChange={setEngineeringDirty} /></div>
++      </div>
+       <div className={styles.action}>
+         <Button
++          type="button"
+           disabled={!config || engineeringDirty}
+           onClick={() => {
+             save_config().then((saved) => { if (saved) exit(0); });
+@@ -392,10 +406,10 @@ function App() {
+         >
+           確定
+         </Button>
+-        <Button onClick={async () => {
++        <Button type="button" onClick={async () => {
+           if (!engineeringDirty || await ask("要捨棄尚未儲存的工程詞彙編輯並關閉設定嗎？", { title: "取消編輯", kind: "warning" })) await exit(0);
+         }}>取消</Button>
+-        <Button disabled={!config || engineeringDirty} onClick={save_config}>套用</Button>
++        <Button type="button" disabled={!config || engineeringDirty} onClick={save_config}>套用</Button>
+       </div>
+     </form>
+   );
+@@ -404,8 +418,6 @@ function App() {
+ const InputBehaviors = ({
+   config,
+   styles,
+-  showAdvanced,
+-  setShowAdvanced,
+   setConfig,
+   setBooleanConfig,
+ }) => (
+@@ -452,12 +464,6 @@ const InputBehaviors = ({
+         checked={config?.enable_fullwidth_toggle_key}
+         onChange={setBooleanConfig}
+       />
+-      <Checkbox
+-        label="按住 Shift 輸入大寫英文字母"
+-        name="upper_case_with_shift"
+-        checked={config?.upper_case_with_shift}
+-        onChange={setBooleanConfig}
+-      />
+       <Checkbox
+         label="Ctrl + 數字儲存游標前方的詞"
+         name="add_phrase_forward"
+@@ -470,18 +476,6 @@ const InputBehaviors = ({
+         checked={config?.phrase_choice_rearward}
+         onChange={setBooleanConfig}
+       />
+-      <Checkbox
+-        label="按住 Shift 輸入快捷符號"
+-        name="easy_symbols_with_shift"
+-        checked={config?.easy_symbols_with_shift}
+-        onChange={setBooleanConfig}
+-      />
+-      <Checkbox
+-        label="按住 Shift + Ctrl 輸入快捷符號"
+-        name="easy_symbols_with_shift_ctrl"
+-        checked={config?.easy_symbols_with_shift_ctrl}
+-        onChange={setBooleanConfig}
+-      />
+       <Checkbox
+         label="自動學習常用詞與新詞"
+         name="enable_auto_learn"
+@@ -494,6 +488,13 @@ const InputBehaviors = ({
+         checked={config?.sort_candidates_by_frequency}
+         onChange={setBooleanConfig}
+       />
++      <div style={{ marginLeft: "10px", marginTop: "12px" }}>
++        <Field label={`首字母長按轉小寫：${config?.initial_letter_hold_delay_ms ?? 250} ms`}
++          hint="短按 Shift＋字母保留大寫；持續按住首字母到設定時間後轉為小寫。此時間與 F 分層獨立。">
++          <Slider value={config?.initial_letter_hold_delay_ms ?? 250} min={100} max={1000} step={10}
++            onChange={(_ev, data) => setConfig({ ...config, initial_letter_hold_delay_ms: data.value } as ChewingTsfConfig)} />
++        </Field>
++      </div>
+     </div>
+     <div className={styles.column}>
+       <Checkbox
+@@ -569,13 +570,7 @@ const InputBehaviors = ({
+             <Option value="2">模糊智慧選詞</Option>
+           </Dropdown>
+         </Field>
+-        <details
+-          open={showAdvanced}
+-          onToggle={(ev) => setShowAdvanced(ev.currentTarget.open)}
+-        >
+-          <summary style={{ marginBottom: "10px", cursor: "pointer" }}>
+-            進階設定...
+-          </summary>
++        <section aria-label="進階打字設定">
+           <Tooltip
+             content="設定按住 Shift 鍵的時間長度，超過此時間視為長壓，取消切換中英模式。"
+             relationship={"label"}
+@@ -615,7 +610,7 @@ const InputBehaviors = ({
+             checked={config?.sync_lang_mode_openclose}
+             onChange={setBooleanConfig}
+           />
+-        </details>
++        </section>
+       </div>
+     </div>
+   </div>
+@@ -625,8 +620,6 @@ const Appearance = ({
+   config,
+   styles,
+   systemFonts,
+-  showAdvanced,
+-  setShowAdvanced,
+   setConfig,
+   setStringConfig,
+   setNumberConfig,
+@@ -703,9 +696,6 @@ const Appearance = ({
+         notify_border_color: "D6D9DBFF",
+       } as ChewingTsfConfig);
+     }
+-    if (data.value == "custom") {
+-      setShowAdvanced(true);
+-    }
+   };
+ 
+   return (
+@@ -774,13 +764,7 @@ const Appearance = ({
+             <option value="custom">自訂</option>
+           </Select>
+         </Field>
+-        <details
+-          open={showAdvanced}
+-          onToggle={(ev) => setShowAdvanced(ev.currentTarget.open)}
+-        >
+-          <summary style={{ marginBottom: "10px", cursor: "pointer" }}>
+-            進階設定...
+-          </summary>
++        <section aria-label="自訂外觀色彩">
+           <div className={styles.content}>
+             <div className={styles.narrowColumn}>
+               <Field label="文字顏色 RGB(A)" orientation="horizontal">
+@@ -859,7 +843,7 @@ const Appearance = ({
+               </Field>
+             </div>
+           </div>
+-        </details>
++        </section>
+       </div>
+     </div>
+   );
+@@ -868,8 +852,6 @@ const Appearance = ({
+ const Layout = ({
+   config,
+   styles,
+-  showAdvanced,
+-  setShowAdvanced,
+   setConfig,
+ }) => (
+   <div className={styles.content} role="tabpanel" aria-labelledby="Layout">
+@@ -904,13 +886,7 @@ const Layout = ({
+           <Option value="15">Workman (掃描碼變換)</Option>
+         </Dropdown>
+       </Field>
+-      <details
+-        open={showAdvanced}
+-        onToggle={(ev) => setShowAdvanced(ev.currentTarget.open)}
+-      >
+-        <summary style={{ marginBottom: "10px", cursor: "pointer" }}>
+-          進階設定...
+-        </summary>
++      <section aria-label="進階鍵盤設定">
+         <Tooltip
+           content="模擬英文鍵盤布局可能會讓某些網頁快捷鍵失效"
+           relationship={"label"}
+@@ -940,23 +916,14 @@ const Layout = ({
+             </Dropdown>
+           </Field>
+         </Tooltip>
+-      </details>
++      </section>
+     </div>
+   </div>
+ );
+ 
+-const Others = ({ config, styles, setConfig }) => (
++const Others = ({ styles }) => (
+   <div className={styles.content} role="tabpanel" aria-labelledby="Others">
+     <div className={styles.column}>
+-      <Field label={`F 長按延遲：${config?.f_hold_delay_ms ?? 150} ms`}>
+-        <Slider value={config?.f_hold_delay_ms ?? 150} min={100} max={1000} step={10}
+-          onChange={(_ev, data) => setConfig({ ...config, f_hold_delay_ms: data.value } as ChewingTsfConfig)} />
+-      </Field>
+-      <Field label={`首字母長按轉小寫：${config?.initial_letter_hold_delay_ms ?? 250} ms`}>
+-        <Slider value={config?.initial_letter_hold_delay_ms ?? 250} min={100} max={1000} step={10}
+-          onChange={(_ev, data) => setConfig({ ...config, initial_letter_hold_delay_ms: data.value } as ChewingTsfConfig)} />
+-      </Field>
+-      <Text>短按 Shift＋字母保留大寫；持續按住首字母到設定時間後轉為小寫。此時間與 F 分層獨立。</Text>
+       <Text>設定會在按下「套用」或「確定」後儲存。AI 建議目前停用。</Text>
+       <Recovery />
+       <Updates />
+diff --git a/src/EngineeringTerms.tsx b/src/EngineeringTerms.tsx
+index bb670c3..4e49cae 100644
+--- a/src/EngineeringTerms.tsx
++++ b/src/EngineeringTerms.tsx
+@@ -71,7 +71,7 @@ export default function EngineeringTerms({ onDirtyChange }: { onDirtyChange: (di
+   return <section aria-label="自訂工程詞彙" style={{ margin: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+     <Text>輸入碼例如 H2O，候選文字填 H₂O，註解填「水」。原文仍保留，選取候選才會送出。</Text>
+     <Text>只編輯您的自訂詞條，內建詞庫會繼續提供候選。此頁請按「儲存詞彙」；儲存後重新開啟使用輸入法的應用程式生效。</Text>
+-    <Text>中文別名例如「甲烷」，只比對完整尚未送出的組字；「甲烷濃度」不會整句替換。多個別名以「、」分隔，註解不會自動成為別名。</Text>
++    <Text>工程候選由英文輸入碼觸發，例如 CH4。此版本的中文選字使用原生新酷音選單，不自動加入工程候選。既有中文別名完整保留，可繼續編輯與匯出；多個別名以「、」分隔。</Text>
+     {formatVersion === 1 && <Text>目前是 v1 詞庫；儲存時將確認升級並備份。若要回退舊版，請先關閉設定，把 ChewingDev 資料夾的 v1 備份複製回 engineering-terms.user.json，再重開應用程式。</Text>}
+     <Input aria-label="搜尋工程詞彙" placeholder="搜尋輸入碼、候選、註解或中文別名" value={query} onChange={(_, data) => setQuery(data.value)} />
+     {duplicate && <Text role="alert">有重複的輸入碼與候選文字，請合併或刪除重複列。</Text>}
+diff --git a/src/FLayerMappings.tsx b/src/FLayerMappings.tsx
+index f87f5cb..3272ecd 100644
+--- a/src/FLayerMappings.tsx
++++ b/src/FLayerMappings.tsx
+@@ -7,6 +7,7 @@ import {
+   Button,
+   Field,
+   Input,
++  Slider,
+   Text,
+   makeStyles,
+   tokens,
+@@ -25,8 +26,6 @@ const useStyles = makeStyles({
+     display: "flex",
+     flexDirection: "column",
+     gap: "12px",
+-    maxHeight: "75vh",
+-    overflowY: "auto",
+   },
+   headerRow: {
+     display: "flex",
+@@ -62,6 +61,8 @@ const keyboardRows: Array<Array<{ key?: number; label?: string; width?: number }
+ interface Props {
+   mappings: Record<string, string>;
+   onChange: (next: Record<string, string>) => void;
++  delayMs: number;
++  onDelayChange: (next: number) => void;
+ }
+ 
+ export function validateOutputScalar(val: string): { ok: boolean; reason?: string } {
+@@ -83,7 +84,7 @@ export function validateOutputScalar(val: string): { ok: boolean; reason?: strin
+   return { ok: true };
+ }
+ 
+-export default function FLayerMappings({ mappings, onChange }: Props) {
++export default function FLayerMappings({ mappings, onChange, delayMs, onDelayChange }: Props) {
+   const styles = useStyles();
+   const [defaults, setDefaults] = useState<FLayerDefault[]>([]);
+   const [loadError, setLoadError] = useState<string | null>(null);
+@@ -127,7 +128,7 @@ export default function FLayerMappings({ mappings, onChange }: Props) {
+             F 分層映射
+           </Text>
+           <div className={styles.descText}>
+-            長按 F 鍵到達設定延遲時間後，按下對應按鍵輸出的符號。每個按鍵可設定 1 個字元；留空則使用原按鍵功能。修改後按「套用」或「確定」儲存。F 與退格保留原用途。
++            每個按鍵可設定 1 個字元；留空則使用原按鍵功能。修改後按「套用」或「確定」儲存。F 與退格保留原用途。
+           </div>
+         </div>
+         <Button size="small" appearance="outline" disabled={loading || !!loadError} onClick={handleRestoreAllDefaults}>
+@@ -135,6 +136,12 @@ export default function FLayerMappings({ mappings, onChange }: Props) {
+         </Button>
+       </div>
+ 
++      <Field label={`F 長按延遲：${delayMs} ms`}
++        hint="中文標準鍵盤下，按住 F 後再按已設定且不與注音組字衝突的按鍵，可提前啟用分層。U（ㄧ）與 M（ㄩ）可繼續組字，仍須超過設定延遲才啟用分層；英文模式及非標準中文鍵盤也須等待延遲。">
++        <Slider value={delayMs} min={100} max={1000} step={10}
++          onChange={(_ev, data) => onDelayChange(data.value)} />
++      </Field>
++
+       {loading && <Text role="status">正在載入映射表…</Text>}
+       {loadError && <div role="alert">{loadError} <Button onClick={() => setRetry((n) => n + 1)}>重試</Button></div>}
+       {!loading && !loadError && <>
+diff --git a/src/UnifiedLexicon.tsx b/src/UnifiedLexicon.tsx
+index 0302f9a..315f963 100644
+--- a/src/UnifiedLexicon.tsx
++++ b/src/UnifiedLexicon.tsx
+@@ -738,13 +738,15 @@ export default function UnifiedLexiconManager() {
+             <Text weight="semibold">{currentRelations.length}</Text> 組
+           </Text>
+           <Checkbox
+-            label="啟用統一詞庫候選字"
++            label="啟用統一詞庫的英文／工程候選"
+             checked={status?.enabled ?? false}
+             disabled={busy || !status}
+             onChange={(_e, d) => void handleToggleEnabled(d.checked === true)}
+           />
+         </div>
+ 
++        <Text>此版本只在英文輸入碼的候選中使用統一詞庫；中文選字使用原生新酷音選單。已儲存的中文詞彙與關聯完整保留，可繼續管理及匯出，暫不自動加入中文選單。</Text>
++
+         {/* 頂層操作工具列 */}
+         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+           <Button appearance="primary" disabled={busy} onClick={handleOpenCreateModal}>
+-- 
+2.54.0 (Apple Git-157)
+

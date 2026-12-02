@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "baseline": "053d31ba10c089ae98508dd4a908ac2c2be3cb49",
-  "tree": "e4f17d8f013408563f3fb4f06a12bf46cd9474dd",
+  "tree": "bf5def3db326487f2f507c96dcc1160d5f25ca13",
   "patches": [
     {
       "file": "0001-feat-tip-embed-Kanata-number-layer-and-fix-context-m.patch",
@@ -238,7 +238,23 @@
     {
       "file": "0059-chore-release-promote-accepted-notification-build-to.patch",
       "sha256": "c32698e7b120427497db0f9357aede5c1656f65aa8fb1bd92c02a2f01b2c6438"
+    },
+    {
+      "file": "0060-feat-input-persist-native-phrases-and-accelerate-saf.patch",
+      "sha256": "c138f936fd71094daa4991a7a94206a235a8ec37c326a24da6c723091dcc5f66"
+    },
+    {
+      "file": "0061-fix-build-preserve-pinned-dependency-version-in-prev.patch",
+      "sha256": "8fb6312104ce7d89e6ecea364737dbd36e73c69f9ffce4390664064c3e7a8b06"
+    },
+    {
+      "file": "0062-test-lexicon-cover-readonly-migration-and-full-dicti.patch",
+      "sha256": "c411880c17d6835b5443f69f4be6c5d2fcaf3351325259ae490891285691ce8d"
+    },
+    {
+      "file": "0063-fix-lexicon-allow-explicit-re-add-of-a-previously-re.patch",
+      "sha256": "cc13cd882cee34ad63edda8779124fc0ff70de0237d33ce7386b937c5f80d21a"
     }
   ],
-  "native_commit": "f192c2b9e0b85c8fb01d5a80441d5c63a168b972"
+  "native_commit": "cdedb8036e8ce45dba9851f6af1a3377fda670e9"
 }
