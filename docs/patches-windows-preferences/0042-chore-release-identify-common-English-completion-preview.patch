@@ -1,0 +1,128 @@
+From d40a28d8ad7bcb979d35e6b26bec268aa94cdd11 Mon Sep 17 00:00:00 2001
+From: Defu Chen <edward61221@gmail.com>
+Date: Thu, 3 Dec 2026 14:39:05 +0800
+Subject: [PATCH] chore(release): identify common English completion preview
+
+---
+ package-lock.json         | 8 ++++----
+ package.json              | 2 +-
+ src-tauri/Cargo.lock      | 4 ++--
+ src-tauri/Cargo.toml      | 2 +-
+ src-tauri/tauri.conf.json | 2 +-
+ src/version.tsx           | 2 +-
+ 6 files changed, 10 insertions(+), 10 deletions(-)
+
+diff --git a/package-lock.json b/package-lock.json
+index a74c93c..0d1dc8b 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1,12 +1,12 @@
+ {
+   "name": "chewing-preferences",
+-  "version": "1.4.1",
++  "version": "1.5.0-dev.1",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+       "name": "chewing-preferences",
+-      "version": "1.4.1",
++      "version": "1.5.0-dev.1",
+       "dependencies": {
+         "@fluentui/react-components": "^9.70.0",
+         "@fluentui/react-icons": "^2.0.323",
+@@ -2438,7 +2438,7 @@
+       "license": "MIT",
+       "dependencies": {
+         "@jridgewell/resolve-uri": "^3.1.0",
+-        "@jridgewell/sourcemap-codec": "^1.4.14"
++        "@jridgewell/sourcemap-codec": "^1.5.0-dev.14"
+       }
+     },
+     "node_modules/@rolldown/pluginutils": {
+@@ -3416,7 +3416,7 @@
+       "license": "MIT"
+     },
+     "node_modules/loose-envify": {
+-      "version": "1.4.1",
++      "version": "1.5.0-dev.1",
+       "resolved": "https://registry.npmjs.org/loose-envify/-/loose-envify-1.4.0.tgz",
+       "integrity": "sha512-lyuxPGr/Wfhrlem2CL/UcnUc1zcqKAImBDzukY7Y5F/yQiNdko6+fRLevlw1HgMySw7f611UIY408EtxRSoK3Q==",
+       "license": "MIT",
+diff --git a/package.json b/package.json
+index 8beeb1b..b0a271b 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "chewing-preferences",
+   "private": true,
+-  "version": "1.4.1",
++  "version": "1.5.0-dev.1",
+   "type": "module",
+   "scripts": {
+     "dev": "vite",
+diff --git a/src-tauri/Cargo.lock b/src-tauri/Cargo.lock
+index bdce0fa..87b55b5 100644
+--- a/src-tauri/Cargo.lock
++++ b/src-tauri/Cargo.lock
+@@ -514,7 +514,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "chewing-preferences"
+-version = "1.4.1"
++version = "1.5.0-dev.1"
+ dependencies = [
+  "chewing-policy-core",
+  "chewing_tip_core",
+@@ -538,7 +538,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "chewing_tip_core"
+-version = "1.4.1"
++version = "1.5.0-dev.1"
+ dependencies = [
+  "base64 0.22.1",
+  "base64-serde",
+diff --git a/src-tauri/Cargo.toml b/src-tauri/Cargo.toml
+index 3b1d453..a6229db 100644
+--- a/src-tauri/Cargo.toml
++++ b/src-tauri/Cargo.toml
+@@ -4,7 +4,7 @@
+ 
+ [package]
+ name = "chewing-preferences"
+-version = "1.4.1"
++version = "1.5.0-dev.1"
+ edition = "2024"
+ license = "GPL-3.0-or-later"
+ 
+diff --git a/src-tauri/tauri.conf.json b/src-tauri/tauri.conf.json
+index 541ae2e..32c80d4 100644
+--- a/src-tauri/tauri.conf.json
++++ b/src-tauri/tauri.conf.json
+@@ -1,7 +1,7 @@
+ {
+   "$schema": "https://schema.tauri.app/config/2",
+   "productName": "AI新酷音設定",
+-  "version": "1.4.1",
++  "version": "1.5.0-dev.1",
+   "identifier": "org.aichewing.preferences",
+   "build": {
+     "beforeDevCommand": "npm run dev",
+diff --git a/src/version.tsx b/src/version.tsx
+index 0e42fe2..9e2805d 100644
+--- a/src/version.tsx
++++ b/src/version.tsx
+@@ -3,7 +3,7 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ 
+ const version = {
+-  productVersion: "1.4.1",
++  productVersion: "1.5.0-dev.1",
+   buildDate: "2026-12-03T13:38:28+08:00",
+ };
+ export default version;
+-- 
+2.54.0 (Apple Git-157)
+

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "count": 50000,
+  "format": "ASCII word TAB frequency rank (0 is most frequent), LF; sorted by word",
+  "data_license": "CC-BY-SA-4.0; SCOWL attribution also retained",
+  "data_sha256": "17a0ac8495e6208b530d36e3f8db8750cfc11d5adbb152d24be67ded3d614cd9",
+  "data_bytes": 736383,
+  "scowl": {
+    "repository": "https://github.com/en-wl/wordlist",
+    "commit": "7e99edab8e32f9f9ea2b15f249ca8d4d67237410",
+    "selection": "word-list 70 A,B,Z 1 --categories=; lowercase ASCII letters, length 2..32",
+    "eligible_count": 129487,
+    "eligible_sha256": "72401d9b2fab7efb0defad08aa7727e8a7e1b6f7877074751f755d8d24aa783f"
+  },
+  "wordfreq": {
+    "repository": "https://github.com/rspeer/wordfreq",
+    "version": "3.1.1",
+    "data_sha256": "dffae8066b78dce0a6667cf5f58e567054f902674667090a7ac8a8a44628b05c",
+    "language": "en",
+    "wordlist": "large",
+    "usage_snapshot_through": "2021",
+    "cutoff_zipf_hundredths": 206
+  },
+  "ranking": "descending wordfreq Zipf hundredths, then ascending ASCII spelling; top 50000",
+  "exclusions": "One-letter words, uppercase-only names, digits, punctuation, non-ASCII and multiword phrases are excluded from this general completion list only. Existing engineering and alphabet catalogs remain independent."
+}

@@ -37,6 +37,12 @@ $payload['libchewing-data-NOTICE.txt'] = Join-Path $PSScriptRoot 'licenses\libch
 $payload['rusqlite-MIT.txt'] = Join-Path $PSScriptRoot 'licenses\rusqlite-MIT.txt'
 $payload['COPYING.txt'] = Join-Path $NativeDirectory 'COPYING.txt'
 $payload['AI-Bopomofo-LICENSE.txt'] = Join-Path $sourceRoot 'policy-core\resources\AI-Bopomofo-LICENSE.txt'
+$english = Join-Path $sourceRoot 'policy-core\resources\common-english'
+# Ship the redistributable data, provenance and notices alongside the embedded
+# runtime copy. The IME does not download data or load user-edited files here.
+foreach ($name in @('words.tsv', 'manifest.json', 'README.md', 'SCOWL-Copyright.txt', 'wordfreq-NOTICE.md', 'wordfreq-LICENSE.txt', 'CC-BY-SA-4.0.txt')) {
+    $payload['english-common-' + $name] = Join-Path $english $name
+}
 # Only the named public distribution dictionaries are eligible; never copy a
 # user directory, private user dictionary, history, or environment-derived path.
 foreach ($name in @('swkb.dat', 'symbols.dat', 'static_dict.bin', 'rare_dict.bin', 'static_words.bin', 'static_lm.bin')) {

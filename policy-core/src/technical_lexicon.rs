@@ -52,6 +52,9 @@ impl Default for TechnicalLexicon {
 
 impl TechnicalLexicon {
     pub fn new(custom: &[String]) -> Self {
+        // Prepare the shared index when the service loads its lexicon, not on
+        // the user's first completion keystroke. Subsequent instances reuse it.
+        let _ = crate::common_english::CommonEnglishLexicon::bundled();
         let mut set = BTreeSet::new();
         for b in BUILTIN_TERMS {
             set.insert(b.to_string());
@@ -196,8 +199,19 @@ impl TechnicalLexicon {
             .flat_map(|index| index.engineering(prefix)).map(|entry| TechnicalCandidate {
                 text: entry.text.clone(), annotation: entry.annotation.clone(),
             });
-        user_matches(true).chain(exact).chain(legacy).chain(user_matches(false)).chain(engineering_prefix).chain(shared)
-            .filter(|c| seen.insert(c.text.clone())).take(8).collect()
+        let mut candidates: Vec<_> = user_matches(true).chain(exact).chain(legacy).chain(user_matches(false)).chain(engineering_prefix).chain(shared)
+            .filter(|c| seen.insert(c.text.clone())).take(8).collect();
+        // General English fills unused slots only. Existing technical/user/shared
+        // candidates keep exactly their previous order and available slots.
+        if candidates.len() < 8 {
+            for text in crate::common_english::CommonEnglishLexicon::bundled().completions(prefix, 16) {
+                if seen.insert(text.clone()) {
+                    candidates.push(TechnicalCandidate { text, annotation: None });
+                    if candidates.len() == 8 { break; }
+                }
+            }
+        }
+        candidates
     }
 
     /// Explicit conversion lookup only: do not call from native Chinese selection.

@@ -5,6 +5,7 @@
 pub mod app_input_rules;
 pub mod capi;
 pub mod candidate_snapshot;
+pub mod common_english;
 pub mod double_shift;
 pub mod f_hold;
 pub mod grammar_corrector;

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "baseline": "141a10aa9e822ec4511b4bf47c21691c51ad6775",
-  "tree": "fdbf6cb8d57e25a33d15b6239439cf8e38e4290b",
-  "preferences_commit": "58b97a14d77f155d35d24184589a0b78be65343b",
+  "tree": "4113a291403d90744a8d6cb72ab9e1c0a1f1b14e",
+  "preferences_commit": "d40a28d8ad7bcb979d35e6b26bec268aa94cdd11",
   "patches": [
     {
       "file": "0001-fix-preferences-restore-native-settings.patch",
@@ -167,6 +167,10 @@
     {
       "file": "0041-chore-release-promote-accepted-popup-settings-to-1.4.1.patch",
       "sha256": "1971da2a12d28d4ad0874f7cd9d2e2ad7b34c3bc05eeec9976fffc54a62c4bfb"
+    },
+    {
+      "file": "0042-chore-release-identify-common-English-completion-preview.patch",
+      "sha256": "ad2a5c063179d167fb70b11375868b82a9d8310876ab7cf076c1ef543cbe4087"
     }
   ]
 }
