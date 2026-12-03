@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "baseline": "053d31ba10c089ae98508dd4a908ac2c2be3cb49",
-  "tree": "f89de4e332293b242cafbd4287ea42547dac8669",
+  "tree": "9121a5afcccf8f467e1f15168f30fed3bd7e1efa",
   "patches": [
     {
       "file": "0001-feat-tip-embed-Kanata-number-layer-and-fix-context-m.patch",
@@ -282,6 +282,10 @@
     {
       "file": "0070-chore-release-identify-common-English-completion-preview.patch",
       "sha256": "895fd203dc550f4ef2f088b5704c19ddf54bf35010f0c4a129bdcb5c7dfcf707"
+    },
+    {
+      "file": "0071-chore-release-promote-accepted-English-completion-to-1.5.0.patch",
+      "sha256": "1726fb7050d74b7029c1816f4b0d899ecfb15877847cf9fa4c6c6c8ddcb9df72"
     }
   ],
   "native_commit": "8d373a25be4a139fa09bc78d0a00260fe8ac2be7"

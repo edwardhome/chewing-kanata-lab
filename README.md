@@ -1,13 +1,15 @@
 # Chewing × Kanata × Context-Aware AI IME (CKAI)
 # 繁體中文／英文混合輸入法全生命週期專案
 
-> **Windows 正式版本**：`1.4.0` ｜ **整合主線**：`main`
+> **Windows 正式版本**：`1.5.0` ｜ **整合主線**：`main`
 > **下載**：[GitHub Releases](https://github.com/edwardhome/chewing-kanata-lab/releases/latest)
 > **核心準則**：保留新酷音原生注音體驗、保留使用者 Kanata 既有配置、離線優先。
 
 Windows x64：下載並解壓正式版 ZIP，執行 `install_ime.bat`，由原使用者帳戶核准 UAC。1.1.5 將公開套件放在受保護的 `Program Files\ChewingDev`，修復開始選單／工作列搜尋的輸入法查找問題；私人詞庫與偏好仍保留在使用者目錄。安裝器不強制關閉應用，儲存工作後重新開啟測試應用，再用 Win+Space 選擇 AI新酷音。
 
 本版另含 QWERTY F 層映射、加寬設定視窗與單行頁籤、置頂的 Restart，以及更新後的選單連結。若要解除安裝，請使用目前版本的移除器；勿用舊版安裝器直接覆蓋回退，以免留下機器層註冊。跨帳戶共用安裝尚未完成人工驗證。
+
+Windows 1.5.0 新增50,000個離線常用英文拼寫及固定詞頻排序，沿用Shift英文組字；原文保持第一項，工程／個人詞優先，一般英文只補空位，中文選字維持原有路徑。下載 [Windows 1.5.0](https://github.com/edwardhome/chewing-kanata-lab/releases/tag/v1.5.0)，詳見[更新內容](docs/releases/WINDOWS-1.5.0.md)。
 
 Windows 1.4.0 改善 F 分層快按與殘留 ㄑ 後重新進層，修正 Ctrl＋數字詞組保存，分開原生中文與英文／工程候選，並補齊常用英文字母、化學式及設定整理。使用者已驗收 1.4.0-dev.2；正式版僅更新版本資訊後重新建置，保留 APP 規則、Shift＋F 與原生組字。下載 [Windows 1.4.0](https://github.com/edwardhome/chewing-kanata-lab/releases/tag/v1.4.0)，詳見[更新內容](docs/releases/WINDOWS-1.4.0.md)。
 
