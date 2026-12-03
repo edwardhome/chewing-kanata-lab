@@ -1,0 +1,105 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling proc-macro2 v1.0.107
+   Compiling windows-link v0.2.1
+   Compiling quote v1.0.47
+   Compiling cfg-if v1.0.5
+   Compiling zeroize v1.9.1
+   Compiling untrusted v0.9.0
+   Compiling log v0.4.34
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.18
+   Compiling simd-adler32 v0.3.10
+   Compiling bytes v1.12.1
+   Compiling windows-result v0.4.1
+   Compiling windows-strings v0.5.1
+   Compiling getrandom v0.2.17
+   Compiling windows-sys v0.61.2
+   Compiling once_cell v1.21.4
+   Compiling adler2 v2.0.1
+   Compiling subtle v2.6.1
+   Compiling serde_core v1.0.229
+   Compiling crc32fast v1.5.2
+   Compiling httparse v1.10.1
+   Compiling windows-threading v0.2.1
+   Compiling rustls-pki-types v1.15.1
+   Compiling ring v0.17.14
+   Compiling regex-automata v0.4.18
+   Compiling base64 v0.23.1
+   Compiling getrandom v0.4.3
+   Compiling miniz_oxide v0.9.1
+   Compiling zmij v1.0.23
+   Compiling recvmsg v1.0.0
+   Compiling utf8-zero v0.8.1
+   Compiling scoped-error v0.1.5
+   Compiling widestring v1.2.1
+   Compiling der v0.7.10
+   Compiling percent-encoding v2.3.2
+   Compiling uuid v1.28.0
+   Compiling windows-registry v0.6.1
+   Compiling webpki-roots v1.0.10
+   Compiling fnv v1.0.7
+   Compiling base64 v0.22.1
+   Compiling base64-serde v0.8.0
+   Compiling http v1.5.0
+   Compiling flate2 v1.1.10
+   Compiling roxmltree v0.21.1
+   Compiling syn v2.0.119
+   Compiling syn v3.0.9
+   Compiling bstr v1.13.1
+   Compiling ureq-proto v0.6.5
+   Compiling chewing v0.14.0-alpha.4 (https://codeberg.org/chewing/libchewing.git#ec7f595e)
+   Compiling serde_json v1.0.154
+   Compiling rustls-webpki v0.103.15
+   Compiling serde_derive v1.0.229
+   Compiling rustls v0.23.46
+   Compiling windows-interface v0.59.3
+   Compiling windows-implement v0.60.2
+   Compiling interprocess v2.4.6
+   Compiling windows-core v0.62.2
+   Compiling windows-collections v0.3.2
+   Compiling windows-future v0.3.2
+   Compiling windows-numerics v0.3.1
+   Compiling serde v1.0.229
+   Compiling windows v0.62.2
+   Compiling rustls-platform-verifier v0.7.1
+   Compiling ureq v3.4.2
+   Compiling chewing_tip_core v1.5.0 (C:\Users\Defu\Documents\gis-code\chewing-kanata-lab\.cache\input-140\upstream\windows-chewing-tsf\crates\chewing_tip_core)
+warning: function `chewing_dll_channel` is never used
+  --> crates\chewing_tip_core\src\update\version.rs:25:15
+   |
+25 | pub(crate) fn chewing_dll_channel() -> String {
+   |               ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `chewing_tip_core` (lib test) generated 1 warning
+    Finished `release` profile [optimized + debuginfo] target(s) in 1m 01s
+     Running unittests src\lib.rs (C:\Users\Defu\AppData\Local\Temp\ckai-tip-release-target\release\deps\chewing_tip_core-33a7969efe5308a4.exe)
+
+running 22 tests
+test native_lexicon::tests::accepts_comments_bom_and_keeps_weights ... ok
+test native_lexicon::tests::public_dictionary_full_editor_roundtrip_and_readonly_startup ... ignored, requires explicitly supplied public packaged Dictionary via CKAIPUBLICDICTIONARY
+test native_lexicon::tests::local_removal_does_not_delete_other_process_addition ... ok
+test native_lexicon::tests::malformed_data_is_not_silently_emptied ... ok
+test native_lexicon::tests::busy_startup_reads_legacy_when_canonical_has_not_been_migrated ... ok
+test native_lexicon::tests::busy_first_startup_reads_union_with_canonical_weights_winning ... ok
+test native_lexicon::tests::incomplete_syllable_and_wrong_range_are_rejected_without_committing ... ok
+test native_lexicon::tests::candidate_open_learning_preserves_text_and_original_cursor ... ok
+test native_lexicon::tests::missing_canonical_is_recreated_after_migration ... ok
+test native_lexicon::tests::invalid_migration_preserves_canonical_bytes ... ok
+test native_lexicon::tests::busy_startup_can_read_canonical_without_mutating_it ... ok
+test native_lexicon::tests::success_is_readable_by_a_fresh_editor ... ok
+test native_lexicon::tests::failed_atomic_replace_retains_dirty_phrase_for_retry ... ok
+test native_lexicon::tests::migration_marker_does_not_resurrect_later_deletions ... ok
+test native_lexicon::tests::two_stale_editors_keep_both_additions_after_more_keys ... ok
+test native_lexicon::tests::busy_lock_never_claims_success_and_retries ... ok
+test native_lexicon::tests::explicit_relearning_restores_an_externally_deleted_word ... ok
+test native_lexicon::tests::explicit_relearning_can_restore_a_native_banned_phrase ... ok
+test native_lexicon::tests::migrates_both_locations_without_deleting_originals ... ok
+test native_lexicon::tests::history_tracks_loaded_disk_bytes_separately_from_serialized_memory ... ok
+test native_lexicon::tests::concurrent_history_is_preserved_as_verified_pending_snapshot ... ok
+test native_lexicon::tests::two_through_five_character_phrases_roundtrip_from_backward_selection ... ok
+
+test result: ok. 21 passed; 0 failed; 1 ignored; 0 measured; 13 filtered out; finished in 0.08s

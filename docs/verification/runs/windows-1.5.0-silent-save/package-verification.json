@@ -1,0 +1,16 @@
+{
+  "version": "1.5.0",
+  "source_commit": "b0922ec30e12c6816010b96f507c92945143470d",
+  "windows_source_commit": "3bb6549eaf7469da82de367532c4311e4b76fe89",
+  "preferences_source_commit": "72a0158f82d7b00510a6d43040c1c19397bf2b60",
+  "sha256": "91872d496bd499e0dce5cc1dd99134784a72e7eee684c6d6d9c6a98fdf889dbc",
+  "bytes": 11677491,
+  "previous_sha256": "b4252be516a3fdc55cc3ce706d6c514390558f673e3dcb887c4ebdf156c1cb33",
+  "manifest_files_verified": 36,
+  "unchanged_static_payload_files": 32,
+  "pe_amd64_verified": 3,
+  "zip_crc": "PASS",
+  "local_previous_package_preserved": "/Users/defu/Documents/AI-Chewing/1.5.0/archive/before-silent-save",
+  "synology_local_copy": "PASS",
+  "zbook_sync": "NOT_VERIFIED"
+}
