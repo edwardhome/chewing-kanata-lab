@@ -1,0 +1,32 @@
+{
+  "policy_core_unchanged_from_accepted_preview": true,
+  "native": {
+    "accepted_source": "5891c264d0d3bdaf862d72af14f03cddac9b8483",
+    "stable_source": "b34bf59a692f5ddf641b4cacbcd1a06b3ca7c155",
+    "changed_files": [
+      "Cargo.lock",
+      "Cargo.toml",
+      "tip/rc/version.rc"
+    ],
+    "runtime_implementation_files_unchanged": true
+  },
+  "preferences": {
+    "accepted_source": "d40a28d8ad7bcb979d35e6b26bec268aa94cdd11",
+    "stable_source": "72a0158f82d7b00510a6d43040c1c19397bf2b60",
+    "changed_files": [
+      "package-lock.json",
+      "package.json",
+      "src-tauri/Cargo.lock",
+      "src-tauri/Cargo.toml",
+      "src-tauri/tauri.conf.json",
+      "src/version.tsx"
+    ],
+    "runtime_implementation_files_unchanged": true
+  },
+  "dependency_metadata_repairs": {
+    "node_modules/loose-envify": "Version metadata restored to the installed/archive 1.4.0; resolved URL and integrity unchanged.",
+    "node_modules/@jridgewell/trace-mapping": "sourcemap-codec requirement restored to the installed package requirement ^1.4.14; no dependency upgrade."
+  },
+  "accepted_preview_sha256": "99fc28d16506f2c516b2302e894b1e04a1504e3a985dba0874d5530945c2401a",
+  "npm_clean_offline_install": "PASS"
+}

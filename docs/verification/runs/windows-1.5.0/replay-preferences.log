@@ -1,0 +1,9 @@
+Cloning into '/Volumes/DATA/DATA/chewing-kanata-lab/.worktrees/input-1.4.0/.cache/release-150/replay-preferences'...
+done.
+HEAD is now at 141a10a bump version to 26.6.0.1
+/Volumes/DATA/DATA/chewing-kanata-lab/.worktrees/input-1.4.0/docs/patches-windows-preferences/0011-feat-preferences-implement-offline-unified-lexicon-m.patch:24: trailing whitespace.
+ * 
+warning: 1 line adds whitespace errors.
+/Volumes/DATA/DATA/chewing-kanata-lab/.worktrees/input-1.4.0/docs/patches-windows-preferences/0022-feat-settings-add-opt-in-application-input-rules-edi.patch:221: new blank line at EOF.
++
+warning: 1 line adds whitespace errors.

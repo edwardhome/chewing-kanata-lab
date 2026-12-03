@@ -1,0 +1,47 @@
+[
+  {
+    "file": "upstream/windows-chewing-tsf/Cargo.toml",
+    "before_sha256": "20bdab060eb5619e027f8f0f0bbd76362d71a19d366927786c2c2ab9d3ae91bd",
+    "after_sha256": "8ad531455a98e5a196da997af6c10b7dd203fb1c5c95bb40dd1834678d7adb25"
+  },
+  {
+    "file": "upstream/windows-chewing-tsf/Cargo.lock",
+    "before_sha256": "370514853802f9393b422146447bf6b173b810fbb8983829b9ab2eebc7046a81",
+    "after_sha256": "08d80ef74a46df633cf5841ce5954574c3358dc0ed30c6a2e20c62fda39c5833"
+  },
+  {
+    "file": "upstream/windows-chewing-tsf/tip/rc/version.rc",
+    "before_sha256": "a588d6c5768294a8ba4f69c05378ffa03d8e4affbb8b231010fc1f728a08d550",
+    "after_sha256": "4f40cd3102825516b94841ace29df06e4de4ec0d30d127c58d36f6846dc256a7"
+  },
+  {
+    "file": "upstream/windows-chewing-preferences/package.json",
+    "before_sha256": "86ec221fc3f1b6a373a3cad73be1906b1eb7e082c3b6dedae72bbab7411389c1",
+    "after_sha256": "106028cc9d4f5fb0f8d76d67c46036b920ab69a2f9cd2736b3c8ceb2c293e3d4"
+  },
+  {
+    "file": "upstream/windows-chewing-preferences/package-lock.json",
+    "before_sha256": "c44e312b2934d73dce3d07fc3662ca4e00e0ee8c16dbabb56eebee76ed67cd6f",
+    "after_sha256": "ca5d25816eb616228a7e9ed4cf48d98f54a11a74d6ef6c46a0a0d4d07d00f96f"
+  },
+  {
+    "file": "upstream/windows-chewing-preferences/src-tauri/Cargo.toml",
+    "before_sha256": "1dae5768bcd2509f3feb1e6f53b5122bd89e98fe00cefb982e42ddb4457f5176",
+    "after_sha256": "d1e297c24cb87a395c83ebc950f3791d7cc9088776501887a27491e82eb53113"
+  },
+  {
+    "file": "upstream/windows-chewing-preferences/src-tauri/Cargo.lock",
+    "before_sha256": "6996f7384762b450fa63d53a3e654072a70aa3a5bed5f61342d81d50ddd121af",
+    "after_sha256": "c289eab17caf0506b3c537e9912c3517d481e15f6622c58074b2231ab84a0b08"
+  },
+  {
+    "file": "upstream/windows-chewing-preferences/src-tauri/tauri.conf.json",
+    "before_sha256": "cf59f25e46904ebe8095fc4d985855caad852eab90bc0c24367dcca063b3b407",
+    "after_sha256": "b18fb5275a8cbf381108a6f8ec69ce9a3f7f7aff2f88073d4127698d1a77bf47"
+  },
+  {
+    "file": "upstream/windows-chewing-preferences/src/version.tsx",
+    "before_sha256": "2622584f067885727cccaad046be8fcfe6bbb444dc1df2cf854650cdc2010f51",
+    "after_sha256": "f6203315f8cbdee5b33d32155b264d1234d59da527da2781a3cd04041bcc3a84"
+  }
+]
