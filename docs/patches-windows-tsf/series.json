@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "baseline": "053d31ba10c089ae98508dd4a908ac2c2be3cb49",
-  "tree": "9121a5afcccf8f467e1f15168f30fed3bd7e1efa",
+  "tree": "c5c3a7b0daf4d70f4fc2ec819db419a658add7ff",
   "patches": [
     {
       "file": "0001-feat-tip-embed-Kanata-number-layer-and-fix-context-m.patch",
@@ -286,6 +286,10 @@
     {
       "file": "0071-chore-release-promote-accepted-English-completion-to-1.5.0.patch",
       "sha256": "1726fb7050d74b7029c1816f4b0d899ecfb15877847cf9fa4c6c6c8ddcb9df72"
+    },
+    {
+      "file": "0072-fix-notification-silence-safely-preserved-concurrent-history.patch",
+      "sha256": "f7f4ebdea1ece41c178b6dbebe7afab9280faa8936a55affc113d409be69c152"
     }
   ],
   "native_commit": "8d373a25be4a139fa09bc78d0a00260fe8ac2be7"

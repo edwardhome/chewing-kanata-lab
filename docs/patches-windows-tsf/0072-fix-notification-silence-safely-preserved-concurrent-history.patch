@@ -1,0 +1,38 @@
+From 3bb6549eaf7469da82de367532c4311e4b76fe89 Mon Sep 17 00:00:00 2001
+From: Defu Chen <edward61221@gmail.com>
+Date: Thu, 3 Dec 2026 17:26:39 +0800
+Subject: [PATCH] fix(notification): silence safely preserved concurrent
+ history notice
+
+---
+ crates/chewing_tip_core/src/native_lexicon.rs | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/crates/chewing_tip_core/src/native_lexicon.rs b/crates/chewing_tip_core/src/native_lexicon.rs
+index e160c4d..a4db063 100644
+--- a/crates/chewing_tip_core/src/native_lexicon.rs
++++ b/crates/chewing_tip_core/src/native_lexicon.rs
+@@ -310,7 +310,9 @@ impl PersistentEditor {
+             Some("詞庫尚未儲存，請稍後重試；目前組字已保留")
+         } else if self.history_warning && !self.error_reported {
+             self.error_reported = true;
+-            Some("詞彙已儲存；同時變動的學習紀錄已另存，等待合併")
++            // The concurrent snapshot is already saved and verified. Keep this
++            // informational condition silent; actual persistence failures stay visible.
++            None
+         } else { None }
+     }
+ 
+@@ -651,6 +653,9 @@ mod tests {
+         second.history.to_writer(&mut expected).unwrap();
+         assert_eq!(fs::read(&second.pending_history).unwrap(), expected);
+         assert!(second.history_warning);
++        assert!(second.take_persistence_warning().is_none());
++        second.save_after_event();
++        assert!(second.take_persistence_warning().is_none());
+         assert!(has(&fixture.0, "測試") && has(&fixture.0, "試測"));
+     }
+     #[test]
+-- 
+2.54.0 (Apple Git-157)
+
