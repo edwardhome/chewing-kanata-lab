@@ -1,0 +1,858 @@
+From cc2cdb74c578069eff149e62b1de45080d8811d5 Mon Sep 17 00:00:00 2001
+From: Defu Chen <edward61221@gmail.com>
+Date: Thu, 3 Dec 2026 13:45:46 +0800
+Subject: [PATCH] fix(ui): keep compact popups clear of the input line
+
+---
+ Cargo.lock                                    |   8 +-
+ Cargo.toml                                    |   2 +-
+ tip/rc/version.rc                             |  14 +-
+ tip/src/text_service/chewing.rs               |  40 +++--
+ tip/src/text_service/edit_session.rs          |  41 +++--
+ .../ui_elements/candidate_list.rs             | 144 +++++++++++++-----
+ .../text_service/ui_elements/notification.rs  |  51 ++++---
+ .../ui_elements/notification_position.rs      |  93 +++++++++--
+ 8 files changed, 265 insertions(+), 128 deletions(-)
+
+diff --git a/Cargo.lock b/Cargo.lock
+index cd9b21c..3c6392c 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -328,7 +328,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "chewing_tip"
+-version = "1.4.0"
++version = "1.4.1-dev.1"
+ dependencies = [
+  "anyhow",
+  "cc",
+@@ -352,7 +352,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "chewing_tip_core"
+-version = "1.4.0"
++version = "1.4.1-dev.1"
+ dependencies = [
+  "base64 0.22.1",
+  "base64-serde",
+@@ -374,7 +374,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "chewing_tip_host"
+-version = "1.4.0"
++version = "1.4.1-dev.1"
+ dependencies = [
+  "anyhow",
+  "chewing",
+@@ -2794,7 +2794,7 @@ checksum = "06bdbd8cfc056b8d2e2e85f29b56a3bdbecb527cef81eb39e3e7b98af4652770"
+ 
+ [[package]]
+ name = "tsfreg"
+-version = "1.4.0"
++version = "1.4.1-dev.1"
+ dependencies = [
+  "chewing_tip_core",
+  "scoped-error",
+diff --git a/Cargo.toml b/Cargo.toml
+index b10aff9..f1f83da 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -9,7 +9,7 @@ members = [
+ ]
+ 
+ [workspace.package]
+-version = "1.4.0"
++version = "1.4.1-dev.1"
+ 
+ [workspace.dependencies]
+ anyhow = "1"
+diff --git a/tip/rc/version.rc b/tip/rc/version.rc
+index 8bc4fbb..142e8f9 100644
+--- a/tip/rc/version.rc
++++ b/tip/rc/version.rc
+@@ -1,8 +1,8 @@
+-#define VER_FILEVERSION             1,4,0,0
+-#define VER_FILEVERSION_STR         "1.4.0\0"
+-#define VER_PRODUCTVERSION          1,4,0,0
+-#define VER_PRODUCTVERSION_STR      "1.4.0\0"
+-#define ABOUT_CAPTION_WITH_VER      "關於AI新酷音輸入法 (1.4.0)\0"
+-#define ABOUT_VERSION_STR           "版本：1.4.0\0"
++#define VER_FILEVERSION             1,4,1,1
++#define VER_FILEVERSION_STR         "1.4.1-dev.1\0"
++#define VER_PRODUCTVERSION          1,4,1,1
++#define VER_PRODUCTVERSION_STR      "1.4.1-dev.1\0"
++#define ABOUT_CAPTION_WITH_VER      "關於AI新酷音輸入法 (1.4.1-dev.1)\0"
++#define ABOUT_VERSION_STR           "版本：1.4.1-dev.1\0"
+ #define ABOUT_RELEASE_DATE_STR      "發行日期：2026 年 12 月 3 日\0"
+-#define PREFS_TITLE_WITH_VER        "設定AI新酷音輸入法 (1.4.0)\0"
++#define PREFS_TITLE_WITH_VER        "設定AI新酷音輸入法 (1.4.1-dev.1)\0"
+diff --git a/tip/src/text_service/chewing.rs b/tip/src/text_service/chewing.rs
+index 0f2c09c..03e5bf0 100644
+--- a/tip/src/text_service/chewing.rs
++++ b/tip/src/text_service/chewing.rs
+@@ -1049,20 +1049,20 @@ impl ChewingTextService {
+                     SessionResult::Commit(text) => {
+                         self.commit_ascii(context, &text)?;
+                         if self.cfg.chewing_tsf.show_notification {
+-                            let _ = self.show_message(context, &HSTRING::from("注音"), Duration::from_millis(500));
++                            let _ = self.show_message(context, &HSTRING::from("中"), Duration::from_millis(500));
+                         }
+                     }
+                     SessionResult::CommitAndContinue(text, next) => {
+                         self.commit_ascii(context, &text)?;
+                         self.shift_session = Some(next);
+                         if self.cfg.chewing_tsf.show_notification {
+-                            let _ = self.show_message(context, &HSTRING::from("英文"), Duration::from_secs(3600));
++                            let _ = self.show_message(context, &HSTRING::from("英"), Duration::from_secs(3600));
+                         }
+                     }
+                     SessionResult::PassThrough(text) => {
+                         self.commit_ascii(context, &text)?;
+                         if self.cfg.chewing_tsf.show_notification {
+-                            let _ = self.show_message(context, &HSTRING::from("注音"), Duration::from_millis(500));
++                            let _ = self.show_message(context, &HSTRING::from("中"), Duration::from_millis(500));
+                         }
+                         return Ok(false);
+                     }
+@@ -1070,7 +1070,7 @@ impl ChewingTextService {
+                     SessionResult::Cancel => {
+                         self.commit_ascii(context, "")?;
+                         if self.cfg.chewing_tsf.show_notification {
+-                            let _ = self.show_message(context, &HSTRING::from("注音"), Duration::from_millis(500));
++                            let _ = self.show_message(context, &HSTRING::from("中"), Duration::from_millis(500));
+                         }
+                     }
+                     SessionResult::Rejected => self.shift_session = Some(session),
+@@ -1079,7 +1079,7 @@ impl ChewingTextService {
+             }
+             self.commit_ascii(context, session.composition.display())?;
+             if self.cfg.chewing_tsf.show_notification {
+-                let _ = self.show_message(context, &HSTRING::from("注音"), Duration::from_millis(500));
++                let _ = self.show_message(context, &HSTRING::from("中"), Duration::from_millis(500));
+             }
+         }
+ 
+@@ -1119,7 +1119,7 @@ impl ChewingTextService {
+                 self.show_ascii_candidates(context, &composition)?;
+             }
+             if self.cfg.chewing_tsf.show_notification {
+-                let _ = self.show_message(context, &HSTRING::from("英文"), Duration::from_secs(3600));
++                let _ = self.show_message(context, &HSTRING::from("英"), Duration::from_secs(3600));
+             }
+             return Ok(true);
+         }
+@@ -1137,7 +1137,7 @@ impl ChewingTextService {
+             self.hide_candidates();
+             self.update_preedit(context, String::new())?;
+             let message = match result {
+-                Ok(phrase) => format!("已儲存：{phrase}"),
++                Ok(_) => "已儲存".to_owned(),
+                 Err(error) => error.to_string(),
+             };
+             self.show_message(context, &HSTRING::from(message), Duration::from_millis(1800))?;
+@@ -1448,7 +1448,7 @@ impl ChewingTextService {
+                     SessionResult::Commit(text) => {
+                         self.commit_ascii(context, &text)?;
+                         if self.cfg.chewing_tsf.show_notification {
+-                            let _ = self.show_message(context, &HSTRING::from("注音"), Duration::from_millis(500));
++                            let _ = self.show_message(context, &HSTRING::from("中"), Duration::from_millis(500));
+                         }
+                     }
+                     _ => {}
+@@ -1461,8 +1461,8 @@ impl ChewingTextService {
+             if double_shift_triggered {
+                 self.toggle_lang_mode_with_context(context)?;
+                 let msg = match self.lang_mode.get() {
+-                    TsfLangMode::English => HSTRING::from("英文"),
+-                    TsfLangMode::Chinese => HSTRING::from("注音"),
++                    TsfLangMode::English => HSTRING::from("英"),
++                    TsfLangMode::Chinese => HSTRING::from("中"),
+                     _ => HSTRING::from("關閉"),
+                 };
+                 if self.cfg.chewing_tsf.show_notification {
+@@ -1474,8 +1474,8 @@ impl ChewingTextService {
+         if self.cfg.chewing_tsf.enable_caps_lock && last_is_capslock {
+             self.sync_lang_mode(true)?;
+             let msg = match self.lang_mode.get() {
+-                TsfLangMode::English => HSTRING::from("英數模式"),
+-                TsfLangMode::Chinese => HSTRING::from("中文模式"),
++                TsfLangMode::English => HSTRING::from("英"),
++                TsfLangMode::Chinese => HSTRING::from("中"),
+                 _ => HSTRING::from("輸入法關閉中"), // unreachable
+             };
+             if self.cfg.chewing_tsf.show_notification {
+@@ -1926,7 +1926,7 @@ impl ChewingTextService {
+         self.double_shift.reset();
+         if active { self.commit_ascii(context, base.as_ref().map_or("", |s| s.composition.raw.as_str()))?; }
+         if had_shift && self.cfg.chewing_tsf.show_notification {
+-            let _ = self.show_message(context, &HSTRING::from("注音"), Duration::from_millis(500));
++            let _ = self.show_message(context, &HSTRING::from("中"), Duration::from_millis(500));
+         }
+         Ok(())
+     }
+@@ -1956,6 +1956,7 @@ impl ChewingTextService {
+         }).collect();
+         let cfg = &self.cfg.chewing_tsf;
+         if let Some(list) = &self.candidate_list {
++            list.set_anchor(self.get_selection_rect(context).ok());
+             list.set_model(Model {
+                 selkeys: vec![0; items.len()], items, cand_per_row: 1,
+                 total_page: 1, current_page: 1, use_cursor: true,
+@@ -1966,7 +1967,6 @@ impl ChewingTextService {
+                 border_color: color_s(&cfg.cand_list_border_color), selkey_color: color_s(&cfg.font_number_fg_color),
+             });
+             list.show();
+-            if let Ok(rect) = self.get_selection_rect(context) { list.set_position(rect.left, rect.bottom); }
+         }
+         Ok(())
+     }
+@@ -2210,13 +2210,8 @@ impl ChewingTextService {
+ 
+     fn get_selection_rect(&self, context: &ITfContext) -> Result<RECT> {
+         let session = SelectionRect::new(context.clone()).into_object();
+-        request_edit_session(
+-            context,
+-            self.tid,
+-            session.as_interface(),
+-            TF_ES_SYNC | TF_ES_READ,
+-        );
+-        Ok(session.rect())
++        unsafe { context.RequestEditSession(self.tid, session.as_interface(), TF_ES_SYNC | TF_ES_READ)?.ok()?; }
++        session.rect().context("host did not provide a visible caret rectangle")
+     }
+ 
+     fn show_message(
+@@ -2237,7 +2232,6 @@ impl ChewingTextService {
+             notification.set_model(NotificationModel {
+                 text: text.clone(),
+                 font_family: HSTRING::from(&self.cfg.chewing_tsf.font_family),
+-                font_size: self.cfg.chewing_tsf.font_size as f32,
+                 fg_color: color_s(&self.cfg.chewing_tsf.notify_fg_color),
+                 bg_color: color_s(&self.cfg.chewing_tsf.notify_bg_color),
+                 border_color: color_s(&self.cfg.chewing_tsf.notify_border_color),
+@@ -2299,6 +2293,7 @@ impl ChewingTextService {
+         }
+         let cfg = &self.cfg.chewing_tsf;
+         let list = self.candidate_list.as_ref().unwrap();
++        list.set_anchor(self.get_selection_rect(context).ok());
+         list.set_complete_model(Model {
+             items: vec![], selkeys: SEL_KEYS[cfg.sel_key_type as usize].chars()
+                 .take(snapshot.page_size()).map(|key| key as u16).collect(),
+@@ -2311,7 +2306,6 @@ impl ChewingTextService {
+             border_color: color_s(&cfg.cand_list_border_color), selkey_color: color_s(&cfg.font_number_fg_color),
+         }, all_items, snapshot.page_size())?;
+         list.show();
+-        if let Ok(rect) = self.get_selection_rect(context) { list.set_position(rect.left, rect.bottom); }
+         Ok(())
+     }
+ 
+diff --git a/tip/src/text_service/edit_session.rs b/tip/src/text_service/edit_session.rs
+index b598ea5..9bed761 100644
+--- a/tip/src/text_service/edit_session.rs
++++ b/tip/src/text_service/edit_session.rs
+@@ -14,7 +14,7 @@ use windows::Win32::UI::TextServices::{
+     GUID_PROP_ATTRIBUTE, INSERT_TEXT_AT_SELECTION_FLAGS, ITfComposition, ITfCompositionSink,
+     ITfContext, ITfContextComposition, ITfEditSession, ITfEditSession_Impl, ITfInsertAtSelection,
+     ITfRange, TF_AE_END, TF_ANCHOR_END, TF_ANCHOR_START, TF_CONTEXT_EDIT_CONTEXT_FLAGS,
+-    TF_DEFAULT_SELECTION, TF_ES_ASYNC, TF_ES_READWRITE, TF_IAS_QUERYONLY, TF_SELECTION,
++    TF_AE_START, TF_DEFAULT_SELECTION, TF_ES_ASYNC, TF_ES_READWRITE, TF_IAS_QUERYONLY, TF_SELECTION,
+     TfActiveSelEnd,
+ };
+ use windows_core::{BOOL, ComObjectInner, HSTRING, Interface, Param, Result, implement};
+@@ -302,7 +302,7 @@ impl ITfEditSession_Impl for EndComposition_Impl {
+ #[implement(ITfEditSession)]
+ pub(super) struct SelectionRect {
+     context: ITfContext,
+-    rect: Cell<RECT>,
++    rect: Cell<Option<RECT>>,
+ }
+ 
+ impl SelectionRect {
+@@ -312,7 +312,7 @@ impl SelectionRect {
+             rect: Cell::default(),
+         }
+     }
+-    pub(super) fn rect(&self) -> RECT {
++    pub(super) fn rect(&self) -> Option<RECT> {
+         self.rect.get()
+     }
+ }
+@@ -320,27 +320,26 @@ impl SelectionRect {
+ impl ITfEditSession_Impl for SelectionRect_Impl {
+     fn DoEditSession(&self, ec: u32) -> Result<()> {
+         let mut selection = [TF_SELECTION::default(); 1];
+-        let mut selection_len = 0;
++        let mut count = 0;
++        let result = unsafe { self.context.GetSelection(ec, TF_DEFAULT_SELECTION, &mut selection, &mut count) };
++        let [TF_SELECTION { range, style }] = selection;
++        let range = ManuallyDrop::into_inner(range);
++        result?;
++        if count != 1 { return Err(E_FAIL.into()); }
++        let range = range.ok_or(E_FAIL)?;
+         unsafe {
+-            self.context.GetSelection(
+-                ec,
+-                TF_DEFAULT_SELECTION,
+-                &mut selection,
+-                &mut selection_len,
+-            )?;
+-            if let Some(sel_range) = &selection[0].range.deref() {
+-                let view = self.context.GetActiveView()?;
+-                let mut rc = RECT::default();
+-                let mut clipped = BOOL::default();
+-                view.GetTextExt(ec, sel_range, &mut rc, &mut clipped)?;
+-                // Position is in application coordinate space. If we ever want to use a separate rendering
+-                // process again, we need to translate this to global coordinate with
+-                // LogicalToPhysicalPointForPerMonitorDPI.
+-                self.rect.set(rc);
++            // A selected composition can wrap across lines. Anchor to its active
++            // caret line rather than treating that entire selection as one line.
++            let caret = range.Clone()?;
++            caret.Collapse(ec, if style.ase == TF_AE_START { TF_ANCHOR_START } else { TF_ANCHOR_END })?;
++            let mut rect = RECT::default();
++            let mut clipped = BOOL::default();
++            self.context.GetActiveView()?.GetTextExt(ec, &caret, &mut rect, &mut clipped)?;
++            if clipped.as_bool() || rect.bottom <= rect.top || rect.right < rect.left {
++                return Err(E_FAIL.into());
+             }
++            self.rect.set(Some(rect));
+         }
+-        let [TF_SELECTION { range, .. }] = selection;
+-        ManuallyDrop::into_inner(range);
+         Ok(())
+     }
+ }
+diff --git a/tip/src/text_service/ui_elements/candidate_list.rs b/tip/src/text_service/ui_elements/candidate_list.rs
+index 890c465..fa31493 100644
+--- a/tip/src/text_service/ui_elements/candidate_list.rs
++++ b/tip/src/text_service/ui_elements/candidate_list.rs
+@@ -4,6 +4,7 @@
+ use std::{
+     cell::{Cell, RefCell},
+     ops::Div,
++    mem::size_of,
+     rc::{Rc, Weak},
+ };
+ 
+@@ -12,7 +13,7 @@ use chewing::input::keysym::{Keysym, SYM_DOWN, SYM_LEFT, SYM_RETURN, SYM_RIGHT,
+ use log::{debug, error};
+ use scoped_error::expect_error;
+ use windows::Win32::{
+-    Foundation::{E_FAIL, E_INVALIDARG, HINSTANCE, HWND, LPARAM, LRESULT, POINT, TRUE, WPARAM},
++    Foundation::{E_FAIL, E_INVALIDARG, HINSTANCE, HWND, LPARAM, LRESULT, POINT, RECT, TRUE, WPARAM},
+     Graphics::{
+         Direct2D::{
+             Common::{D2D_RECT_F, D2D1_COLOR_F},
+@@ -28,7 +29,7 @@ use windows::Win32::{
+         Dxgi::{
+             Common::DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_PRESENT, DXGI_SWAP_CHAIN_FLAG, IDXGISwapChain1,
+         },
+-        Gdi::{BeginPaint, EndPaint, PAINTSTRUCT},
++        Gdi::{BeginPaint, EndPaint, PAINTSTRUCT, GetMonitorInfoW, MonitorFromPoint, MONITORINFO, MONITOR_DEFAULTTONEAREST},
+     },
+     UI::{
+         TextServices::{
+@@ -39,7 +40,8 @@ use windows::Win32::{
+         },
+         WindowsAndMessaging::{
+             CS_IME, GWLP_USERDATA, GetWindowLongPtrW, IDC_ARROW, LoadCursorW, RegisterClassExW,
+-            WINDOWPOS, WM_NCDESTROY, WM_PAINT, WM_WINDOWPOSCHANGING, WNDCLASSEXW, WS_CLIPCHILDREN,
++            GetClientRect, SetWindowPos, HWND_TOPMOST, SWP_NOACTIVATE, SWP_SHOWWINDOW,
++            WM_NCDESTROY, WM_PAINT, WNDCLASSEXW, WS_CLIPCHILDREN,
+             WS_EX_NOREDIRECTIONBITMAP, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
+         },
+     },
+@@ -53,7 +55,7 @@ use crate::{
+     text_service::ui_elements::UiError,
+     ui::{
+         gfx::{
+-            clamp_point_to_monitor, create_render_target, create_swapchain,
++            create_render_target, create_swapchain,
+             create_swapchain_bitmap, d3d11_device, get_dpi_for_point, get_dpi_for_window,
+             setup_direct_composition,
+         },
+@@ -75,6 +77,7 @@ struct CandidateListInner {
+     model: RefCell<Model>,
+     view: RefCell<View>,
+     complete: RefCell<Option<CompleteTable>>,
++    anchor: Cell<Option<RECT>>,
+ }
+ 
+ struct CompleteTable {
+@@ -181,20 +184,6 @@ extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM
+             let _ = unsafe { EndPaint(hwnd, &ps) };
+             LRESULT(0)
+         }
+-        WM_WINDOWPOSCHANGING => {
+-            let pos = lparam.0 as *mut WINDOWPOS;
+-            if let Some(pos) = unsafe { pos.as_mut() } {
+-                let view = this.view.borrow();
+-                let model = this.model.borrow();
+-                let dpi = get_dpi_for_point(POINT { x: pos.x, y: pos.y });
+-                if let Ok(size) = view.calculate_client_rect(&model, dpi) {
+-                    pos.cx = size.hw_width as i32;
+-                    pos.cy = size.hw_height as i32;
+-                    (pos.x, pos.y) = clamp_point_to_monitor(pos.x, pos.y, pos.cx, pos.cy);
+-                }
+-            }
+-            LRESULT(0)
+-        }
+         _ => crate::ui::window::wnd_proc(hwnd, msg, wparam, lparam),
+     }
+ }
+@@ -258,6 +247,22 @@ impl View {
+     }
+ }
+ 
++/// A viewport never removes candidates or changes their keyboard indices.
++fn visible_candidate_range(count: usize, columns: usize, selected: usize, visible_rows: usize) -> std::ops::Range<usize> {
++    let columns = columns.max(1);
++    let visible_rows = visible_rows.max(1);
++    let selected_row = selected.min(count.saturating_sub(1)) / columns;
++    let start_row = (selected_row + 1).saturating_sub(visible_rows);
++    let start = start_row.saturating_mul(columns).min(count);
++    start..start.saturating_add(visible_rows.saturating_mul(columns)).min(count)
++}
++
++fn candidate_horizontal_offset(selected: usize, columns: usize, cell_width: f32, available: f32) -> f32 {
++    let selected_left = (selected % columns.max(1)) as f32 * (cell_width + COL_SPACING);
++    // An over-wide selected item keeps its beginning visible rather than its tail.
++    (selected_left + cell_width - available).max(0.0).min(selected_left)
++}
++
+ const ROW_SPACING: f32 = 4.0;
+ const COL_SPACING: f32 = 8.0;
+ 
+@@ -411,12 +416,22 @@ impl View {
+                 let RenderedMetrics {
+                     width,
+                     height,
+-                    hw_width,
+-                    hw_height,
++                    mut hw_width,
++                    mut hw_height,
+                     selkey_width,
+                     text_width,
+                     item_height,
+                 } = rm;
++                let mut client = RECT::default();
++                if unsafe { GetClientRect(window.hwnd(), &mut client) }.is_ok() {
++                    hw_width = hw_width.min((client.right - client.left).max(1) as f32);
++                    hw_height = hw_height.min((client.bottom - client.top).max(1) as f32);
++                }
++                // A constrained viewport gives space to text before decorative gutters.
++                let gutter = if hw_height < rm.hw_height || hw_width < rm.hw_width { 0.0 } else { 25.0 };
++                let viewport_height = (hw_height - gutter).max(1.0) * 96.0 / dpi;
++                let viewport_width = (hw_width - gutter).max(1.0) * 96.0 / dpi;
++                let width = width.min(viewport_width);
+                 unsafe {
+                     target.SetTarget(None);
+                     swapchain.ResizeBuffers(
+@@ -434,10 +449,13 @@ impl View {
+                 let dc = target;
+                 unsafe {
+                     dc.BeginDraw();
++                    dc.Clear(None);
+ 
+                     let mut col = 0;
+-                    let margin = 10.0;
+-                    let mut x = margin;
++                    let margin = if gutter == 0.0 { 2.0 } else { 10.0 };
++                    let horizontal_offset = candidate_horizontal_offset(model.current_sel, model.cand_per_row as usize,
++                        selkey_width + text_width, (viewport_width - margin * 2.0).max(1.0));
++                    let mut x = margin - horizontal_offset;
+                     let mut y = margin;
+ 
+                     let page_number =
+@@ -449,6 +467,20 @@ impl View {
+                         .CreateTextLayout(&page_number, &page_number_format, f32::MAX, f32::MAX)?
+                         .GetMetrics(&mut metrics)?;
+ 
++                    let footer_height = metrics.height + margin + 2.0;
++                    let show_footer = viewport_height >= item_height + 2.0 * margin + footer_height
++                        && viewport_width >= metrics.width + margin;
++                    let body_space = if show_footer { viewport_height - footer_height } else { viewport_height };
++                    let visible_rows = if hw_height >= rm.hw_height {
++                        model.items.len().div_ceil((model.cand_per_row as usize).max(1))
++                    } else {
++                        ((body_space - 2.0 * margin + ROW_SPACING) / (item_height + ROW_SPACING)).floor().max(1.0) as usize
++                    };
++                    let visible = visible_candidate_range(model.items.len(), model.cand_per_row as usize,
++                        model.current_sel, visible_rows);
++                    let visible_row_count = visible.len().div_ceil((model.cand_per_row as usize).max(1));
++                    let height = height.min(body_space).min(visible_row_count as f32 * (item_height + ROW_SPACING) - ROW_SPACING + 2.0 * margin);
++
+                     // Draw the background of the main message box
+                     draw_message_box(
+                         dc,
+@@ -459,8 +491,8 @@ impl View {
+                         model.bg_color,
+                         model.border_color,
+                     )?;
+-                    // Draw the background of the page_number box
+-                    draw_message_box(
++                    // The footer yields space to the active candidate on short monitors.
++                    if show_footer { draw_message_box(
+                         dc,
+                         width - metrics.width - margin,
+                         height + 2.0,
+@@ -468,7 +500,7 @@ impl View {
+                         metrics.height + margin,
+                         model.bg_color,
+                         model.border_color,
+-                    )?;
++                    )?; }
+ 
+                     let selkey_brush = dc.CreateSolidColorBrush(&model.selkey_color, None)?;
+                     let text_brush = dc.CreateSolidColorBrush(&model.fg_color, None)?;
+@@ -477,7 +509,7 @@ impl View {
+                     let selected_text_brush =
+                         dc.CreateSolidColorBrush(&model.highlight_fg_color, None)?;
+ 
+-                    dc.DrawText(
++                    if show_footer { dc.DrawText(
+                         &page_number,
+                         &page_number_format,
+                         &D2D_RECT_F {
+@@ -489,9 +521,9 @@ impl View {
+                         &text_brush,
+                         D2D1_DRAW_TEXT_OPTIONS_NONE,
+                         DWRITE_MEASURING_MODE_NATURAL,
+-                    );
++                    ); }
+ 
+-                    for i in 0..model.items.len() {
++                    for i in visible {
+                         let mut text_rect = D2D_RECT_F {
+                             left: x,
+                             top: y,
+@@ -541,7 +573,7 @@ impl View {
+                         col += 1;
+                         if col >= model.cand_per_row {
+                             col = 0;
+-                            x = margin;
++                            x = margin - horizontal_offset;
+                             y += item_height + ROW_SPACING;
+                         } else {
+                             x += selkey_width + text_width + COL_SPACING;
+@@ -585,6 +617,7 @@ impl CandidateList {
+             model: RefCell::new(Model::default()),
+             view: RefCell::new(View::Dummy),
+             complete: RefCell::new(None),
++            anchor: Cell::new(None),
+         });
+         let candidate_list = CandidateList {
+             thread_mgr,
+@@ -725,6 +758,7 @@ impl CandidateList {
+         if let Err(error) = self.update_ui_element() {
+             error!("Failed to update UI element: {error}");
+         }
++        self.show();
+         res
+     }
+     pub(crate) fn current_sel(&self) -> usize {
+@@ -734,17 +768,31 @@ impl CandidateList {
+         let sel = self.current_sel();
+         self.inner.model.borrow().items.get(sel).cloned().unwrap_or_default()
+     }
+-    pub(crate) fn set_position(&self, x: i32, y: i32) {
+-        let view = self.inner.view.borrow();
+-        if let Some(window) = view.window() {
+-            window.set_position(x, y);
+-        }
++    pub(crate) fn set_anchor(&self, anchor: Option<RECT>) {
++        self.inner.anchor.set(anchor);
+     }
+     pub(crate) fn show(&self) {
+-        if let Some(window) = self.inner.view.borrow().window() {
+-            window.refresh();
+-            window.show();
++        let view = self.inner.view.borrow();
++        let Some(window) = view.window() else { return; };
++        let Some(caret) = self.inner.anchor.get() else { window.hide(); return; };
++        let point = POINT { x: caret.left, y: caret.top };
++        let dpi = get_dpi_for_point(point);
++        let mut monitor = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() };
++        if !unsafe { GetMonitorInfoW(MonitorFromPoint(point, MONITOR_DEFAULTTONEAREST), &mut monitor) }.as_bool() {
++            window.hide(); return;
+         }
++        let placement = view.calculate_client_rect(&self.inner.model.borrow(), dpi).ok().and_then(|size| {
++            let (width, height) = (size.hw_width.ceil() as i32, size.hw_height.ceil() as i32);
++            super::notification_position::place_candidates(caret, monitor.rcWork, width, height, (6.0 * dpi / 96.0).ceil() as i32)
++        });
++        let Some((x, y, width, height)) = placement else { window.hide(); return; };
++        // Size and position together before showing. Clamping a below-caret point
++        // upward would cover the text near the taskbar; placement chooses a full side.
++        let positioned = unsafe {
++            SetWindowPos(window.hwnd(), Some(HWND_TOPMOST), x, y, width, height, SWP_NOACTIVATE | SWP_SHOWWINDOW)
++        };
++        if positioned.is_err() { window.hide(); return; }
++        window.refresh();
+     }
+ }
+ 
+@@ -832,6 +880,28 @@ impl ITfCandidateListUIElement_Impl for CandidateList_Impl {
+ mod paging_tests {
+     use super::*;
+     #[test]
++    fn short_viewport_follows_selection_without_changing_candidate_indices() {
++        assert_eq!(visible_candidate_range(10, 1, 0, 3), 0..3);
++        assert_eq!(visible_candidate_range(10, 1, 6, 3), 4..7);
++        assert_eq!(visible_candidate_range(10, 1, 9, 3), 7..10);
++        assert_eq!(visible_candidate_range(10, 1, 0, 20), 0..10);
++    }
++    #[test]
++    fn short_viewport_retains_whole_rows_in_multicolumn_layout() {
++        assert_eq!(visible_candidate_range(10, 3, 8, 2), 3..9);
++        assert_eq!(visible_candidate_range(10, 3, 9, 2), 6..10);
++        assert_eq!(visible_candidate_range(0, 0, 0, 0), 0..0);
++        assert_eq!(visible_candidate_range(10, 0, usize::MAX, 1), 9..10);
++    }
++    #[test]
++    fn narrow_viewport_keeps_the_selected_column_visible() {
++        assert_eq!(candidate_horizontal_offset(0, 3, 100.0, 200.0), 0.0);
++        assert_eq!(candidate_horizontal_offset(2, 3, 100.0, 200.0), 116.0);
++        assert_eq!(candidate_horizontal_offset(5, 3, 100.0, 200.0), 116.0);
++        assert_eq!(candidate_horizontal_offset(2, 3, 100.0, 50.0), 216.0);
++        assert_eq!(candidate_horizontal_offset(9, 0, 100.0, 50.0), 0.0);
++    }
++    #[test]
+     fn complete_last_page_maps_local_slots_to_global_indexes() {
+         let geometry = PageGeometry::new(23, 10, 2).unwrap();
+         assert_eq!(geometry.page_count(), 3);
+diff --git a/tip/src/text_service/ui_elements/notification.rs b/tip/src/text_service/ui_elements/notification.rs
+index 5cbfa4f..6dca74c 100644
+--- a/tip/src/text_service/ui_elements/notification.rs
++++ b/tip/src/text_service/ui_elements/notification.rs
+@@ -16,7 +16,7 @@ use windows::Win32::{
+     Graphics::{
+         Direct2D::{
+             Common::{D2D_RECT_F, D2D1_COLOR_F},
+-            D2D1_DRAW_TEXT_OPTIONS_NONE, D2D1_FACTORY_TYPE_SINGLE_THREADED, D2D1CreateFactory,
++            D2D1_DRAW_TEXT_OPTIONS_NONE, D2D1_FACTORY_TYPE_SINGLE_THREADED, D2D1_ROUNDED_RECT, D2D1CreateFactory,
+             ID2D1DeviceContext, ID2D1Factory1,
+         },
+         DirectComposition::IDCompositionTarget,
+@@ -56,7 +56,10 @@ use crate::{
+     },
+ };
+ 
+-use super::message_box::draw_message_box;
++// Status messages are deliberately independent of the candidate font size.
++const STATUS_FONT_SIZE: f32 = 12.0;
++const HORIZONTAL_PADDING: f32 = 4.0;
++const VERTICAL_PADDING: f32 = 2.0;
+ 
+ const ID_TIMEOUT: usize = 1;
+ const ID_FOLLOW_CARET: usize = 2;
+@@ -83,7 +86,6 @@ struct NotificationInner {
+ pub(crate) struct NotificationModel {
+     pub(crate) text: HSTRING,
+     pub(crate) font_family: HSTRING,
+-    pub(crate) font_size: f32,
+     pub(crate) fg_color: D2D1_COLOR_F,
+     pub(crate) bg_color: D2D1_COLOR_F,
+     pub(crate) border_color: D2D1_COLOR_F,
+@@ -351,7 +353,7 @@ impl View {
+                         DWRITE_FONT_WEIGHT_NORMAL,
+                         DWRITE_FONT_STYLE_NORMAL,
+                         DWRITE_FONT_STRETCH_NORMAL,
+-                        model.font_size,
++                        STATUS_FONT_SIZE,
+                         w!("zh-TW"),
+                     )?
+                 };
+@@ -366,13 +368,12 @@ impl View {
+                 let mut metrics = DWRITE_TEXT_METRICS::default();
+                 unsafe { text_layout.GetMetrics(&mut metrics)? };
+ 
+-                let margin = 10.0;
+-                let width = metrics.width + margin * 2.0;
+-                let height = metrics.height + margin * 2.0;
++                let width = metrics.width + HORIZONTAL_PADDING * 2.0;
++                let height = metrics.height + VERTICAL_PADDING * 2.0;
+ 
+-                // Convert to HW pixels
+-                let hw_width = (width * scale + 25.0).ceil();
+-                let hw_height = (height * scale + 25.0).ceil();
++                // No shadow gutter: the whole status window stays compact at every DPI.
++                let hw_width = (width * scale).ceil();
++                let hw_height = (height * scale).ceil();
+ 
+                 Ok(RenderedMetrics {
+                     width,
+@@ -404,7 +405,7 @@ impl View {
+                         DWRITE_FONT_WEIGHT_NORMAL,
+                         DWRITE_FONT_STYLE_NORMAL,
+                         DWRITE_FONT_STRETCH_NORMAL,
+-                        model.font_size,
++                        STATUS_FONT_SIZE,
+                         w!("zh-TW"),
+                     )?
+                 };
+@@ -434,22 +435,22 @@ impl View {
+                 unsafe {
+                     dc.BeginDraw();
+ 
+-                    draw_message_box(
+-                        dc,
+-                        0.0,
+-                        0.0,
+-                        width,
+-                        height,
+-                        model.bg_color,
+-                        model.border_color,
+-                    )?;
++                    dc.Clear(None);
++                    let frame = D2D1_ROUNDED_RECT {
++                        rect: D2D_RECT_F { left: 0.5, top: 0.5, right: width - 0.5, bottom: height - 0.5 },
++                        radiusX: 2.0,
++                        radiusY: 2.0,
++                    };
++                    let background = dc.CreateSolidColorBrush(&model.bg_color, None)?;
++                    let border = dc.CreateSolidColorBrush(&model.border_color, None)?;
++                    dc.FillRoundedRectangle(&frame, &background);
++                    dc.DrawRoundedRectangle(&frame, &border, 0.5, None);
+ 
+-                    let margin = 10.0;
+                     let text_rect = D2D_RECT_F {
+-                        left: margin,
+-                        top: margin,
+-                        right: margin + width,
+-                        bottom: margin + height,
++                        left: HORIZONTAL_PADDING,
++                        top: VERTICAL_PADDING,
++                        right: width - HORIZONTAL_PADDING,
++                        bottom: height - VERTICAL_PADDING,
+                     };
+                     let brush = dc.CreateSolidColorBrush(&model.fg_color, None)?;
+                     dc.DrawText(
+diff --git a/tip/src/text_service/ui_elements/notification_position.rs b/tip/src/text_service/ui_elements/notification_position.rs
+index 8a00e91..c8c6567 100644
+--- a/tip/src/text_service/ui_elements/notification_position.rs
++++ b/tip/src/text_service/ui_elements/notification_position.rs
+@@ -12,6 +12,30 @@ pub(super) fn place(
+     width: i32,
+     height: i32,
+     gap: i32,
++) -> Option<(i32, i32)> {
++    place_popup(caret, work, width, height, gap, true)
++}
++
++/// Candidate lists keep their normal below-caret placement when it fits, and
++/// move wholly above the input line near the taskbar. Never clamp onto the line.
++pub(super) fn place_candidates(
++    caret: RECT, work: RECT, width: i32, height: i32, gap: i32,
++) -> Option<(i32, i32, i32, i32)> {
++    if width <= 0 || height <= 0 || gap < 0 { return None; }
++    let work_width = i64::from(work.right) - i64::from(work.left);
++    let above = i64::from(caret.top) - i64::from(gap) - i64::from(work.top);
++    let below = i64::from(work.bottom) - i64::from(caret.bottom) - i64::from(gap);
++    // Keep the candidate model and keyboard actions intact when the available
++    // side is short. The renderer shows a viewport containing the selected row.
++    let width = i32::try_from(i64::from(width).min(work_width)).ok()?;
++    let height = i32::try_from(i64::from(height).min(above.max(below))).ok()?;
++    let (x, y) = place_popup(caret, work, width, height, gap, false)?;
++    Some((x, y, width, height))
++}
++
++fn place_popup(
++    caret: RECT, work: RECT, width: i32, height: i32, gap: i32,
++    above_left: bool,
+ ) -> Option<(i32, i32)> {
+     if width <= 0 || height <= 0 || gap < 0
+         || work.right <= work.left || work.bottom <= work.top
+@@ -38,23 +62,19 @@ pub(super) fn place(
+         return None;
+     }
+ 
+-    let x = (i64::from(caret.left) - gap - width).clamp(left, right - width);
++    let x = if above_left { i64::from(caret.left) - gap - width }
++        else { i64::from(caret.left) }.clamp(left, right - width);
+     let above = i64::from(caret.top) - gap - height;
+     let below = i64::from(caret.bottom) + gap;
+-    let y = if above >= top && above + height <= bottom {
+-        above
+-    } else if below >= top && below + height <= bottom {
+-        below
+-    } else {
+-        // Do not force a popup into the input line when neither side fits.
+-        return None;
+-    };
++    let choices = if above_left { [above, below] } else { [below, above] };
++    // Do not force a popup into the input line when neither side fits.
++    let y = choices.into_iter().find(|&y| y >= top && y + height <= bottom)?;
+     Some((i32::try_from(x).ok()?, i32::try_from(y).ok()?))
+ }
+ 
+ #[cfg(test)]
+ mod tests {
+-    use super::place;
++    use super::{place, place_candidates};
+     use windows::Win32::Foundation::RECT;
+ 
+     fn rect(left: i32, top: i32, right: i32, bottom: i32) -> RECT {
+@@ -131,6 +151,59 @@ mod tests {
+         assert_eq!(place(rect(1920, 400, 1920, 424), screen(), 1920, 40, 8), Some((0, 352)));
+     }
+ 
++    #[test]
++    fn candidates_stay_below_when_the_complete_window_fits() {
++        assert_eq!(place_candidates(rect(700, 400, 702, 424), screen(), 260, 180, 6), Some((700, 430, 260, 180)));
++    }
++
++    #[test]
++    fn candidates_near_taskbar_move_wholly_above_input_line() {
++        let caret = rect(700, 936, 702, 960);
++        let (x, y, width, height) = place_candidates(caret, screen(), 260, 180, 6).unwrap();
++        assert_eq!((width, height), (260, 180));
++        assert_eq!((x, y), (700, 750));
++        assert!(y + 180 + 6 <= caret.top);
++    }
++
++    #[test]
++    fn candidates_respect_dpi_scaled_height_and_gap() {
++        for scale in [1, 2, 3] {
++            let caret = rect(700 * scale, 936 * scale, 702 * scale, 960 * scale);
++            let work = rect(0, 0, 1920 * scale, 1040 * scale);
++            assert_eq!(place_candidates(caret, work, 260 * scale, 180 * scale, 6 * scale),
++                Some((700 * scale, 750 * scale, 260 * scale, 180 * scale)));
++        }
++    }
++
++    #[test]
++    fn candidate_right_edge_clamping_keeps_input_line_clear() {
++        assert_eq!(place_candidates(rect(1900, 936, 1902, 960), screen(), 260, 180, 6), Some((1660, 750, 260, 180)));
++    }
++
++    #[test]
++    fn candidates_on_negative_monitor_do_not_jump_to_primary_screen() {
++        assert_eq!(place_candidates(rect(-1900, -144, -1900, -120), rect(-1920, -1080, 0, -40), 260, 180, 6),
++            Some((-1900, -330, 260, 180)));
++    }
++
++    #[test]
++    fn candidates_keep_a_visible_viewport_when_neither_side_fits_full_height() {
++        assert_eq!(place_candidates(rect(200, 400, 200, 424), screen(), 300, 800, 6), Some((200, 430, 300, 610)));
++        assert_eq!(place_candidates(rect(200, 650, 200, 674), screen(), 300, 800, 6), Some((200, 0, 300, 644)));
++    }
++
++    #[test]
++    fn oversized_candidate_width_is_clipped_inside_its_monitor() {
++        assert_eq!(place_candidates(rect(200, 400, 200, 424), screen(), 2400, 180, 6), Some((0, 430, 1920, 180)));
++    }
++
++    #[test]
++    fn candidates_reject_missing_or_invalid_host_geometry() {
++        assert_eq!(place_candidates(rect(0, 0, 0, 0), screen(), 100, 40, 6), None);
++        assert_eq!(place_candidates(rect(200, 40, 200, 60), rect(0, 0, 500, 100), 100, 40, -1), None);
++        assert_eq!(place_candidates(rect(200, 0, 200, 1040), screen(), 100, 40, 6), None);
++    }
++
+     #[test]
+     fn extreme_signed_coordinates_and_gap_do_not_overflow() {
+         let work = rect(i32::MIN, i32::MIN, i32::MAX, i32::MAX);
+-- 
+2.54.0 (Apple Git-157)
+

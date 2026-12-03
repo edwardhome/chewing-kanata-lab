@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "baseline": "053d31ba10c089ae98508dd4a908ac2c2be3cb49",
-  "tree": "e12460bb98a6123dfe2c4747a905758f8aa3b002",
+  "tree": "129a7f22cfaf386690a8ccef75ca6ae3ecd9a1b7",
   "patches": [
     {
       "file": "0001-feat-tip-embed-Kanata-number-layer-and-fix-context-m.patch",
@@ -270,6 +270,10 @@
     {
       "file": "0067-chore-release-promote-accepted-Windows-build-to-1.4.0.patch",
       "sha256": "8a01bc25360b916e212b4daa17a0fc2239774556267ca334f5e42a28935cc6d7"
+    },
+    {
+      "file": "0068-fix-ui-compact-status-and-avoid-covering-input-line.patch",
+      "sha256": "1ee75838127099189d53435a3681f6a1dea7c1f6071626df0903df54efbdc8c0"
     }
   ],
   "native_commit": "8d373a25be4a139fa09bc78d0a00260fe8ac2be7"

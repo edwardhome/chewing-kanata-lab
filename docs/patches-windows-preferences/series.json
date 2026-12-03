@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "baseline": "141a10aa9e822ec4511b4bf47c21691c51ad6775",
-  "tree": "e8b9aaeb5f494e0ed416fb09b1a1654b6200617f",
+  "tree": "9f5dd1c04bdc1fb447e054d9271d2d7ca7a43f2f",
   "preferences_commit": "58b97a14d77f155d35d24184589a0b78be65343b",
   "patches": [
     {
@@ -159,6 +159,10 @@
     {
       "file": "0039-chore-release-promote-accepted-Windows-build-to-1.4.0.patch",
       "sha256": "55d1d9e651349edbf96c37fe6a7d96373632e9a291ca7a24faa449fd61b919c0"
+    },
+    {
+      "file": "0040-chore-release-identify-compact-popup-test-settings.patch",
+      "sha256": "7e236d8b031c8c7b5f7ca28f3b45f442aa2445264a7f0773759cd3c147c34e94"
     }
   ]
 }
