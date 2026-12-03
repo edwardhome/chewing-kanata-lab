@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "baseline": "141a10aa9e822ec4511b4bf47c21691c51ad6775",
-  "tree": "9f5dd1c04bdc1fb447e054d9271d2d7ca7a43f2f",
+  "tree": "fdbf6cb8d57e25a33d15b6239439cf8e38e4290b",
   "preferences_commit": "58b97a14d77f155d35d24184589a0b78be65343b",
   "patches": [
     {
@@ -163,6 +163,10 @@
     {
       "file": "0040-chore-release-identify-compact-popup-test-settings.patch",
       "sha256": "7e236d8b031c8c7b5f7ca28f3b45f442aa2445264a7f0773759cd3c147c34e94"
+    },
+    {
+      "file": "0041-chore-release-promote-accepted-popup-settings-to-1.4.1.patch",
+      "sha256": "1971da2a12d28d4ad0874f7cd9d2e2ad7b34c3bc05eeec9976fffc54a62c4bfb"
     }
   ]
 }

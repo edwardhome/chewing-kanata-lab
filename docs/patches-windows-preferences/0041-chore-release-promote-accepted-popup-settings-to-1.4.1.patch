@@ -1,0 +1,119 @@
+From 7810a9fa22b743249650d22cb98d4553abd68372 Mon Sep 17 00:00:00 2001
+From: Defu Chen <edward61221@gmail.com>
+Date: Thu, 3 Dec 2026 14:14:32 +0800
+Subject: [PATCH] chore(release): promote accepted compact popup build to 1.4.1
+
+---
+ package-lock.json         | 6 +++---
+ package.json              | 2 +-
+ src-tauri/Cargo.lock      | 4 ++--
+ src-tauri/Cargo.toml      | 2 +-
+ src-tauri/tauri.conf.json | 2 +-
+ src/version.tsx           | 2 +-
+ 6 files changed, 9 insertions(+), 9 deletions(-)
+
+diff --git a/package-lock.json b/package-lock.json
+index bf39893..a74c93c 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1,12 +1,12 @@
+ {
+   "name": "chewing-preferences",
+-  "version": "1.4.1-dev.1",
++  "version": "1.4.1",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+       "name": "chewing-preferences",
+-      "version": "1.4.1-dev.1",
++      "version": "1.4.1",
+       "dependencies": {
+         "@fluentui/react-components": "^9.70.0",
+         "@fluentui/react-icons": "^2.0.323",
+@@ -3416,7 +3416,7 @@
+       "license": "MIT"
+     },
+     "node_modules/loose-envify": {
+-      "version": "1.4.1-dev.1",
++      "version": "1.4.1",
+       "resolved": "https://registry.npmjs.org/loose-envify/-/loose-envify-1.4.0.tgz",
+       "integrity": "sha512-lyuxPGr/Wfhrlem2CL/UcnUc1zcqKAImBDzukY7Y5F/yQiNdko6+fRLevlw1HgMySw7f611UIY408EtxRSoK3Q==",
+       "license": "MIT",
+diff --git a/package.json b/package.json
+index 65d645c..8beeb1b 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "chewing-preferences",
+   "private": true,
+-  "version": "1.4.1-dev.1",
++  "version": "1.4.1",
+   "type": "module",
+   "scripts": {
+     "dev": "vite",
+diff --git a/src-tauri/Cargo.lock b/src-tauri/Cargo.lock
+index daad2ab..bdce0fa 100644
+--- a/src-tauri/Cargo.lock
++++ b/src-tauri/Cargo.lock
+@@ -514,7 +514,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "chewing-preferences"
+-version = "1.4.1-dev.1"
++version = "1.4.1"
+ dependencies = [
+  "chewing-policy-core",
+  "chewing_tip_core",
+@@ -538,7 +538,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "chewing_tip_core"
+-version = "1.4.1-dev.1"
++version = "1.4.1"
+ dependencies = [
+  "base64 0.22.1",
+  "base64-serde",
+diff --git a/src-tauri/Cargo.toml b/src-tauri/Cargo.toml
+index d50d0b9..3b1d453 100644
+--- a/src-tauri/Cargo.toml
++++ b/src-tauri/Cargo.toml
+@@ -4,7 +4,7 @@
+ 
+ [package]
+ name = "chewing-preferences"
+-version = "1.4.1-dev.1"
++version = "1.4.1"
+ edition = "2024"
+ license = "GPL-3.0-or-later"
+ 
+diff --git a/src-tauri/tauri.conf.json b/src-tauri/tauri.conf.json
+index 80b66bc..541ae2e 100644
+--- a/src-tauri/tauri.conf.json
++++ b/src-tauri/tauri.conf.json
+@@ -1,7 +1,7 @@
+ {
+   "$schema": "https://schema.tauri.app/config/2",
+   "productName": "AI新酷音設定",
+-  "version": "1.4.1-dev.1",
++  "version": "1.4.1",
+   "identifier": "org.aichewing.preferences",
+   "build": {
+     "beforeDevCommand": "npm run dev",
+diff --git a/src/version.tsx b/src/version.tsx
+index 2113adb..0e42fe2 100644
+--- a/src/version.tsx
++++ b/src/version.tsx
+@@ -3,7 +3,7 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ 
+ const version = {
+-  productVersion: "1.4.1-dev.1",
++  productVersion: "1.4.1",
+   buildDate: "2026-12-03T13:38:28+08:00",
+ };
+ export default version;
+-- 
+2.54.0 (Apple Git-157)
+

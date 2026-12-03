@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "baseline": "053d31ba10c089ae98508dd4a908ac2c2be3cb49",
-  "tree": "129a7f22cfaf386690a8ccef75ca6ae3ecd9a1b7",
+  "tree": "d25f9a4d678c49dc3cdc79a527d1749093301cc1",
   "patches": [
     {
       "file": "0001-feat-tip-embed-Kanata-number-layer-and-fix-context-m.patch",
@@ -274,6 +274,10 @@
     {
       "file": "0068-fix-ui-compact-status-and-avoid-covering-input-line.patch",
       "sha256": "1ee75838127099189d53435a3681f6a1dea7c1f6071626df0903df54efbdc8c0"
+    },
+    {
+      "file": "0069-chore-release-promote-accepted-popup-build-to-1.4.1.patch",
+      "sha256": "7e9a0c85ff1993d0fc95f60283ff46c354c0004465ae0051770a9c4e48c536eb"
     }
   ],
   "native_commit": "8d373a25be4a139fa09bc78d0a00260fe8ac2be7"
