@@ -1,0 +1,25 @@
+{
+  "windows-chewing-tsf": {
+    "base": "98a4d1042ff1cdf2ff61244fb6ca579fb9b79902",
+    "head": "8d373a25be4a139fa09bc78d0a00260fe8ac2be7",
+    "changed_files": [
+      "Cargo.lock",
+      "Cargo.toml",
+      "tip/rc/version.rc"
+    ],
+    "version_only_diff": "PASS"
+  },
+  "windows-chewing-preferences": {
+    "base": "9999f87bd2f933bb68e844a7b393c52359469145",
+    "head": "58b97a14d77f155d35d24184589a0b78be65343b",
+    "changed_files": [
+      "package-lock.json",
+      "package.json",
+      "src-tauri/Cargo.lock",
+      "src-tauri/Cargo.toml",
+      "src-tauri/tauri.conf.json",
+      "src/version.tsx"
+    ],
+    "version_only_diff": "PASS"
+  }
+}

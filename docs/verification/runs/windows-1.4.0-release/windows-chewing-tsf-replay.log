@@ -1,0 +1,71 @@
+Cloning into '/var/folders/52/xngw70xj0zj6_cjr3zn8t3000000gn/T/ckai-release-140-replay-t48d1jix/windows-chewing-tsf'...
+done.
+HEAD is now at 053d31b build: switch to nightly prefs
+Applying: feat(tip): embed Kanata number layer and fix context menu launching
+Applying: feat(tip): integrate local Ollama AI client and deterministic grammar corrector
+Applying: fix(tip): add sandbox detection guard and mutex synchronization to prevent host crash (0xc0000409)
+Applying: feat(kanata): implement AI Bopomofo v2, F-layer delay control, shift bypass, punctuation preservation, and native Win32 preferences
+Applying: fix(menu): prevent menu crash by properly sizing separator & string slice in build_menu, safe TrackPopupMenu HWND, and enforce AI新酷音 profile registration
+Applying: fix(tsf): fix preferences freeze, F-layer in English, continuous Shift-English session and suspend AI
+Applying: fix(tsf): isolate runtime and preserve editable English and F composition
+Applying: fix(startup): disable upstream updates and unsafe legacy MSI packaging
+Applying: fix(registration): distinguish isolated preview input profiles
+Applying: fix(input): restore idle editing keys and release settings lock before UI calls
+Applying: feat(release): promote AI Chewing to 1.0.0 and unregister its complete TSF service
+Applying: fix(settings): reconnect native preferences and preserve imported defaults
+Applying: fix(input): recover Chinese mode without discarding composition
+Applying: fix(input): bound recovery writes and guard reentrant callbacks
+Applying: fix(input): keep compartment notifications read-only
+Applying: feat(input): add expiring recovery request gate
+Applying: fix(input): allow new recovery requests after clock correction
+Applying: chore(release): promote validated native build to 1.0.2
+Applying: feat(input): add ordered pending composition transition helper
+Applying: fix(input): fail closed on generation exhaustion without recycling IDs
+Applying: feat(input): integrate ordered pending queue into TSF composition sessions
+Applying: feat(input): add reliable Chinese F-layer and Shift composition handoff
+Applying: fix(tsf): drain context-bound composition sessions before ending
+Applying: feat(candidates): integrate shared engineering and native selection
+Applying: chore(release): prepare native version 1.1.0
+Applying: fix(input): guard entering_syllable and empty F-backspace on handoff
+Applying: fix(tsf): separate queue admission from scheduling failures
+Applying: fix(input): share production handoff guards and retain rejected keys
+Applying: test(input): preserve existing F escape and transparent mappings
+Applying: feat(lexicon): integrate locally approved shared candidates
+Applying: chore(release): identify shared lexicon development build
+Applying: chore(release): prepare native version 1.1.1
+Applying: fix(release): update and track native Windows version resources
+Applying: fix(word): recover Chinese mode from disabled openclose compartment and enhance Shift session UX
+Applying: fix(word): preserve unknown state and close Shift notifications safely
+Applying: feat(config): add initial_letter_hold_delay_ms setting with backward compatibility (INITIAL-HOLD-1110)
+Applying: feat(input): integrate safe hold timers and unified lexicon for 1.1.2
+Applying: fix(input): support Shift+F hold-to-lowercase and bump version to 1.1.3
+Applying: chore(release): bump version to 1.1.4
+Applying: refactor(menu): cleanup obsolete links, move restart first, and redirect help
+Applying: feat(input): persist configurable F-layer mappings with shared defaults
+Applying: chore(release): set user-authorized Windows version 1.1.5
+Applying: fix(release): align Windows version resources with 1.1.5
+Applying: wip(native): draft app input rules config and WinEvent tracking (WINDOWS-APP-RULES-130)
+Applying: fix(app-rules): isolate foreground visits and safely integrate TSF boundaries
+Applying: build(app-rules): lock shared-state serialization dependency
+Applying: chore(release): date the 1.3.0 development build
+Applying: fix(tsf): support xaml island app rules and mac f-hold gesture parity
+Applying: fix(input): preserve composition and isolate reversible F previews
+Applying: fix(input): validate layout previews and release F session references
+Applying: fix(input): defer F mode invalidation outside shared TSF callbacks
+Applying: fix(input): render actual native syllable instead of layout name
+Applying: fix(input): restore unused F holds and drive timer preview independently
+Applying: fix(input): preserve predeadline typing across late message dispatch
+Applying: fix(ui): keep mode notifications above the current caret
+Applying: fix(ui): hide notifications when the host loses input focus
+Applying: fix(ui): preserve notification deadlines across host visibility changes
+Applying: fix(ui): release lifecycle reads before reentrant focus checks
+Applying: chore(release): promote accepted notification build to 1.3.2
+Applying: feat(input): persist native phrases and accelerate safe F chords
+Applying: fix(build): preserve pinned dependency version in preview lockfile
+Applying: test(lexicon): cover readonly migration and full dictionary roundtrips
+Applying: fix(lexicon): allow explicit re-add of a previously removed phrase
+Applying: fix(input): recover F layer from retained standalone reading
+Applying: fix(input): clear borrowed reading ownership on gesture teardown
+Applying: chore(release): align native resource version with F recovery preview
+Applying: chore(release): promote accepted Windows input build to 1.4.0
+PASS 67 patches; tree e12460bb98a6123dfe2c4747a905758f8aa3b002
