@@ -1,0 +1,65 @@
+[
+  {
+    "repo": "windows-chewing-tsf",
+    "file": "Cargo.toml",
+    "before_sha256": "60220469d5951f72c737a0cb6f2ea90203fa7f8dd30de8de19cd51c6634ef280",
+    "after_sha256": "c02c8c17efff558587e103a62e7899a721515bc4664102756cd229870f0bfe75",
+    "change": "Only 1.4.1-dev.1 to 1.4.1 and native resource build number 1 to 0"
+  },
+  {
+    "repo": "windows-chewing-tsf",
+    "file": "Cargo.lock",
+    "before_sha256": "7316ee26a43d8e29a0e61ff653f2cad15b0f394ad69bec6cc4ec2252bb8e062b",
+    "after_sha256": "04217e993231ee8352d25c8885b128cf7570a30187f7b1292833507198d09e55",
+    "change": "Only 1.4.1-dev.1 to 1.4.1 and native resource build number 1 to 0"
+  },
+  {
+    "repo": "windows-chewing-tsf",
+    "file": "tip/rc/version.rc",
+    "before_sha256": "1e43f2e549adfca73f0d5b6f693e07c809270ad7f5ddd4e3d4b69bf61b012e77",
+    "after_sha256": "dfe783e0e7d640c9fada5d15a00095512b905f1b1ddc2f1ce21f81b076c1595d",
+    "change": "Only 1.4.1-dev.1 to 1.4.1 and native resource build number 1 to 0"
+  },
+  {
+    "repo": "windows-chewing-preferences",
+    "file": "package.json",
+    "before_sha256": "5b2d61a8508422197462a32619fdc94604513cef0bb79f8b4d2efecdc042d9b8",
+    "after_sha256": "a1c43e7d74ad95d51d670ef80b7352998ec6701e72d0f3f1b45510d443fed66d",
+    "change": "Only 1.4.1-dev.1 to 1.4.1 and native resource build number 1 to 0"
+  },
+  {
+    "repo": "windows-chewing-preferences",
+    "file": "package-lock.json",
+    "before_sha256": "68a79af92ab0e1bc708e4be8b3bfeba377ebe8f3a74ac1f80672c19e52d78bca",
+    "after_sha256": "17de3ff7b9dec10a18a7bda5e9a0ce032cd0a0ea6d888ef1467e28172fc90a59",
+    "change": "Only 1.4.1-dev.1 to 1.4.1 and native resource build number 1 to 0"
+  },
+  {
+    "repo": "windows-chewing-preferences",
+    "file": "src-tauri/Cargo.toml",
+    "before_sha256": "aac39918adf744ec378db138b7b2b5b080f2ee522709b7f2deb60a57bbb96c2e",
+    "after_sha256": "4dca77aecbc92002ffa67df0c35781ab207c72ffb56671357a18d260d6fce590",
+    "change": "Only 1.4.1-dev.1 to 1.4.1 and native resource build number 1 to 0"
+  },
+  {
+    "repo": "windows-chewing-preferences",
+    "file": "src-tauri/Cargo.lock",
+    "before_sha256": "bd6ea5bc00fc7f0812194b914eb6f629427a7ec40a4381ddb9a2a5f002186a1e",
+    "after_sha256": "f8a2f9fef520308db3cb767e405902798b477e9f8bd47f847807a2ef280424a0",
+    "change": "Only 1.4.1-dev.1 to 1.4.1 and native resource build number 1 to 0"
+  },
+  {
+    "repo": "windows-chewing-preferences",
+    "file": "src-tauri/tauri.conf.json",
+    "before_sha256": "64bd6b60253b1bee835ac8516d8c58e22115b18d4b461b7c59a4648c9ff12981",
+    "after_sha256": "056f46d8b60fe08422d1f7f1e975e752e681cdb6e1989b2e83f0c3e8042fdd43",
+    "change": "Only 1.4.1-dev.1 to 1.4.1 and native resource build number 1 to 0"
+  },
+  {
+    "repo": "windows-chewing-preferences",
+    "file": "src/version.tsx",
+    "before_sha256": "269981d17f4cf8565e645fa0bce5b9521f284b04d29f7a6fc66464c7d452f7be",
+    "after_sha256": "9ce21122ae9e6b4d02da8055589fd9d090ee6e3cc0cbcd76872fdca82b9dea46",
+    "change": "Only 1.4.1-dev.1 to 1.4.1 and native resource build number 1 to 0"
+  }
+]
