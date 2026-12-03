@@ -1,0 +1,52 @@
+[
+    {
+        "path":  "",
+        "branch":  "main",
+        "head":  "a813c2ef9160fe064ae35c851df087eaf1dcc043",
+        "status":  [
+
+                   ]
+    },
+    {
+        "path":  "upstream/windows-chewing-tsf",
+        "branch":  "feature/app-input-rules-1.3.0",
+        "head":  "17193378cbec7203b286a57c412753ca24562e1d",
+        "status":  [
+
+                   ]
+    },
+    {
+        "path":  "upstream/windows-chewing-preferences",
+        "branch":  "feature/app-input-rules-1.3.0",
+        "head":  "7810a9fa22b743249650d22cb98d4553abd68372",
+        "status":  [
+
+                   ]
+    },
+    {
+        "path":  ".cache/input-140",
+        "branch":  "codex/common-english-50000",
+        "head":  "06919d99d8f7fe696b930ccc6bb9cc8d57b358f3",
+        "status":  [
+
+                   ]
+    },
+    {
+        "path":  ".cache/input-140/upstream/windows-chewing-tsf",
+        "branch":  "codex/common-english-50000",
+        "head":  "5891c264d0d3bdaf862d72af14f03cddac9b8483",
+        "status":  [
+
+                   ]
+    },
+    {
+        "path":  ".cache/input-140/upstream/windows-chewing-preferences",
+        "branch":  "codex/common-english-50000",
+        "head":  "d40a28d8ad7bcb979d35e6b26bec268aa94cdd11",
+        "status":  [
+
+                   ]
+    }
+]
+
+

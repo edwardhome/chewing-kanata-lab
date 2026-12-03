@@ -1,0 +1,12 @@
+[
+  {
+    "file": "words.tsv",
+    "byte_identical": true,
+    "sha256": "17a0ac8495e6208b530d36e3f8db8750cfc11d5adbb152d24be67ded3d614cd9"
+  },
+  {
+    "file": "manifest.json",
+    "byte_identical": true,
+    "sha256": "ac2da787bde09e5bf2fb1e27c422da6526dcf4c87f03c5a135a0f6ddc3ab508f"
+  }
+]

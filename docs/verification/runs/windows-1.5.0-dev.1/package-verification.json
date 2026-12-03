@@ -1,0 +1,14 @@
+{
+  "version": "1.5.0-dev.1",
+  "source_commit": "06919d99d8f7fe696b930ccc6bb9cc8d57b358f3",
+  "windows_source_commit": "5891c264d0d3bdaf862d72af14f03cddac9b8483",
+  "preferences_source_commit": "d40a28d8ad7bcb979d35e6b26bec268aa94cdd11",
+  "sha256": "99fc28d16506f2c516b2302e894b1e04a1504e3a985dba0874d5530945c2401a",
+  "bytes": 12216540,
+  "zip_crc": "PASS",
+  "manifest_files_verified": 36,
+  "existing_static_payload_identical_to_141": 25,
+  "pe_amd64_verified": 3,
+  "synology_local_copy": "PASS",
+  "zbook_sync": "NOT_VERIFIED"
+}

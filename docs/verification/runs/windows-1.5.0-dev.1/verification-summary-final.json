@@ -1,0 +1,9 @@
+{
+  "catalog_queries": 1404,
+  "existing_candidates_compared": 1307,
+  "existing_candidate_prefixes": "PASS",
+  "tests_passed": 238,
+  "tests_failed": 0,
+  "tests_ignored": 0,
+  "test_suites": 15
+}

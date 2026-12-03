@@ -1,0 +1,12 @@
+Windows policy-core:
+cargo test --locked --offline --release --all-targets --features unified-sqlite
+
+Windows source/build directory:
+C:\Users\Defu\Documents\gis-code\chewing-kanata-lab\.cache\input-140
+
+Native / Preferences: locked offline release builds under MSVC; full command results are in the release logs. Frontend: npm run build.
+Nested patch replay: all patches in docs/patches-windows-tsf/series.json and docs/patches-windows-preferences/series.json applied sequentially to their declared upstream bases, then compared Git trees.
+Package: packaging/windows/build_package.ps1 followed by do_install.ps1 -ValidateOnly. No installer execution.
+General-English generator: scripts/build_common_english.py with pinned SCOWL and wordfreq inputs, repeated into an isolated output directory; exact data and manifest equality checked.
+
+See policy-core/examples/common_english_probe.rs and policy-core/examples/lexicon_catalog_probe.rs for the synthetic performance and public catalog probes. No private user dictionaries or typing history were used for probes.

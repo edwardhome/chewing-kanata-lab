@@ -1,0 +1,331 @@
+    Blocking waiting for file lock on package cache
+   Compiling chewing-policy-core v0.1.0 (C:\Users\Defu\Documents\gis-code\chewing-kanata-lab\.cache\input-140\policy-core)
+    Finished `release` profile [optimized] target(s) in 13.24s
+     Running unittests src\lib.rs (C:\Users\Defu\AppData\Local\Temp\ckai-policy-150-target\release\deps\chewing_policy_core-5dcc21d98b276956.exe)
+
+running 163 tests
+test app_input_rules::tests::test_desired_config_next_visit_only ... ok
+test app_input_rules::tests::test_manual_persistence_across_multiple_tsf_instances ... ok
+test candidate_snapshot::tests::empty_partial_pages_and_extreme_indices_are_safe ... ok
+test candidate_snapshot::tests::native_order_and_original_later_page_mapping_survive_engineering_dedup ... ok
+test app_input_rules::tests::test_normalize_canonical_app_id_cross_platform ... ok
+test app_input_rules::tests::test_parse_rules_fail_whole_document_on_invalid ... ok
+test app_input_rules::tests::test_normalize_rejects_unc_and_invalid ... ok
+test candidate_snapshot::tests::exact_identity_and_epoch_block_stale_actions ... ok
+test candidate_snapshot::tests::unicode_scope_stable_structural_ids_and_private_debug ... ok
+test double_shift::tests::test_double_shift_interrupted_by_modifier ... ok
+test double_shift::tests::test_double_shift_success ... ok
+test double_shift::tests::test_double_shift_timeout ... ok
+test f_hold::phonetic_chord_tests::english_ascii_and_alternate_layouts_keep_fast_typing ... ok
+test f_hold::phonetic_chord_tests::mapped_nonconflicting_keys_can_start_without_a_timer ... ok
+test f_hold::phonetic_chord_tests::qi_and_qu_keep_their_phonetic_continuations ... ok
+test f_hold::phonetic_chord_tests::released_f_unmapped_keys_repeats_and_shortcuts_never_start_a_chord ... ok
+test f_hold::tests::test_any_other_key_at_or_before_deadline_resolves_ordinary_typing ... ok
+test f_hold::tests::test_cancel_handles_pending_and_held ... ok
+test f_hold::tests::test_late_timeout_and_repeats_cannot_reactivate_after_ordinary_typing ... ok
+test f_hold::tests::test_exact_deadline_boundary_and_strict_greater_than ... ok
+test f_hold::tests::test_observed_release_maintains_ownership_until_genuine_release ... ok
+test f_hold::tests::test_short_tap_f_release_replays_tap ... ok
+test engineering_lexicon::tests::reviewed_catalog_loads_with_sources ... ok
+test engineering_lexicon::tests::two_characters_require_exact_alias ... ok
+test engineering_lexicon::tests::unicode_ascii_order_and_annotation ... ok
+test grammar_corrector::tests::test_de_manner_and_genitive ... ok
+test grammar_corrector::tests::test_zai_again_cases ... ok
+test grammar_corrector::tests::test_zai_location_cases ... ok
+test initial_letter_hold::tests::test_delay_clamping ... ok
+test initial_letter_hold::tests::test_event_fallback_if_timer_missed ... ok
+test initial_letter_hold::tests::test_generation_mismatch_ignored ... ok
+test initial_letter_hold::tests::test_interrupted_by_another_key ... ok
+test initial_letter_hold::tests::test_shift_released_first_still_transforms_on_hold ... ok
+test initial_letter_hold::tests::test_short_tap_remains_uppercase ... ok
+test initial_letter_hold::tests::test_timer_tick_triggers_lowercase ... ok
+test ollama_protocol::tests::english_case_and_whitespace_remain_exact ... ok
+test ollama_protocol::tests::extracts_one_valid_suffix_and_keeps_original_out_of_results ... ok
+test ollama_protocol::tests::only_selects_installed_local_model ... ok
+test ollama_protocol::tests::prompt_injection_and_quotes_remain_untrusted_data ... ok
+test ollama_protocol::tests::rejects_incomplete_truncated_and_wrong_model_responses ... ok
+test ollama_protocol::tests::rejects_invalid_utf8_oversized_and_multiple_envelopes ... ok
+test ollama_protocol::tests::rejects_tools_wrong_roles_and_non_json_content ... ok
+test ollama_protocol::tests::rejects_unknown_empty_cloud_and_duplicate_model_metadata ... ok
+test ollama_protocol::tests::request_prefix_is_bounded_without_truncating ... ok
+test ollama_protocol::tests::thinking_flag_is_optional_and_top_level ... ok
+test prediction::tests::accepts_chinese_suffix_at_exactly_8_scalars ... ok
+test prediction::tests::accepts_chinese_suffix_with_mixed_punctuation ... ok
+test prediction::tests::accepts_english_suffix_at_exact_32_chars ... ok
+test engineering_lexicon::tests::reject_malformed_duplicate_or_unsafe_catalog ... ok
+test prediction::tests::accepts_english_exactly_four_words ... ok
+test prediction::tests::accepts_english_suffix_mixed_case_in_valid_range ... ok
+test prediction::tests::accepts_english_suffix_with_leading_space ... ok
+test prediction::tests::accepts_prefix_at_exactly_256_scalars ... ok
+test prediction::tests::accepts_valid_chinese_continuation ... ok
+test prediction::tests::accepts_valid_english_continuation ... ok
+test prediction::tests::chinese_accepts_fullwidth_space_followed_by_text ... ok
+test prediction::tests::chinese_suffix_with_fullwidth_space_counts_as_one_scalar ... ok
+test prediction::tests::prefix_with_multibyte_chars_matched_exactly ... ok
+test prediction::tests::rejects_candidate_that_only_shares_ascii_prefix_bytes_not_unicode_boundary ... ok
+test prediction::tests::rejects_case_changed_prefix ... ok
+test prediction::tests::rejects_chinese_suffix_containing_newline ... ok
+test engineering_lexicon::tests::bundled_annotations_are_not_implicit_chinese_aliases ... ok
+test prediction::tests::rejects_chinese_suffix_exceeding_8_scalars ... ok
+test prediction::tests::rejects_chinese_suffix_with_c1_csi_before_han ... ok
+test prediction::tests::rejects_chinese_suffix_with_c1_nel_before_han ... ok
+test prediction::tests::rejects_empty_prefix ... ok
+test prediction::tests::rejects_empty_suffix ... ok
+test prediction::tests::rejects_english_no_actual_words ... ok
+test prediction::tests::rejects_english_suffix_exceeding_32_chars ... ok
+test prediction::tests::rejects_english_suffix_exceeding_4_words ... ok
+test prediction::tests::rejects_english_suffix_with_digit ... ok
+test prediction::tests::rejects_english_suffix_with_non_ascii_letter ... ok
+test prediction::tests::rejects_prefix_mismatch_decomposed_vs_composed ... ok
+test common_english::tests::frequency_ranking_case_and_raw_prefix_are_preserved ... ok
+test engineering_lexicon::tests::water_is_an_exact_match_separate_from_peroxide ... ok
+test prediction::tests::rejects_prefix_mismatch_different_case ... ok
+test prediction::tests::rejects_prefix_mismatch_traditional_vs_simplified ... ok
+test prediction::tests::rejects_prefix_mismatch_whitespace_changed ... ok
+test prediction::tests::rejects_prefix_over_256_scalars ... ok
+test prediction::tests::rejects_suffix_with_ascii_control ... ok
+test prediction::tests::rejects_suffix_with_unicode_line_separator ... ok
+test prediction::tests::rejects_suffix_with_unicode_paragraph_separator ... ok
+test prediction::tests::rejects_whitespace_only_suffix ... ok
+test prediction::tests::single_ascii_prefix_and_single_ascii_suffix_english ... ok
+test prediction::tests::single_scalar_prefix_and_single_scalar_suffix_chinese ... ok
+test prediction_session::tests::acceptance_rechecks_live_context_without_relying_on_observe ... ok
+test prediction_session::tests::acceptance_requires_valid_completion_and_is_single_use ... ok
+test prediction_session::tests::accepts_256_scalars_and_counts_non_bmp_as_one ... ok
+test prediction_session::tests::backward_clock_cannot_start_or_accept_result ... ok
+test prediction_session::tests::cancelled_worker_holds_slot_until_completion ... ok
+test prediction_session::tests::debounce_uses_latest_edit_and_does_not_restart_for_identical_observation ... ok
+test prediction_session::tests::duplicate_old_completion_does_not_release_new_worker_slot ... ok
+test prediction_session::tests::failed_prediction_does_not_retry_unchanged_text ... ok
+test prediction_session::tests::focus_document_mode_and_safety_changes_reject_late_results ... ok
+test prediction_session::tests::generation_overflow_fails_closed ... ok
+test prediction_session::tests::identical_text_after_edit_is_a_different_generation ... ok
+test prediction_session::tests::invalidation_discards_ready_result ... ok
+test prediction_session::tests::only_latest_pending_context_runs_after_worker_stops_and_rate_limit_passes ... ok
+test prediction_session::tests::total_deadline_rejects_at_boundary ... ok
+test prediction_session::tests::unsafe_incomplete_selected_and_nonterminal_contexts_never_start ... ok
+test common_english::tests::real_corpus_has_exact_count_valid_ranks_and_manifest_digest ... ok
+test common_english::tests::parser_accepts_32_letters_and_rejects_33_without_partial_loading ... ok
+test shared_lexicon_store::tests::preview_and_cancel_never_create_store_or_approve_external_claims ... ok
+test shared_lexicon_store::tests::malformed_and_overlarge_imports_leave_no_store ... ok
+test shared_lexicon_store::tests::approval_is_bound_to_its_store ... ok
+test shared_lexicon_store::tests::enable_requires_an_approved_version ... ok
+test shared_lexicon_store::tests::approval_creates_verified_snapshot_without_rewriting_exchange_fields ... ok
+test shared_lexicon_store::tests::active_pointer_never_resolves_document_supplied_paths ... ok
+test shift_letter::f_buffer_tests::direct_english_symbols_are_buffered_until_release ... ok
+test shift_letter::f_buffer_tests::f_gesture_restores_raw_instead_of_accepting_a_preview ... ok
+test shift_letter::f_buffer_tests::held_f_backspace_never_deletes_existing_word ... ok
+test shift_letter::tests::deleting_initial_letter_retains_explicit_english ... ok
+test shift_letter::tests::editing_or_f_layer_cancels_inner_initial_hold ... ok
+test shared_lexicon_store::tests::first_import_race_is_detected ... ok
+test shift_letter::tests::escape_restores_preview_before_canceling_session ... ok
+test shift_letter::tests::first_letter_delay_is_captured_and_f_keeps_priority ... ok
+test shift_letter::tests::initial_repeat_fallback_survives_missing_outer_timer ... ok
+test shift_letter::tests::selected_engineering_unicode_survives_editing ... ok
+test shift_letter::tests::test_continuous_uppercase ... ok
+test shift_letter::tests::test_prefix_completion_cycle ... ok
+test shift_letter::tests::test_single_word_flow ... ok
+test technical_lexicon::tests::chinese_lookup_is_explicit_exact_and_preserves_ascii_behavior ... ok
+test technical_lexicon::tests::test_builtin_terms_loaded ... ok
+test technical_lexicon::tests::custom_aliases_keep_raw_first_and_preserve_legacy_completions ... ok
+test shared_lexicon_store::tests::duplicate_null_pointer_fields_are_rejected_before_deserialization ... ok
+test technical_lexicon::tests::test_parse_terms ... ok
+test technical_lexicon::tests::test_completions ... ok
+test technical_lexicon::tests::test_validity ... ok
+test tests::test_rust_ascii_first_bypass ... ok
+test tests::test_rust_default_context ... ok
+test tests::test_rust_transform_commit ... ok
+test text_assistance::tests::rejects_changes_to_code_numbers_symbols_and_names ... ok
+test text_assistance::tests::test_backtick_protection ... ok
+test text_assistance::tests::test_han_count ... ok
+test text_assistance::tests::test_validate_correction_han_invariant ... ok
+test text_assistance::tests::test_validate_quantity_protection ... ok
+test text_assistance::tests::test_volume_normalization ... ok
+test text_assistance::tests::volume_exception_never_changes_code_or_urls ... ok
+test user_engineering::tests::alias_limits_use_utf16_and_reject_ambiguous_or_invisible_data ... ok
+test user_engineering::tests::annotated_text_import_requires_real_tabs_and_preserves_unicode ... ok
+test user_engineering::tests::duplicate_case_insensitive_alias_and_output_is_rejected ... ok
+test user_engineering::tests::malformed_unknown_version_and_unknown_fields_do_not_load ... ok
+test user_engineering::tests::legacy_version_never_accepts_v2_aliases ... ok
+test user_engineering::tests::round_trip_preserves_case_unicode_and_multiple_candidates ... ok
+test user_engineering::tests::v2_json_and_tsv_preserve_explicit_aliases_losslessly ... ok
+test user_engineering::tests::reject_controls_empty_outputs_unsafe_aliases_and_limits ... ok
+test shared_lexicon_store::tests::corrupt_payload_or_missing_receipt_disables_extension ... ok
+test shared_lexicon_store::tests::corrupted_active_pointer_is_not_silently_overwritten_or_rolled_back ... ok
+test shared_lexicon_store::tests::duplicate_escaped_receipt_fields_are_rejected ... ok
+test shared_lexicon_store::tests::forged_source_checksum_cannot_reuse_a_version_name ... ok
+test shared_lexicon_store::tests::same_version_different_content_is_rejected_without_changing_active ... ok
+test shared_lexicon_store::tests::whitespace_and_key_order_do_not_change_content_identity ... ok
+test shared_lexicon_store::tests::failed_pointer_replace_preserves_active_and_rollback_authority ... ok
+test shared_lexicon_store::tests::historical_version_names_cannot_be_reused ... ok
+test shared_lexicon_store::tests::invalid_previous_snapshot_cannot_replace_current_version ... ok
+test shared_lexicon_store::tests::receipt_copied_from_another_store_is_not_local_approval ... ok
+test shared_lexicon_store::tests::competing_preview_requires_repreview_even_after_rollback ... ok
+test shared_lexicon_store::tests::writer_lock_rejects_concurrent_mutation ... ok
+test shared_lexicon_store::tests::mirror_is_not_rollback_authority ... ok
+test shared_lexicon_store::tests::rollback_swaps_verified_versions_and_changes_revision ... ok
+test shared_lexicon_store::tests::disable_and_reimport_preserve_off_state_and_data ... ok
+test shared_lexicon_store::tests::failure_at_every_deployment_checkpoint_keeps_active_and_allows_retry ... ok
+test common_english::tests::all_short_prefixes_and_sampled_long_prefixes_match_full_scan_oracle ... ok
+
+test result: ok. 163 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+
+     Running tests\app_input_rules_contract.rs (C:\Users\Defu\AppData\Local\Temp\ckai-policy-150-target\release\deps\app_input_rules_contract-2117a15922e845dc.exe)
+
+running 6 tests
+test defer_does_not_consume_target_and_manual_cancels_default ... ok
+test delete_and_disable_only_affect_next_visit_not_deferred_target ... ok
+test leading_spaces_in_real_path_components_are_not_an_alias ... ok
+test duplicate_import_keeps_first_mode_and_unicode_display_name ... ok
+test stale_or_unknown_clients_cannot_override_current_visit ... ok
+test manual_action_does_not_enable_disabled_or_unconfigured_visit ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\catalog_language_lanes.rs (C:\Users\Defu\AppData\Local\Temp\ckai-policy-150-target\release\deps\catalog_language_lanes-13705294e157cfd8.exe)
+
+running 4 tests
+test native_chinese_candidates_never_mix_conversion_aliases_or_learned_order ... ok
+test common_english_words_and_abbreviations_stay_in_ascii_lane ... ok
+test alphabet_has_explicit_case_choices_without_prefix_expansion ... ok
+test formulas_require_exact_codes_and_preserve_ascii_until_selected ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\common_english_integration.rs (C:\Users\Defu\AppData\Local\Temp\ckai-policy-150-target\release\deps\common_english_integration-e8dcdaf20dbe553c.exe)
+
+running 6 tests
+test native_chinese_snapshot_keeps_all_native_and_order ... ok
+test chemical_formulas_keep_exact_raw_first_and_unicode_without_general_words ... ok
+test overlapping_custom_words_keep_priority_and_leave_eight_unique_suggestions ... ok
+test non_trailing_cursor_empty_and_33_char_inputs_do_not_corrupt_raw ... ok
+test custom_eight_entries_preserve_order_without_common_eviction ... ok
+test fresh_input_rebuilds_general_words_and_never_autocommits ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\f_hold_parity_contract.rs (C:\Users\Defu\AppData\Local\Temp\ckai-policy-150-target\release\deps\f_hold_parity_contract-891d4df89e4e3b66.exe)
+
+running 11 tests
+test test_cancel_event_resets_ownership_and_layer ... ok
+test test_delay_clamping_and_snapshot_defaults ... ok
+test test_ineligible_press_does_not_start_gesture ... ok
+test test_repeats_and_late_timeouts_cannot_reenter_after_cancellation ... ok
+test test_observed_release_while_held ... ok
+test test_short_tap_lifecycle_and_replays_tap ... ok
+test test_phonetic_helpers_and_chord_guards ... ok
+test test_observed_release_and_delayed_real_release ... ok
+test test_other_key_before_or_at_deadline_cancels_layer_for_r_u_m_escape ... ok
+test test_strict_boundary_elapsed_vs_delay ... ok
+test test_shift_letter_and_f_layer_buffer_interaction ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests\f_idle_restore.rs (C:\Users\Defu\AppData\Local\Temp\ckai-policy-150-target\release\deps\f_idle_restore-003a257123331b60.exe)
+
+running 6 tests
+test cancellation_never_restores ... ok
+test executed_command_suppresses_restore ... ok
+test unused_hold_restores_once_at_and_beyond_deadline ... ok
+test rejected_or_empty_command_does_not_count ... ok
+test idle_buffer_preserves_original_cursor_and_text ... ok
+test used_history_survives_deletion_to_empty ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\prediction_contract.rs (C:\Users\Defu\AppData\Local\Temp\ckai-policy-150-target\release\deps\prediction_contract-3bd43c937a3aacbd.exe)
+
+running 5 tests
+test rewritten_prefix_never_becomes_an_acceptable_prediction ... ok
+test unicode_prefix_and_surrounding_suffix_spaces_are_preserved ... ok
+test valid_ready_result_cannot_be_accepted_in_another_document ... ok
+test valid_result_preserves_original_until_explicit_acceptance ... ok
+test valid_text_from_an_old_generation_is_not_published ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\shared_engineering_exchange.rs (C:\Users\Defu\AppData\Local\Temp\ckai-policy-150-target\release\deps\shared_engineering_exchange-dcc6f115762e50c8.exe)
+
+running 4 tests
+test aliases_require_explicit_omission_and_report_exact_loss ... ok
+test utf16_annotation_limit_is_reported_not_truncated ... ok
+test export_preserves_exact_data_and_never_grants_approval ... ok
+test original_row_and_byte_limits_apply_before_export ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\shared_lexicon.rs (C:\Users\Defu\AppData\Local\Temp\ckai-policy-150-target\release\deps\shared_lexicon-68088d040d7334e3.exe)
+
+running 9 tests
+test unicode_limits_syllables_and_usage_match_mac_contract ... ok
+test matching_is_exact_and_never_promotes_rejected_or_uses_annotations ... ok
+test agy_negative_exchange_fixtures_are_rejected ... ok
+test shared_candidate_actions_retain_provenance_and_never_unlearn ... ok
+test merge_preserves_conflicts_usage_and_distinct_case_identities ... ok
+test fixed_vectors_and_semantic_round_trip ... ok
+test duplicate_optional_null_unknown_fields_and_json_structure_rejected ... ok
+test engineering_shared_snapshot_injection_preserves_original_and_can_be_removed ... ok
+test maximum_entry_index_retains_all_candidates_and_stable_order ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests\unified_sqlite.rs (C:\Users\Defu\AppData\Local\Temp\ckai-policy-150-target\release\deps\unified_sqlite-e3636cdab2049d6c.exe)
+
+running 12 tests
+test encode_rejects_duplicate_entries_and_relations ... ok
+test malformed_and_oversized_files_are_rejected ... ok
+test python_fixture_decodes_without_metadata_loss ... ok
+test relation_does_not_change_chinese_candidate_output ... ok
+test empty_dictionary_roundtrips ... ok
+test duplicate_payload_keys_are_rejected ... ok
+test rust_roundtrip_preserves_relations_and_metadata ... ok
+test approved_source_does_not_rewrite_review_metadata ... ok
+test schema_injections_are_rejected ... ok
+test invalid_relations_are_rejected ... ok
+test payload_and_redundant_fields_must_agree ... ok
+test incompatible_versions_and_metadata_are_rejected ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests\unified_store.rs (C:\Users\Defu\AppData\Local\Temp\ckai-policy-150-target\release\deps\unified_store-38f70e8c5ca9e7f0.exe)
+
+running 12 tests
+test linked_type_change_is_rejected_instead_of_dropping_relations ... ok
+test edit_requires_confirmed_alias_reading_and_delete_only_removes_managed_targets ... ok
+test editing_linked_entries_preserves_all_relations_and_deduplicates_aliases ... ok
+test partial_selection_closes_relationships_and_export_versions_follow_contents ... ok
+test preview_cancel_is_read_only_and_source_approved_is_not_local_approval ... ok
+test stale_preview_cannot_overwrite_another_approval ... ok
+test primary_corruption_uses_complete_fallback_then_rejects_tampered_fallback ... ok
+test approval_preserves_relations_clears_foreign_usage_and_exports_full_snapshot ... ok
+test explicit_disable_survives_payload_damage ... ok
+test json_legacy_is_readable_but_old_editor_cannot_drop_new_relations ... ok
+test partial_reimport_preserves_source_identity_and_does_not_duplicate ... ok
+test rollback_restores_relations_and_disabled_state_is_preserved ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running unittests examples\common_english_probe.rs (C:\Users\Defu\AppData\Local\Temp\ckai-policy-150-target\release\examples\common_english_probe-b5ae75e9cde5e799.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples\lexicon_catalog_probe.rs (C:\Users\Defu\AppData\Local\Temp\ckai-policy-150-target\release\examples\lexicon_catalog_probe-a6f5fee010285b58.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples\shared_lexicon_roundtrip.rs (C:\Users\Defu\AppData\Local\Temp\ckai-policy-150-target\release\examples\shared_lexicon_roundtrip-b1bf8fc410343cfc.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples\unified_sqlite_roundtrip.rs (C:\Users\Defu\AppData\Local\Temp\ckai-policy-150-target\release\examples\unified_sqlite_roundtrip-c8a3cc9b08727e4e.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

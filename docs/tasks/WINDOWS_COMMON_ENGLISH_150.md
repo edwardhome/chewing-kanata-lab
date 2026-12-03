@@ -12,7 +12,7 @@
 
 ## 分工
 
-WorkstationX AGY沿用已登記持續程序與對話，透過純訊息入口負責設計反例及四項Rust整合測試草稿。工程profile目前只有隔離驗收用途，未借用該profile執行本產品修改。兩次訊息的REPLIED僅代表收到真實回覆；AGY沒有執行測試，也不視為工程Verification通過。
+WorkstationX AGY沿用已登記持續程序與對話，透過純訊息入口負責設計反例、四項Rust整合測試草稿及最終邏輯描述審查。工程profile目前只有隔離驗收用途，未借用該profile執行本產品修改。三次訊息的REPLIED僅代表收到真實回覆；AGY沒有執行測試，也不視為工程Verification通過。
 
 Codex負責詞表來源與授權、產生器、索引、整合、修正測試草稿的實際API差異、Windows自動驗證及封裝。AGY草稿把Select誤當成Commit、直接存取私有候選欄位；驗收改成Updated後按Enter才Commit，並使用正式Snapshot API，沒有為配合草稿改產品行為。
 

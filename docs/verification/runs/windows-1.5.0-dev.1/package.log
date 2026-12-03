@@ -1,0 +1,11 @@
+Native source tree matches the reviewed series.
+Preferences source tree matches the reviewed series.
+{"File":"chewing_tip.dll","FileVersion":"1.5.0-dev.1","ProductVersion":"1.5.0-dev.1"}
+{"File":"ChewingPreferences.exe","FileVersion":"1.5.0-dev.1","ProductVersion":"1.5.0-dev.1"}
+Verified package created: C:\Users\Defu\Documents\AI-Chewing\1.5.0-dev.1
+Package preflight passed; no changes made.
+{"Hash":"99FC28D16506F2C516B2302E894B1E04A1504E3A985DBA0874D5530945C2401A","Path":"C:\\Users\\Defu\\Documents\\AI-Chewing\\AI-Chewing-Windows-x64-1.5.0-dev.1.zip"}
+{"Length":12216540}
+## main...origin/main
+
+

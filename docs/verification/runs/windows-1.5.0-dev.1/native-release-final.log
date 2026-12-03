@@ -1,0 +1,254 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+warning: function `chewing_dll_channel` is never used
+  --> crates\chewing_tip_core\src\update\version.rs:25:15
+   |
+25 | pub(crate) fn chewing_dll_channel() -> String {
+   |               ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `chewing_tip_core` (lib) generated 1 warning
+   Compiling chewing-policy-core v0.1.0 (C:\Users\Defu\Documents\gis-code\chewing-kanata-lab\.cache\input-140\policy-core)
+warning: unused variable: `input_processor_profile_mgr`
+   --> crates\tsfreg\src\main.rs:106:13
+    |
+106 |         let input_processor_profile_mgr: ITfInputProcessorProfileMgr =
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_input_processor_profile_mgr`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `tsfreg` (bin "tsfreg") generated 1 warning (run `cargo fix --bin "tsfreg" -p tsfreg` to apply 1 suggestion)
+warning: unused variable: `ev`
+   --> crates\chewing_tip_host\src\text_service\chewing.rs:231:41
+    |
+231 |     pub(crate) fn on_keydown(&mut self, ev: SystemKeyboardEvent) -> Result<bool, TipError> {
+    |                                         ^^ help: if this is intentional, prefix it with an underscore: `_ev`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `ev`
+   --> crates\chewing_tip_host\src\text_service\chewing.rs:234:44
+    |
+234 |     pub(crate) fn on_test_keyup(&mut self, ev: SystemKeyboardEvent) -> Result<bool, TipError> {
+    |                                            ^^ help: if this is intentional, prefix it with an underscore: `_ev`
+
+warning: unused variable: `ev`
+   --> crates\chewing_tip_host\src\text_service\chewing.rs:237:39
+    |
+237 |     pub(crate) fn on_keyup(&mut self, ev: SystemKeyboardEvent) -> Result<bool, TipError> {
+    |                                       ^^ help: if this is intentional, prefix it with an underscore: `_ev`
+
+warning: field `output_simp_chinese` is never read
+  --> crates\chewing_tip_host\src\text_service\chewing.rs:23:5
+   |
+21 | pub(crate) struct TipSession {
+   |                   ---------- field in this struct
+22 |     // FIXME: use global override
+23 |     output_simp_chinese: bool,
+   |     ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `TipSession` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `init_chewing_context` and `apply_init_config` are never used
+  --> crates\chewing_tip_host\src\text_service\chewing.rs:51:19
+   |
+32 | impl TipSession {
+   | --------------- methods in this implementation
+...
+51 |     pub(crate) fn init_chewing_context(&mut self) {
+   |                   ^^^^^^^^^^^^^^^^^^^^
+...
+66 |     fn apply_init_config(&mut self) -> Result<(), TipError> {
+   |        ^^^^^^^^^^^^^^^^^
+
+warning: methods `on_focus`, `on_blur`, `on_keydown`, `on_test_keyup`, and `on_keyup` are never used
+   --> crates\chewing_tip_host\src\text_service\chewing.rs:114:19
+    |
+113 | impl TipSession {
+    | --------------- methods in this implementation
+114 |     pub(crate) fn on_focus(&mut self) -> Result<(), TipError> {
+    |                   ^^^^^^^^
+...
+117 |     pub(crate) fn on_blur(&mut self) -> Result<(), TipError> {
+    |                   ^^^^^^^
+...
+231 |     pub(crate) fn on_keydown(&mut self, ev: SystemKeyboardEvent) -> Result<bool, TipError> {
+    |                   ^^^^^^^^^^
+...
+234 |     pub(crate) fn on_test_keyup(&mut self, ev: SystemKeyboardEvent) -> Result<bool, TipError> {
+    |                   ^^^^^^^^^^^^^
+...
+237 |     pub(crate) fn on_keyup(&mut self, ev: SystemKeyboardEvent) -> Result<bool, TipError> {
+    |                   ^^^^^^^^
+
+warning: variants `Chinese`, `DisabledChinese`, and `DisabledEnglish` are never constructed
+   --> crates\chewing_tip_host\src\text_service\chewing.rs:300:5
+    |
+299 | enum TsfLangMode {
+    |      ----------- variants in this enum
+300 |     Chinese,
+    |     ^^^^^^^
+301 |     English,
+302 |     DisabledChinese,
+    |     ^^^^^^^^^^^^^^^
+303 |     DisabledEnglish,
+    |     ^^^^^^^^^^^^^^^
+    |
+    = note: `TsfLangMode` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: fields `action` and `param` are never read
+  --> crates\chewing_tip_host\src\text_service\keybind.rs:12:16
+   |
+10 | pub(crate) struct Keybinding {
+   |                   ---------- fields in this struct
+11 |     pub(crate) key: KeyboardEvent,
+12 |     pub(crate) action: String,
+   |                ^^^^^^
+13 |     pub(crate) param: String,
+   |                ^^^^^
+   |
+   = note: `Keybinding` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: `chewing_tip_host` (bin "chewing_tip_host") generated 8 warnings (run `cargo fix --bin "chewing_tip_host" -p chewing_tip_host` to apply 3 suggestions)
+   Compiling chewing_tip v1.5.0-dev.1 (C:\Users\Defu\Documents\gis-code\chewing-kanata-lab\.cache\input-140\upstream\windows-chewing-tsf\tip)
+warning: unused import: `super::pending_transition::PendingTransitionQueue`
+  --> tip\src\text_service\chewing.rs:60:5
+   |
+60 | use super::pending_transition::PendingTransitionQueue;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `std::ops::Deref`
+ --> tip\src\text_service\edit_session.rs:6:5
+  |
+6 | use std::ops::Deref;
+  |     ^^^^^^^^^^^^^^^
+
+warning: use of deprecated method `std::sync::atomic::Atomic::<u32>::fetch_update`: renamed to `try_update` for consistency
+  --> tip\src\text_service\initial_hold_timer.rs:18:31
+   |
+18 |         let generation = NEXT.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_add(1)).ok()?;
+   |                               ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+18 -         let generation = NEXT.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_add(1)).ok()?;
+18 +         let generation = NEXT.try_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_add(1)).ok()?;
+   |
+
+warning: associated function `new` is never used
+   --> tip\src\text_service\edit_session.rs:252:19
+    |
+251 | impl EndComposition {
+    | ------------------- associated function in this implementation
+252 |     pub(super) fn new(
+    |                   ^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `map_kanata_number_layer` is never used
+  --> tip\src\text_service\kanata_layer.rs:34:15
+   |
+34 | pub(crate) fn map_kanata_number_layer(vk: u16) -> Option<&'static str> {
+   |               ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `CompositionPayload` is never constructed
+  --> tip\src\text_service\pending_transition.rs:20:19
+   |
+20 | pub(super) struct CompositionPayload {
+   |                   ^^^^^^^^^^^^^^^^^^
+
+warning: associated items `new` and `is_empty` are never used
+  --> tip\src\text_service\pending_transition.rs:28:19
+   |
+27 | impl CompositionPayload {
+   | ----------------------- associated items in this implementation
+28 |     pub(super) fn new(
+   |                   ^^^
+...
+42 |     pub(super) fn is_empty(&self) -> bool {
+   |                   ^^^^^^^^
+
+warning: method `payload` is never used
+  --> tip\src\text_service\pending_transition.rs:69:19
+   |
+68 | impl SubmissionSnapshot {
+   | ----------------------- method in this implementation
+69 |     pub(super) fn payload(&self) -> CompositionPayload {
+   |                   ^^^^^^^
+
+warning: methods `current_payload`, `pending_commit_str`, `preedit_str`, `in_flight_generation`, and `reset` are never used
+   --> tip\src\text_service\pending_transition.rs:179:19
+    |
+151 | impl PendingTransitionQueue {
+    | --------------------------- methods in this implementation
+...
+179 |     pub(super) fn current_payload(&self) -> CompositionPayload {
+    |                   ^^^^^^^^^^^^^^^
+...
+276 |     pub(super) fn pending_commit_str(&self) -> &str {
+    |                   ^^^^^^^^^^^^^^^^^^
+...
+281 |     pub(super) fn preedit_str(&self) -> &str {
+    |                   ^^^^^^^^^^^
+...
+291 |     pub(super) fn in_flight_generation(&self) -> Option<u64> {
+    |                   ^^^^^^^^^^^^^^^^^^^^
+...
+298 |     pub(super) fn reset(&mut self) {
+    |                   ^^^^^
+
+warning: constant `ID_WEBSITE` is never used
+  --> tip\src\text_service\resources.rs:33:18
+   |
+33 | pub(super) const ID_WEBSITE: u32 = 40007;
+   |                  ^^^^^^^^^^
+
+warning: constant `ID_GROUP` is never used
+  --> tip\src\text_service\resources.rs:34:18
+   |
+34 | pub(super) const ID_GROUP: u32 = 40008;
+   |                  ^^^^^^^^
+
+warning: constant `ID_BUGREPORT` is never used
+  --> tip\src\text_service\resources.rs:35:18
+   |
+35 | pub(super) const ID_BUGREPORT: u32 = 40009;
+   |                  ^^^^^^^^^^^^
+
+warning: constant `ID_DICT_BUGREPORT` is never used
+  --> tip\src\text_service\resources.rs:36:18
+   |
+36 | pub(super) const ID_DICT_BUGREPORT: u32 = 40010;
+   |                  ^^^^^^^^^^^^^^^^^
+
+warning: function `clamp_point_to_monitor` is never used
+   --> tip\src\ui\gfx.rs:174:15
+    |
+174 | pub(crate) fn clamp_point_to_monitor(mut x: i32, mut y: i32, w: i32, h: i32) -> (i32, i32) {
+    |               ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `set_position` and `show` are never used
+   --> tip\src\ui\window.rs:106:19
+    |
+ 55 | impl Window {
+    | ----------- methods in this implementation
+...
+106 |     pub(crate) fn set_position(&self, x: c_int, y: c_int) {
+    |                   ^^^^^^^^^^^^
+...
+120 |     pub(crate) fn show(&self) {
+    |                   ^^^^
+
+warning: linker stdout: symbols.o : warning LNK4104: 符號 'DllGetClassObject' 的匯出應為 PRIVATE
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `chewing_tip` (lib) generated 16 warnings (run `cargo fix --lib -p chewing_tip` to apply 3 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 23.71s
