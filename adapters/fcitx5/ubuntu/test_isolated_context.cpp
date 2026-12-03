@@ -18,7 +18,8 @@ int main(int argc, char **argv) {
     chewing_handle_Default(ctx, 'f');
     if (!chewing_bopomofo_Check(ctx)) return 6;
     chewing_delete(ctx);
-    if (!std::filesystem::exists(data / "ai-chewing/userphrase.sqlite")) return 7;
+    if (!std::filesystem::exists(data / "ai-chewing/userphrase.dat") &&
+        !std::filesystem::exists(data / "ai-chewing/userphrase.sqlite")) return 7;
     if (std::filesystem::exists(data / "chewing") || std::filesystem::exists(std::filesystem::path(argv[2]) / ".chewing")) return 8;
     std::cout << "PASS: module loads, native F creates Bopomofo, dictionary remains isolated\n";
 }

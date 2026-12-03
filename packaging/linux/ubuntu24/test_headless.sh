@@ -22,7 +22,7 @@ for unit in f_hold app_rules engineering_lexicon ollama; do
   g++ -std=c++17 -O2 -UNDEBUG -Wall -Wextra -Werror -pthread -I"$adapter/include" "$adapter/tests/test_fcitx5_$unit.cpp" "$adapter/src/fcitx5_$unit.cpp" "${extra[@]}" -o "$build/unit-$unit"
   timeout 30s "$build/unit-$unit"
 done
-for test in f_hold parity 140; do
+for test in f_hold parity 140 userphrase; do
   g++ -std=c++17 -O0 -g -UNDEBUG -pthread -DFCITX_INSTALL_LOCALEDIR='"/usr/local/share/locale"' -I"$source_dir/src" "$adapter/ubuntu/test_${test}_e2e.cpp" "$build"/src/CMakeFiles/ai-chewing.dir/*.o $(pkg-config --cflags --libs Fcitx5Core Fcitx5Config chewing) -ldl -o "$build/test-$test"
   timeout 30s "$build/test-$test" "$build/home-$test"
 done

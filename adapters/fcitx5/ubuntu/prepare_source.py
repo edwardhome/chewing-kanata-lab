@@ -150,9 +150,17 @@ std::filesystem::path getAiChewingConfigDir() {
 
 ChewingContext *getChewingContext() {
     // Explicit database path: never fall back to upstream personal data.
+    // Prefer userphrase.dat (works across both libchewing 0.6.0 SQLite and
+    // libchewing 0.11.0 TrieBuf without 'Failed to load user dict: other error').
+    // Preserve an existing userphrase.sqlite if userphrase.dat does not exist yet.
     const auto directory = getAiChewingDataDir();
     std::filesystem::create_directories(directory);
-    const auto database = directory / "userphrase.sqlite";
+    const auto datPath = directory / "userphrase.dat";
+    const auto sqlitePath = directory / "userphrase.sqlite";
+    const auto &database =
+        (!std::filesystem::exists(datPath) && std::filesystem::exists(sqlitePath))
+            ? sqlitePath
+            : datPath;
     auto *context = chewing_new2(nullptr, database.c_str(), nullptr, nullptr);
     if (!context) {
         throw std::runtime_error("AI Chewing could not open its isolated dictionary");
