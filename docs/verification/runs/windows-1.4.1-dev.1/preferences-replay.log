@@ -1,0 +1,7 @@
+.git/rebase-apply/patch:18: trailing whitespace.
+ * 
+warning: 1 line adds whitespace errors.
+.git/rebase-apply/patch:215: new blank line at EOF.
++
+warning: 1 line adds whitespace errors.
+PASS 40 patches tree 9f5dd1c04bdc1fb447e054d9271d2d7ca7a43f2f
