@@ -1,0 +1,3 @@
+test-userphrase-noctrl-mut: /work/ubuntu-140-userphrase/adapters/fcitx5/ubuntu/test_userphrase_e2e.cpp:213: int main(int, char**): Assertion `chewing_userphrase_lookup(engine.context(), c.savedPhrase.c_str(), c.bopomofo.c_str()) == 1' failed.
+bash: line 7: 82982 Aborted                 (core dumped) /work/userphrase-verify-v2/test-userphrase-noctrl-mut /work/userphrase-verify-v2/home-mut-noctrl 2>&1
+CTRL_DISABLED_EXIT_CODE=134

@@ -1,5 +1,5 @@
 AI新酷音 Ubuntu 24.04 AMD64 測試更新
-版本：1.4.0-dev.ubuntu.1
+版本：1.4.0-dev.ubuntu.3
 
 此版整合先前 Linux dev.ubuntu.2／3 的 F 長按、APP 規則、工程詞彙及選用 Ollama，並接入 1.4 的安全快速 F 組合與孤立 ㄑ 重入。這是測試版，桌面實鍵／Wayland／X11 尚待驗收；不是 Windows 全功能等同聲明。
 
@@ -24,16 +24,19 @@ AI新酷音 Ubuntu 24.04 AMD64 測試更新
 - F 延遲及開關：Fcitx5 原生設定中的 AI Chewing；APP 規則與 Ollama 預設關閉。
 - APP 規則：${XDG_CONFIG_HOME:-~/.config}/ai-chewing/app-rules.json，依 Fcitx5 回報的 program ID 比對，不使用 Windows exe 路徑。
 - 自訂 F 映射：同目錄 f-layer.json，格式為 QWERTY VK 數字字串對單一符號，例如 {"74":"λ"}。
-- 私人詞庫：${XDG_DATA_HOME:-~/.local/share}/ai-chewing/userphrase.sqlite。
+- 私人詞庫：
+  - Ubuntu 24.04（libchewing 0.6.0 SQLite）：${XDG_DATA_HOME:-~/.local/share}/ai-chewing/userphrase.sqlite
+  - Ubuntu 26.04（libchewing 0.11.0 TrieBuf）：${XDG_DATA_HOME:-~/.local/share}/ai-chewing/userphrase.dat
+  - 兩者檔案格式不相容；模組會於啟動時檢查上述兩套已測發行版的後端與檔頭；已知格式不相容或無法辨識的檔頭會保留原檔並拒絕載入，不自動轉換。此檢查不是完整資料庫內容校驗；格式正確但內部損毀的檔案仍需另行診斷。
 - 私人工程詞彙：同目錄 engineering-terms.user.json（version: 1，terms 陣列）。既有 engineering-terms.json 覆寫也會保留。
-- 模組及內建資源：同目錄 previews/1.4.0-dev.ubuntu.1/，安裝器不覆寫私人資料。
+- 模組及內建資源：同目錄 previews/1.4.0-dev.ubuntu.3/，安裝器不覆寫私人資料。
 - 本機 Ollama：須自行啟用並指定本機 GGUF 模型，限 127.0.0.1；Ctrl+Alt+Space 請求、Tab 明確採納。未連線真實 daemon 驗收；仍屬實驗功能。
 - 更新檢查：python3 resources/check_update.py，只查詢 GitHub 發行資訊，不下載安裝。
 
 平台差異與限制
-- Ubuntu 使用原生 libchewing SQLite 詞庫；Windows 的 v4 CSV 遷移、設定頁、游標提示修正不直接套用。
-- 中文候選由 libchewing 處理，英文工程候選使用獨立組字；原生中文加詞與跨應用持久化仍需 Linux 專門驗收。
-- Ubuntu 26.04 主機的隔離測試可能記錄 libchewing 預覽詞庫載入訊息；24.04 Noble 為主要建置目標。桌面體驗不以 headless 通過代替。
+- Ubuntu 24.04 使用 SQLite、26.04 使用 TrieBuf 原生詞庫；Windows 的 v4 CSV 遷移、設定頁、游標提示修正不直接套用。
+- 中文候選由 libchewing 處理，英文工程候選使用獨立組字；原生中文加詞的重建讀回與無 Ctrl 控制組已做 headless 驗證；真實跨應用操作仍待驗收。
+- 本次在26.04的乾淨測試詞庫不再出現 SQLite 後端載入警告；24.04 Noble 為主要建置目標。桌面體驗不以 headless 通過代替。
 
 來源及授權
 上游 fcitx/fcitx5-chewing 5.1.1，commit 918156ad0157da66a8fd1afff5fbcad40e38a85b。

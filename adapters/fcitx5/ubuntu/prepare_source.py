@@ -14,10 +14,12 @@ if subprocess.check_output(['git', '-C', str(p), 'status', '--porcelain'], text=
 
 adapter_root = Path(__file__).resolve().parents[1]
 for hdr in ('fcitx5_json.h', 'fcitx5_f_hold.h', 'fcitx5_app_rules.h',
-            'fcitx5_engineering_lexicon.h', 'fcitx5_ollama.h'):
+            'fcitx5_engineering_lexicon.h', 'fcitx5_ollama.h',
+            'fcitx5_user_dict_policy.h'):
     shutil.copy2(adapter_root / 'include' / hdr, p / 'src' / hdr)
 for src_file in ('fcitx5_json.cpp', 'fcitx5_f_hold.cpp', 'fcitx5_app_rules.cpp',
-                 'fcitx5_engineering_lexicon.cpp', 'fcitx5_ollama.cpp'):
+                 'fcitx5_engineering_lexicon.cpp', 'fcitx5_ollama.cpp',
+                 'fcitx5_user_dict_policy.cpp'):
     shutil.copy2(adapter_root / 'src' / src_file, p / 'src' / src_file)
 
 def replace(path, old, new):
@@ -113,7 +115,7 @@ replace('src/eim.h', 'registerDomain("fcitx5-chewing", FCITX_INSTALL_LOCALEDIR);
 replace(
     'src/eim.cpp',
     '#include <cstdarg>',
-    '#include <cstdarg>\n#include <cctype>\n#include <cstdlib>\n#include <filesystem>\n#include <fstream>\n#include <dlfcn.h>\n#include <sstream>\n#include <stdexcept>\n#include <thread>\n#include "fcitx5_json.h"',
+    '#include <cstdarg>\n#include <cctype>\n#include <cstdlib>\n#include <filesystem>\n#include <fstream>\n#include <dlfcn.h>\n#include <sstream>\n#include <stdexcept>\n#include <thread>\n#include "fcitx5_json.h"\n#include "fcitx5_user_dict_policy.h"',
 )
 
 f = p / 'src/eim.cpp'
@@ -149,18 +151,11 @@ std::filesystem::path getAiChewingConfigDir() {
 }
 
 ChewingContext *getChewingContext() {
-    // Explicit database path: never fall back to upstream personal data.
-    // Prefer userphrase.dat (works across both libchewing 0.6.0 SQLite and
-    // libchewing 0.11.0 TrieBuf without 'Failed to load user dict: other error').
-    // Preserve an existing userphrase.sqlite if userphrase.dat does not exist yet.
+    // Explicit database path + backend/format loss-prevention policy.
     const auto directory = getAiChewingDataDir();
     std::filesystem::create_directories(directory);
-    const auto datPath = directory / "userphrase.dat";
-    const auto sqlitePath = directory / "userphrase.sqlite";
-    const auto &database =
-        (!std::filesystem::exists(datPath) && std::filesystem::exists(sqlitePath))
-            ? sqlitePath
-            : datPath;
+    const auto database = chewing_kanata::resolveValidatedUserDictPath(
+        directory, chewing_kanata::detectUserDictBackend());
     auto *context = chewing_new2(nullptr, database.c_str(), nullptr, nullptr);
     if (!context) {
         throw std::runtime_error("AI Chewing could not open its isolated dictionary");
@@ -895,7 +890,8 @@ replace(
     fcitx5_f_hold.cpp
     fcitx5_app_rules.cpp
     fcitx5_engineering_lexicon.cpp
-    fcitx5_ollama.cpp)
+    fcitx5_ollama.cpp
+    fcitx5_user_dict_policy.cpp)
 target_link_libraries(ai-chewing Fcitx5::Core Fcitx5::Config ${CHEWING_TARGET} ${CMAKE_DL_LIBS})
 target_compile_features(ai-chewing PRIVATE cxx_std_17)
 target_compile_definitions(ai-chewing PRIVATE FCITX_GETTEXT_DOMAIN="fcitx5-chewing")

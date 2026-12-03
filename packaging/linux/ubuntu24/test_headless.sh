@@ -7,8 +7,8 @@ build=${2:?New build directory required}
 mkdir -p "$build"
 [[ -z "$(ls -A "$build")" ]] || { echo 'Build directory must be empty'; exit 1; }
 build=$(cd "$build" && pwd)
-export HOME="$build/home" XDG_CONFIG_HOME="$build/home/config" XDG_DATA_HOME="$build/home/data" XDG_CACHE_HOME="$build/home/cache"
-mkdir -p "$HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME"
+export HOME="$build/home" XDG_CONFIG_HOME="$build/home/config" XDG_DATA_HOME="$build/home/data" XDG_CACHE_HOME="$build/home/cache" TMPDIR="$build/tmp"
+mkdir -p "$HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME" "$TMPDIR"
 unset DISPLAY WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS
 python3 "$repo/adapters/fcitx5/ubuntu/prepare_source.py" "$source_dir"
 cmake -S "$source_dir" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
@@ -16,9 +16,13 @@ cmake --build "$build" --parallel 2
 mkdir -p "$build/resources"
 cp "$repo/policy-core/resources/engineering-terms.json" "$build/resources/"
 adapter="$repo/adapters/fcitx5"
-for unit in f_hold app_rules engineering_lexicon ollama; do
+for unit in f_hold app_rules engineering_lexicon ollama user_dict_policy; do
   extra=()
-  [[ "$unit" == f_hold ]] || extra+=("$adapter/src/fcitx5_json.cpp")
+  if [[ "$unit" == app_rules || "$unit" == engineering_lexicon || "$unit" == ollama ]]; then
+    extra+=("$adapter/src/fcitx5_json.cpp")
+  elif [[ "$unit" == user_dict_policy ]]; then
+    extra+=("-ldl")
+  fi
   g++ -std=c++17 -O2 -UNDEBUG -Wall -Wextra -Werror -pthread -I"$adapter/include" "$adapter/tests/test_fcitx5_$unit.cpp" "$adapter/src/fcitx5_$unit.cpp" "${extra[@]}" -o "$build/unit-$unit"
   timeout 30s "$build/unit-$unit"
 done

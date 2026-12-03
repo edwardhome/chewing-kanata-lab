@@ -44,8 +44,10 @@ class InstallerTests(unittest.TestCase):
         self.entry = self.data / 'fcitx5/inputmethod/ai-chewing.conf'
         self.base = self.data / 'ai-chewing/previews' / VERSION
         self.dictionary = self.data / 'ai-chewing/userphrase.sqlite'
+        self.native_dictionary = self.data / 'ai-chewing/userphrase.dat'
         self.dictionary.parent.mkdir(parents=True)
         self.dictionary.write_bytes(SENTINEL)
+        self.native_dictionary.write_bytes(SENTINEL)
 
     def run_installer(self, mode, success=True):
         result = subprocess.run(
@@ -58,6 +60,7 @@ class InstallerTests(unittest.TestCase):
         else:
             self.assertNotEqual(result.returncode, 0, output)
         self.assertEqual(self.dictionary.read_bytes(), SENTINEL)
+        self.assertEqual(self.native_dictionary.read_bytes(), SENTINEL)
         return result
 
     def assert_no_registration(self):

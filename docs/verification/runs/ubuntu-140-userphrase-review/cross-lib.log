@@ -1,0 +1,18 @@
+=== Cross-lib A: 24.04 userphrase.sqlite opened on 26.04 (0.11.0) ===
+terminate called after throwing an instance of 'std::runtime_error'
+  what():  Existing userphrase.sqlite is incompatible with libchewing 0.11 TrieBuf backend; retained unchanged without automatic migration or memory-only fallback.
+bash: 第 46 列： 82101 中止                     (核心已傾印) "$BUILD/test-isolated-context" "$BUILD/stage/usr/lib/fcitx5/libai-chewing.so" /tmp/ckai-2604-v2/cross 2>&1
+exit_code=134
+PASS: userphrase.sqlite retained unchanged
+=== Cross-lib B: 24.04 SQLite bytes at same-name userphrase.dat opened on 26.04 (0.11.0) ===
+terminate called after throwing an instance of 'std::runtime_error'
+  what():  Existing userphrase.dat is corrupt or incompatible with TrieBuf backend; retained unchanged without overwriting.
+bash: 第 46 列： 82578 中止                     (核心已傾印) "$BUILD/test-isolated-context" "$BUILD/stage/usr/lib/fcitx5/libai-chewing.so" /tmp/ckai-2604-v2/cross 2>&1
+exit_code=134
+PASS: same-name incompatible userphrase.dat retained unchanged
+=== Cross-lib C: 26.04 userphrase.dat opened on Noble 24.04 (0.6.0) ===
+terminate called after throwing an instance of 'std::runtime_error'
+  what():  Existing userphrase.dat is incompatible with libchewing 0.6 SQLite backend; retained unchanged without automatic migration or overwriting.
+bash: line 5: 82793 Aborted                 (core dumped) /work/userphrase-verify-v2/build/test-isolated-context /work/userphrase-verify-v2/build/stage/usr/lib/fcitx5/libai-chewing.so /work/userphrase-verify-v2/cross-2404 2>&1
+exit_code=134
+PASS: 26.04 userphrase.dat retained unchanged on 24.04

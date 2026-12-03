@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: MIT
 // Headless regression test for real-engine userphrase persistence across
-// ChewingEngine destruction/recreation on both libchewing 0.6.0 (24.04) and 0.11.0 (26.04).
+// ChewingEngine destruction/recreation on both libchewing 0.6.0 (24.04) and 0.11.0 (26.04),
+// with explicit negative controls, exact lengths, cursor directions, and safe temp paths.
 #include "eim.h"
 #include "fcitx5_engineering_lexicon.h"
+#include "fcitx5_user_dict_policy.h"
 
 #include <chewing.h>
 #include <fcitx-config/rawconfig.h>
@@ -15,7 +17,9 @@
 
 #include <cassert>
 #include <cstdlib>
+#include <cstring>
 #include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -67,6 +71,14 @@ std::string preeditString(ChewingContext *ctx) {
     return buf ? std::string(buf.get()) : std::string();
 }
 
+size_t utf8CharCount(const std::string &s) {
+    size_t count = 0;
+    for (unsigned char c : s) {
+        if ((c & 0xC0) != 0x80) ++count;
+    }
+    return count;
+}
+
 std::vector<std::string> candidateStrings(UserphraseTestIC &ic) {
     std::vector<std::string> out;
     auto candList = ic.inputPanel().candidateList();
@@ -84,114 +96,162 @@ bool containsCandidate(const std::vector<std::string> &cands, const std::string 
     return false;
 }
 
+void setTempEnv(const std::filesystem::path &base) {
+    std::filesystem::create_directories(base / "data");
+    std::filesystem::create_directories(base / "config");
+    setenv("HOME", base.c_str(), 1);
+    setenv("XDG_DATA_HOME", (base / "data").c_str(), 1);
+    setenv("XDG_CONFIG_HOME", (base / "config").c_str(), 1);
+}
+
 } // namespace
 
 int main(int argc, char **argv) {
     if (argc != 2) {
-        std::cerr << "Usage: " << argv[0] << " <temp-home>\n";
+        std::cerr << "Usage: " << argv[0] << " <nonexistent-new-temp-dir>\n";
         return 2;
     }
-    std::filesystem::path tempHome(argv[1]);
-    std::filesystem::remove_all(tempHome);
-    std::filesystem::create_directories(tempHome / "data");
-    std::filesystem::create_directories(tempHome / "config");
-    setenv("HOME", tempHome.c_str(), 1);
-    setenv("XDG_DATA_HOME", (tempHome / "data").c_str(), 1);
-    setenv("XDG_CONFIG_HOME", (tempHome / "config").c_str(), 1);
+    std::filesystem::path tempRoot(argv[1]);
+    std::error_code ec;
+    if (std::filesystem::exists(std::filesystem::symlink_status(tempRoot, ec))) {
+        std::cerr << "Refusing existing path (must be a new nonexistent directory): " << tempRoot << "\n";
+        return 2;
+    }
+    if (!tempRoot.has_parent_path() || !std::filesystem::is_directory(tempRoot.parent_path())) {
+        std::cerr << "Parent directory must exist: " << tempRoot << "\n";
+        return 2;
+    }
+    std::filesystem::create_directory(tempRoot);
 
-    std::string phrase2, phrase3, phrase4, phrase5, phraseBackward;
+    const auto backend = chewing_kanata::detectUserDictBackend();
     int t = 100;
 
-    // Session 1: save phrases via Ctrl+2/3/4/5 (forward) and Ctrl+2 (backward), then destroy engine.
+    // Synthetic phrases & their exact space-separated bopomofo strings
+    struct Case {
+        std::string keys;
+        std::string bopomofo;
+        size_t expectedLen;
+        KeySym ctrlDigit;
+        bool forward;
+        std::string savedPhrase;
+    };
+    std::vector<Case> cases = {
+        {"hk4j8 ", "ㄘㄜˋ ㄨㄚ", 2, FcitxKey_2, true, ""},
+        {"hk4j8 dj4", "ㄘㄜˋ ㄨㄚ ㄎㄨˋ", 3, FcitxKey_3, true, ""},
+        {"hk4j8 dj4g4", "ㄘㄜˋ ㄨㄚ ㄎㄨˋ ㄕˋ", 4, FcitxKey_4, true, ""},
+        {"hk4j8 dj4g418 ", "ㄘㄜˋ ㄨㄚ ㄎㄨˋ ㄕˋ ㄅㄚ", 5, FcitxKey_5, true, ""},
+        {"dj4j8 ", "ㄎㄨˋ ㄨㄚ", 2, FcitxKey_2, false, ""},
+    };
+
+    // --- Negative control: identical path WITHOUT Ctrl must NOT persist userphrase ---
+    const auto negRoot = tempRoot / "no-ctrl";
+    setTempEnv(negRoot);
+    std::string negPhrase;
     {
-        char arg0[] = "test-userphrase-e2e";
+        char arg0[] = "test-userphrase-noctrl";
         char arg1[] = "--disable=all";
         char *fargv[] = {arg0, arg1};
         Instance instance(2, fargv);
         ChewingEngine engine(&instance);
+        chewing_set_autoLearn(engine.context(), AUTOLEARN_DISABLED); // Disable auto-learn so only Ctrl+N can save
         InputMethodEntry entry("ai-chewing", "AI Chewing", "zh_TW", "ai-chewing");
         UserphraseTestIC ic(instance.inputContextManager());
 
-        // 1. Ctrl+2 (forward: AddPhraseForward = true)
-        typeKeys(engine, entry, ic, "hk4j8 ", t);
-        phrase2 = preeditString(engine.context());
-        assert(!phrase2.empty());
+        typeKeys(engine, entry, ic, cases[0].keys, t);
+        negPhrase = preeditString(engine.context());
+        assert(utf8CharCount(negPhrase) == 2);
+        // Must not exist before saving
+        assert(chewing_userphrase_lookup(engine.context(), negPhrase.c_str(), cases[0].bopomofo.c_str()) == 0);
         sendKey(engine, entry, ic, FcitxKey_Home, KeyStates(), t += 10);
-        sendKey(engine, entry, ic, FcitxKey_2, KeyStates{KeyState::Ctrl}, t += 10);
-        sendKey(engine, entry, ic, FcitxKey_Return, KeyStates(), t += 10);
-
-        // 2. Ctrl+3 (forward)
-        typeKeys(engine, entry, ic, "hk4j8 dk4", t);
-        phrase3 = preeditString(engine.context());
-        assert(!phrase3.empty());
-        sendKey(engine, entry, ic, FcitxKey_Home, KeyStates(), t += 10);
-        sendKey(engine, entry, ic, FcitxKey_3, KeyStates{KeyState::Ctrl}, t += 10);
-        sendKey(engine, entry, ic, FcitxKey_Return, KeyStates(), t += 10);
-
-        // 3. Ctrl+4 (forward)
-        typeKeys(engine, entry, ic, "hk4j8 dk4g4", t);
-        phrase4 = preeditString(engine.context());
-        assert(!phrase4.empty());
-        sendKey(engine, entry, ic, FcitxKey_Home, KeyStates(), t += 10);
-        sendKey(engine, entry, ic, FcitxKey_4, KeyStates{KeyState::Ctrl}, t += 10);
-        sendKey(engine, entry, ic, FcitxKey_Return, KeyStates(), t += 10);
-
-        // 4. Ctrl+5 (forward)
-        typeKeys(engine, entry, ic, "hk4j8 dk4g418 ", t);
-        phrase5 = preeditString(engine.context());
-        assert(!phrase5.empty());
-        sendKey(engine, entry, ic, FcitxKey_Home, KeyStates(), t += 10);
-        sendKey(engine, entry, ic, FcitxKey_5, KeyStates{KeyState::Ctrl}, t += 10);
-        sendKey(engine, entry, ic, FcitxKey_Return, KeyStates(), t += 10);
-
-        // 5. Ctrl+2 (backward: AddPhraseForward = false, cursor stays at end)
-        RawConfig rc;
-        rc.setValueByPath("AddPhraseForward", "False");
-        engine.setConfig(rc);
-        typeKeys(engine, entry, ic, "dk4j8 ", t);
-        phraseBackward = preeditString(engine.context());
-        assert(!phraseBackward.empty());
-        sendKey(engine, entry, ic, FcitxKey_2, KeyStates{KeyState::Ctrl}, t += 10);
+        // Intentionally NO Ctrl+2 here!
         sendKey(engine, entry, ic, FcitxKey_Return, KeyStates(), t += 10);
     }
-
-    // Session 2: reopen fresh Instance + ChewingEngine and verify native candidate discovery.
     {
-        char arg0[] = "test-userphrase-e2e-reopen";
+        char arg0[] = "test-userphrase-noctrl-reopen";
         char arg1[] = "--disable=all";
         char *fargv[] = {arg0, arg1};
         Instance instance(2, fargv);
         ChewingEngine engine(&instance);
+        chewing_set_autoLearn(engine.context(), AUTOLEARN_DISABLED); // Disable auto-learn so only Ctrl+N can save
         InputMethodEntry entry("ai-chewing", "AI Chewing", "zh_TW", "ai-chewing");
         UserphraseTestIC ic(instance.inputContextManager());
 
-        auto verifyPhrase = [&](const std::string &keys, const std::string &expectedPhrase) {
-            typeKeys(engine, entry, ic, keys, t);
+        assert(chewing_userphrase_lookup(engine.context(), negPhrase.c_str(), cases[0].bopomofo.c_str()) == 0);
+        typeKeys(engine, entry, ic, cases[0].keys, t);
+        sendKey(engine, entry, ic, FcitxKey_Down, KeyStates(), t += 10);
+        assert(!containsCandidate(candidateStrings(ic), negPhrase));
+    }
+
+    // --- Positive test: save Ctrl+2/3/4/5 (forward) & Ctrl+2 (backward) ---
+    const auto posRoot = tempRoot / "with-ctrl";
+    setTempEnv(posRoot);
+    {
+        char arg0[] = "test-userphrase-save";
+        char arg1[] = "--disable=all";
+        char *fargv[] = {arg0, arg1};
+        Instance instance(2, fargv);
+        ChewingEngine engine(&instance);
+        chewing_set_autoLearn(engine.context(), AUTOLEARN_DISABLED); // Disable auto-learn so only Ctrl+N can save
+        InputMethodEntry entry("ai-chewing", "AI Chewing", "zh_TW", "ai-chewing");
+        UserphraseTestIC ic(instance.inputContextManager());
+
+        for (auto &c : cases) {
+            RawConfig rc;
+            rc.setValueByPath("AddPhraseForward", c.forward ? "True" : "False");
+            engine.setConfig(rc);
+
+            typeKeys(engine, entry, ic, c.keys, t);
+            c.savedPhrase = preeditString(engine.context());
+            assert(utf8CharCount(c.savedPhrase) == c.expectedLen);
+            // Negative control before Ctrl: must not be in userphrase dict yet
+            assert(chewing_userphrase_lookup(engine.context(), c.savedPhrase.c_str(), c.bopomofo.c_str()) == 0);
+
+            if (c.forward) {
+                sendKey(engine, entry, ic, FcitxKey_Home, KeyStates(), t += 10);
+            }
+            sendKey(engine, entry, ic, c.ctrlDigit, KeyStates{KeyState::Ctrl}, t += 10);
+            assert(chewing_userphrase_lookup(engine.context(), c.savedPhrase.c_str(), c.bopomofo.c_str()) == 1);
+            sendKey(engine, entry, ic, FcitxKey_Return, KeyStates(), t += 10);
+        }
+    }
+
+    // --- Reopen fresh Instance + ChewingEngine and verify direct lookup + native candidates ---
+    {
+        char arg0[] = "test-userphrase-reopen";
+        char arg1[] = "--disable=all";
+        char *fargv[] = {arg0, arg1};
+        Instance instance(2, fargv);
+        ChewingEngine engine(&instance);
+        chewing_set_autoLearn(engine.context(), AUTOLEARN_DISABLED); // Disable auto-learn so only Ctrl+N can save
+        InputMethodEntry entry("ai-chewing", "AI Chewing", "zh_TW", "ai-chewing");
+        UserphraseTestIC ic(instance.inputContextManager());
+
+        for (const auto &c : cases) {
+            assert(chewing_userphrase_lookup(engine.context(), c.savedPhrase.c_str(), c.bopomofo.c_str()) == 1);
+            typeKeys(engine, entry, ic, c.keys, t);
             sendKey(engine, entry, ic, FcitxKey_Down, KeyStates(), t += 10);
             auto cands = candidateStrings(ic);
-            assert(containsCandidate(cands, expectedPhrase));
+            assert(containsCandidate(cands, c.savedPhrase));
             InputContextEvent resetEv(&ic, EventType::InputContextReset);
             engine.reset(entry, resetEv);
-        };
-
-        verifyPhrase("hk4j8 ", phrase2);
-        verifyPhrase("hk4j8 dk4", phrase3);
-        verifyPhrase("hk4j8 dk4g4", phrase4);
-        verifyPhrase("hk4j8 dk4g418 ", phrase5);
-        verifyPhrase("dk4j8 ", phraseBackward);
+        }
     }
 
-    // Verify isolation from English/chemical catalog and personal dictionaries.
+    // Synthetic phrases do not match the fallback engineering catalog.
+    // This does not prove isolation of the runtime loaded 170-entry catalog.
     chewing_kanata::EngineeringLexicon catalog;
-    assert(catalog.completions(phrase2).empty());
-    assert(catalog.completions(phrase3).empty());
+    for (const auto &c : cases) {
+        assert(catalog.completions(c.savedPhrase).empty());
+    }
 
-    const auto datFile = tempHome / "data/ai-chewing/userphrase.dat";
-    assert(std::filesystem::exists(datFile));
-    assert(std::filesystem::file_size(datFile) > 0);
-    assert(!std::filesystem::exists(tempHome / "data/chewing"));
-    assert(!std::filesystem::exists(tempHome / ".chewing"));
+    const auto expectedFile = (backend == chewing_kanata::UserDictBackend::TrieBuf)
+        ? (posRoot / "data/ai-chewing/userphrase.dat")
+        : (posRoot / "data/ai-chewing/userphrase.sqlite");
+    assert(std::filesystem::exists(expectedFile));
+    assert(std::filesystem::file_size(expectedFile) > 0);
+    assert(!std::filesystem::exists(posRoot / "data/chewing"));
+    assert(!std::filesystem::exists(posRoot / ".chewing"));
 
-    std::cout << "PASS: all 5 real-engine userphrase save/reopen/readback cases passed (Ctrl+2/3/4/5 + direction + isolation)\n";
+    std::cout << "PASS: all 5 userphrase save/reopen/readback cases + no-Ctrl negative control passed\n";
     return 0;
 }
