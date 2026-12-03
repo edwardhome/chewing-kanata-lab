@@ -1,7 +1,7 @@
 # Chewing × Kanata × Context-Aware AI IME (CKAI)
 # 繁體中文／英文混合輸入法全生命週期專案
 
-> **Windows 正式版本**：`1.3.2` ｜ **整合主線**：`main`
+> **Windows 正式版本**：`1.4.0` ｜ **整合主線**：`main`
 > **下載**：[GitHub Releases](https://github.com/edwardhome/chewing-kanata-lab/releases/latest)
 > **核心準則**：保留新酷音原生注音體驗、保留使用者 Kanata 既有配置、離線優先。
 
@@ -9,7 +9,7 @@ Windows x64：下載並解壓正式版 ZIP，執行 `install_ime.bat`，由原�
 
 本版另含 QWERTY F 層映射、加寬設定視窗與單行頁籤、置頂的 Restart，以及更新後的選單連結。若要解除安裝，請使用目前版本的移除器；勿用舊版安裝器直接覆蓋回退，以免留下機器層註冊。跨帳戶共用安裝尚未完成人工驗證。
 
-Windows 1.3.2 修正黃色「英文／注音」提示窗的位置與焦點生命週期，改放文字游標左上方並避開輸入文字；使用者已驗收對應預覽版。正式版僅更新版本資訊後重新建置，保留 1.3.1 的 F 長按恢復、APP 規則、Shift+F 與原生組字。下載 [Windows 1.3.2](https://github.com/edwardhome/chewing-kanata-lab/releases/tag/v1.3.2)。
+Windows 1.4.0 改善 F 分層快按與殘留 ㄑ 後重新進層，修正 Ctrl＋數字詞組保存，分開原生中文與英文／工程候選，並補齊常用英文字母、化學式及設定整理。使用者已驗收 1.4.0-dev.2；正式版僅更新版本資訊後重新建置，保留 APP 規則、Shift＋F 與原生組字。下載 [Windows 1.4.0](https://github.com/edwardhome/chewing-kanata-lab/releases/tag/v1.4.0)，詳見[更新內容](docs/releases/WINDOWS-1.4.0.md)。
 
 Ubuntu 24.04 AMD64 提供獨立的 [1.3.1-dev.ubuntu.1 預覽版](https://github.com/edwardhome/chewing-kanata-lab/releases/tag/v1.3.1-dev.ubuntu.1) 與[安裝說明](packaging/linux/ubuntu24/README.md)。目前提供原生 Fcitx5 注音前端及隔離詞庫；F 長按分層、APP 規則、工程詞彙與 Ollama 尚未移植，桌面實鍵驗收待使用者測試。版本號不代表與 Windows 功能對等。
 
