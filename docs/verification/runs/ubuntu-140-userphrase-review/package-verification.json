@@ -1,0 +1,10 @@
+{
+  "version": "1.4.0-dev.ubuntu.3",
+  "sha256": "e6df04293b2d137e298656519648a3380974f9815e429769a78bc3d3ae81723a",
+  "bytes": 220006,
+  "manifest_files": 27,
+  "ELF_AMD64": "PASS",
+  "source_commit": "cbaec48101a19427e6fb5a957fa5dee47032b869",
+  "desktop_typing": "NOT_RUN",
+  "AGY_review_run": "UNKNOWN; Codex reviewed and packaged existing source"
+}

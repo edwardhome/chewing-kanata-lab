@@ -47,7 +47,7 @@
   - 24.04 `userphrase.sqlite` 於 26.04 開啟：明確拒絕（exit 134），原檔逐位元組不變。
   - 24.04 SQLite 內容偽裝為 `userphrase.dat` 於 26.04 開啟：明確拒絕（exit 134），原檔逐位元組不變。
   - 26.04 `userphrase.dat` 於 Noble 24.04 開啟：明確拒絕（exit 134），原檔逐位元組不變。
-- **安裝器測試（`test_installer.py`）**：已擴充同時檢查 `userphrase.sqlite` 與 `userphrase.dat` 保留，針對 `1.4.0-dev.ubuntu.3` 候選包的最終執行狀態原為 NOT_RUN，待 Codex 實際封裝後補上結果。
+- **安裝器測試（`test_installer.py`）**：已擴充同時檢查 `userphrase.sqlite` 與 `userphrase.dat` 保留，Codex 對最終 `1.4.0-dev.ubuntu.3` 候選包在26.04主機及24.04 Noble非root隔離環境分別實際執行，兩邊均 **19/19 PASS**；日誌為 `host-installer.log`、`noble-installer.log`。
 
 ### 限制與 `NOT_RUN`
 - 桌面實鍵、Wayland／X11、候選窗、跨應用切換、真實本機 Ollama daemon：**`NOT_RUN`**，不宣稱 `1.4.0` 正式版就緒。
@@ -59,4 +59,13 @@
 
 AGY 修正回合 `b4de2386-9dcb-4505-aaaa-bd3862db0f79` 未回傳指定完成標記，控制中心標示 UNKNOWN；已 reconcile，沒有重送任務。現存來源與日誌由 Codex 獨立審查並收尾，不將此回合標成 AGY 自動驗收通過。
 
-Codex 收尾：修正後的5組詞庫政策單元測試已在26.04主機與24.04 Noble各通過一次；原始headless、跨後端及Ctrl負向變異日誌已保存於 `ubuntu-140-userphrase-review/`。安裝器尚待新包正式執行。
+Codex 收尾：修正後的5組詞庫政策單元測試已在26.04主機與24.04 Noble各通過一次；原始headless、跨後端及Ctrl負向變異日誌已保存於 `ubuntu-140-userphrase-review/`。最終安裝器結果見上述兩份新增日誌。
+
+## 最終交付（2026-12-03T14:04:25+08:00）
+
+- 套件：`AI-Chewing-Ubuntu24.04-amd64-1.4.0-dev.ubuntu.3.tar.gz`，220006 bytes。
+- 封裝來源：`cbaec48101a19427e6fb5a957fa5dee47032b869`，來源乾淨且BUILD_COMMIT已核對。
+- SHA-256：`e6df04293b2d137e298656519648a3380974f9815e429769a78bc3d3ae81723a`。
+- 27項manifest雜湊、精確檔案集合及ELF AMD64通過。Noble Release增量重建通過。
+- 使用者交付：`/home/defu/Documents/project/releases/AI-Chewing/1.4.0-dev.ubuntu.3/`。沒有安裝、重啟Fcitx、合併main、推送或發布Release。
+- 使用者最新規則已寫入 `/home/defu/Documents/project/AGENTS.md`。AGY訊息通道因修正回合UNKNOWN而拒絕新訊息，規則通知已備妥但未送達；不宣稱AGY確認收到。沒有清除鎖或重送舊任務。

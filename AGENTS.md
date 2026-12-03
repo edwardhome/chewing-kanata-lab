@@ -47,3 +47,9 @@
 - 2026-11-10 使用者明確指定本輪 Windows 目標為 1.1.2，並授權驗收無問題後推送 GitHub 與建立 Release；這不代表可以略過測試或把尚待實機驗證標成通過。
 
 - 2026-11-12 使用者在 Zbook 實機確認搜尋修正成功，明確授權整合並發布正式 Windows `1.1.5`。此版本優先於 `1.2.0-preview.search.*` 測試序列；不可把搜尋驗收擴張為所有功能均重新實測。
+
+## WorkstationY 開發位置
+
+- 所有Linux專案來源、工作樹、建置、測試暫存、日誌與交付都放在 `/home/defu/Documents/project` 下，不在家目錄根層新增工作檔案。
+- Ubuntu建置環境目前為 `/home/defu/Documents/project/ckai-ubuntu24-build`；共享repo仍為 `/home/defu/Documents/project/chewing-kanata-lab`。
+- 路徑失效先查使用者是否搬移，保留既有資料與變更，不直接當作刪除或另行重建。遵守上層 `Project/AGENTS.md`。
