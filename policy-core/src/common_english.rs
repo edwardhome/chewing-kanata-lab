@@ -154,4 +154,15 @@ mod tests {
         assert!(lexicon.completions("proj", 0).is_empty());
         assert!(lexicon.completions("in", TOP).iter().all(|w| w.starts_with("in") && w != "in"));
     }
+
+    #[test]
+    fn parser_accepts_32_letters_and_rejects_33_without_partial_loading() {
+        let (last_word, rank) = WORDS.lines().last().unwrap().split_once('\t').unwrap();
+        let last_start = WORDS.len() - last_word.len() - rank.len() - 2;
+        for length in [32, 33] {
+            let data = format!("{}{}\t{}\n", &WORDS[..last_start], "z".repeat(length), rank);
+            let parsed = CommonEnglishLexicon::parse(Box::leak(data.into_boxed_str()));
+            assert_eq!(parsed.is_some(), length == 32);
+        }
+    }
 }

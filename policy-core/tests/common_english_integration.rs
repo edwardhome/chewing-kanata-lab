@@ -45,11 +45,32 @@ fn non_trailing_cursor_empty_and_33_char_inputs_do_not_corrupt_raw() {
     assert_eq!(mid.candidates, ["project"]);
     assert_eq!(mid.cursor, 6);
     assert!(matches!(mid.applying(CompositionAction::Enter, &lexicon), CompositionResult::Commit(ref text) if text == "project"));
-    for raw in [String::new(), "a".repeat(33)] {
+    for raw in [String::new(), "a".repeat(32), "a".repeat(33)] {
         let comp = ASCIIComposition::new(&raw, None, 0, &lexicon);
         assert_eq!(comp.raw, raw);
         assert_eq!(comp.candidates.len(), usize::from(!raw.is_empty()));
         assert!(matches!(comp.applying(CompositionAction::Enter, &lexicon), CompositionResult::Commit(ref text) if text == &raw));
+    }
+}
+
+#[test]
+fn overlapping_custom_words_keep_priority_and_leave_eight_unique_suggestions() {
+    let custom = ["the", "that", "this", "they", "there"].map(String::from);
+    let lexicon = TechnicalLexicon::new(&custom);
+    let comp = ASCIIComposition::new("th", None, 0, &lexicon);
+    assert_eq!(comp.candidates.len(), 9);
+    assert_eq!(&comp.candidates[..6], ["th", "that", "the", "there", "they", "this"]);
+    assert_eq!(comp.candidates.iter().collect::<std::collections::BTreeSet<_>>().len(), 9);
+    let default = TechnicalLexicon::default();
+    for (prefix, expected) in [("Th", "The"), ("TH", "THE")] {
+        let comp = ASCIIComposition::new(prefix, None, 0, &default);
+        assert_eq!(comp.candidates[0], prefix);
+        assert!(comp.candidates.iter().any(|word| word == expected));
+        assert!(!comp.candidates.iter().any(|word| word == "THem"));
+    }
+    for raw in ["camelC", "mA", "tH"] {
+        assert!(CommonEnglishLexicon::bundled().completions(raw, 16).is_empty());
+        assert_eq!(ASCIIComposition::new(raw, None, 0, &default).display(), raw);
     }
 }
 
