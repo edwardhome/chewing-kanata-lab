@@ -904,7 +904,7 @@ replace(
 
 # Translation domain remains upstream to preserve translated native settings.
 (p / 'src/ai-chewing.conf').write_text(
-    '[InputMethod]\nName=AI Chewing (Ubuntu preview)\nName[zh_TW]=AI新酷音（Ubuntu 測試版）\n'
+    '[InputMethod]\nName=AI Chewing (Ubuntu)\nName[zh_TW]=AI新酷音（Ubuntu）\n'
     'Icon=fcitx-chewing\nLabel=酷\nLangCode=zh_TW\nAddon=ai-chewing\nConfigurable=True\n'
 )
 (p / 'src/CMakeLists.txt').write_text('''add_library(ai-chewing MODULE
