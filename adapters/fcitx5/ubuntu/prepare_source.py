@@ -1089,3 +1089,118 @@ apply_initial_letter_hold(replace, p)
 
 from patch_f_unmapped import apply as apply_f_unmapped
 apply_f_unmapped(replace)
+# Windows 1.5 input settings: explicit engine shortcuts and physical English maps.
+replace('src/eim.cpp', '#include <fcitx/statusarea.h>', '#include <fcitx/statusarea.h>\n#include <fcitx/action.h>')
+shutil.copy2(adapter_root / 'include/fcitx5_shortcuts.h', p / 'src/fcitx5_shortcuts.h')
+replace('src/eim.h', '#include "fcitx5_engineering_lexicon.h"',
+        '#include "fcitx5_engineering_lexicon.h"\n#include "fcitx5_shortcuts.h"')
+replace('src/eim.h', '    Option<bool> EnableAppInputRules{',
+        '    Option<int, IntConstrain> SimulateEnglishLayout{\n'
+        '        this, "SimulateEnglishLayout", _("Simulated English Layout (0-6)"), 0, IntConstrain(0, 6)};\n'
+        '    Option<bool> EnableAppInputRules{')
+replace('src/eim.h', '    void observeDoubleShift(KeyEvent &event);',
+        '    bool handleCustomShortcut(KeyEvent &event);\n'
+        '    bool forgetSelectedPhrase(InputContext *ic);\n'
+        '    char fEnglishReplay_ = \'f\';\n'
+        '    void observeDoubleShift(KeyEvent &event);')
+replace('src/eim.cpp', '    // Check Ollama suggestion accept (Tab) or trigger (Ctrl+Alt+Space)',
+        '    if (handleCustomShortcut(keyEvent)) return;\n\n'
+        '    // Check Ollama suggestion accept (Tab) or trigger (Ctrl+Alt+Space)')
+replace('src/eim.cpp', '                fPreviewText_ = fReusesReading_ ? std::string() : computeNativeFPreview();',
+        '''                fEnglishReplay_ = chewing_kanata::simulatedEnglish(*config_.SimulateEnglishLayout,
+                    keyEvent.origKey().code(), false,
+                    keyEvent.rawKey().states().test(KeyState::CapsLock), ic->frontend()).value_or('f');
+                fPreviewText_ = fReusesReading_ ? std::string() : computeNativeFPreview();
+                if (chewing_get_ChiEngMode(context_.get()) == SYMBOL_MODE)
+                    fPreviewText_ = std::string(1, fEnglishReplay_);''')
+replace('src/eim.cpp', "    chewing_handle_Default(ctx, 'f');\n    if (chewing_commit_Check(ctx)) {",
+        "    chewing_handle_Default(ctx, chewing_get_ChiEngMode(ctx) == SYMBOL_MODE ? fEnglishReplay_ : 'f');\n    if (chewing_commit_Check(ctx)) {")
+replace('src/eim.cpp', '        int scan_code = keyEvent.key().sym() & 0xff;',
+        '''        int scan_code = keyEvent.key().sym() & 0xff;
+        if (chewing_get_ChiEngMode(ctx) == SYMBOL_MODE &&
+            !ic->capabilityFlags().testAny(CapabilityFlag::PasswordOrSensitive) &&
+            !keyEvent.rawKey().states().testAny(KeyStates{KeyState::Ctrl, KeyState::Alt, KeyState::Super}) &&
+            !(keyEvent.rawKey().states().test(KeyState::Shift) && keyEvent.key().sym() == FcitxKey_F)) {
+            if (auto mapped = chewing_kanata::simulatedEnglish(*config_.SimulateEnglishLayout,
+                    keyEvent.origKey().code(), keyEvent.rawKey().states().test(KeyState::Shift),
+                    keyEvent.rawKey().states().test(KeyState::CapsLock), ic->frontend())) scan_code = *mapped;
+        }''')
+replace('src/eim.cpp', 'void ChewingEngine::resetDoubleShift() {', r'''bool ChewingEngine::forgetSelectedPhrase(InputContext *ic) {
+    auto *list = dynamic_cast<ChewingCandidateList *>(ic->inputPanel().candidateList().get());
+    if (!list || list->cursorIndex() < 0 || list->cursorIndex() >= list->size() ||
+        !asciiComp_.empty()) return false;
+    if (!dynamic_cast<const ChewingCandidateWord *>(&list->candidate(list->cursorIndex()))) return false;
+    const auto phrase = list->candidate(list->cursorIndex()).text().toString();
+    const int length = static_cast<int>(utf8::length(phrase));
+    const int phoneCount = chewing_get_phoneSeqLen(context_.get());
+    // The C API phone sequence omits punctuation. Reject mixed buffers because
+    // it does not expose the symbol-to-phone index map. Never guess a reading.
+    if (phoneCount != chewing_buffer_Len(context_.get()) || length <= 0) return false;
+    const auto span = chewing_kanata::nativeCandidateSpanStart(context_.get(), length);
+    if (!span) return false;
+    const int begin = *span;
+    UniqueCPtr<unsigned short, chewing_free> phones(chewing_get_phoneSeq(context_.get()));
+    if (!phones) return false;
+    std::string reading;
+    for (int i=begin; i<begin+length; ++i) {
+        char syllable[32]{};
+        if (!phones.get()[i] || chewing_phone_to_bopomofo(phones.get()[i], syllable, sizeof(syllable)) < 0 || !*syllable) return false;
+        if (!reading.empty()) reading += ' ';
+        reading += syllable;
+    }
+    if (chewing_userphrase_lookup(context_.get(), phrase.c_str(), reading.c_str()) != 1) return false;
+    chewing_userphrase_remove(context_.get(), phrase.c_str(), reading.c_str());
+    if (chewing_userphrase_lookup(context_.get(), phrase.c_str(), reading.c_str()) != 0) return false;
+    chewing_cand_close(context_.get());
+    chewing_cand_open(context_.get());
+    updateUI(ic);
+    return true;
+}
+
+bool ChewingEngine::handleCustomShortcut(KeyEvent &event) {
+    auto *ic = event.inputContext();
+    if (event.isRelease() || ic->capabilityFlags().testAny(CapabilityFlag::PasswordOrSensitive)) return false;
+    const auto bindings = chewing_kanata::loadShortcuts((getAiChewingConfigDir()/"keybindings.json").string());
+    for (const auto &binding : bindings) {
+        if (!chewing_kanata::shortcutMatches(binding, event.rawKey())) continue;
+        // A configured shortcut must not erase or replay an active F gesture.
+        if (fHold_.ownsKeyUp() || fPreviewActive_ || fHold_.phase()!=chewing_kanata::FHoldPhase::Idle) return false;
+        if (event.rawKey().states().test(KeyState::Repeat)) { event.filterAndAccept(); return true; }
+        bool done = false;
+        if (binding.action == "text") {
+            const char *reading = chewing_bopomofo_String_static(context_.get());
+            if (reading && *reading) return false;
+            if (!asciiComp_.empty()) { ic->commitString(asciiComp_.display()); asciiComp_.clear(); }
+            if (chewing_buffer_Check(context_.get())) {
+                chewing_commit_preedit_buf(context_.get());
+                if (chewing_commit_Check(context_.get())) {
+                    UniqueCPtr<char, chewing_free> text(chewing_commit_String(context_.get()));
+                    if (text) ic->commitString(text.get());
+                }
+            }
+            ic->commitString(binding.param); updateUI(ic); done = true;
+        } else if (binding.action == "toggle_simplified_chinese") {
+            if (!canToggleInternalMode(ic)) return false;
+            chttrans();
+            if (auto *action=instance_->userInterfaceManager().lookupAction("chttrans")) {
+                action->activate(ic); done=true;
+            }
+        } else if (binding.action == "toggle_hsu_keyboard") {
+            if (!canToggleInternalMode(ic)) return false;
+            config_.Layout.setValue(*config_.Layout==ChewingLayout::Hsu ? ChewingLayout::Default : ChewingLayout::Hsu);
+            populateConfig(); updateUI(ic); done=true;
+        } else if (binding.action == "selecting_unlearn_phrase") {
+            done=forgetSelectedPhrase(ic);
+            if (!done && ic->inputPanel().candidateList()) {
+                ic->inputPanel().setAuxUp(Text("此候選無可精確移除的私人詞彙；原詞庫保留"));
+                ic->updateUserInterface(UserInterfaceComponent::InputPanel);
+                event.filterAndAccept(); return true;
+            }
+        }
+        if (done) { resetDoubleShift(); event.filterAndAccept(); return true; }
+        return false;
+    }
+    return false;
+}
+
+void ChewingEngine::resetDoubleShift() {''')

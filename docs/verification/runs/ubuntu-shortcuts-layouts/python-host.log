@@ -1,0 +1,12 @@
+test_all_actions_and_backup (__main__.Tests.test_all_actions_and_backup) ... ok
+test_bad_document_is_preserved (__main__.Tests.test_bad_document_is_preserved) ... ok
+test_duplicate_alias_key_is_rejected (__main__.Tests.test_duplicate_alias_key_is_rejected) ... ok
+test_empty_user_document (__main__.Tests.test_empty_user_document) ... ok
+test_invalid_modifier_only_and_unknown_actions (__main__.Tests.test_invalid_modifier_only_and_unknown_actions) ... ok
+test_missing_defaults_are_not_written (__main__.Tests.test_missing_defaults_are_not_written) ... ok
+test_symlink_and_oversized_file (__main__.Tests.test_symlink_and_oversized_file) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.008s
+
+OK

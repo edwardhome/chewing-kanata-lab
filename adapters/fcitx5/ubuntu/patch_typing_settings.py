@@ -49,6 +49,9 @@ def apply(replace, p):
 '''    const int escapePreference = chewing_get_escCleanAllBuf(ctx);
     chewing_set_escCleanAllBuf(ctx, 1);
     chewing_handle_Esc(ctx);
+    chewing_cand_close(ctx);
+    chewing_clean_preedit_buf(ctx);
+    chewing_clean_bopomofo_buf(ctx);
     chewing_set_escCleanAllBuf(ctx, escapePreference);
     updateUI(event.inputContext());''')
     replace('src/eim.cpp','void ChewingEngine::observeDoubleShift(KeyEvent &event) {',

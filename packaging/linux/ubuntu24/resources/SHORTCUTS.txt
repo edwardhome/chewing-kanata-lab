@@ -1,0 +1,36 @@
+AI新酷音自訂快捷鍵與英文實體布局
+
+快捷鍵檔案：${XDG_CONFIG_HOME:-~/.config}/ai-chewing/keybindings.json
+格式：
+{
+  "version": 1,
+  "bindings": [
+    {"key":"Ctrl+F12","action":"toggle_simplified_chinese","param":""},
+    {"key":"Ctrl+Delete","action":"selecting_unlearn_phrase","param":""}
+  ]
+}
+
+支援四種動作：
+- text：輸入 param 指定的文字或符號。已完成組字會先提交原文；未完成注音不觸發，避免清除讀音。
+- toggle_simplified_chinese：透過 Fcitx chttrans 切換繁簡輸出，需 fcitx5-module-chttrans。
+- toggle_hsu_keyboard：空組字時切換標準／許氏注音鍵盤，屬目前引擎執行期間切換，不覆寫已儲存布局。
+- selecting_unlearn_phrase：忘掉目前反白候選對應的私人詞彙與確切讀音。需開啟候選游標；不是刪除文字。一般內建詞、工程管理詞庫或無法精確取得讀音範圍時顯示錯誤並保留詞庫。
+
+修飾鍵 Ctrl、Shift、Alt、Super 必須精確符合；不允許只有修飾鍵的快捷鍵。密碼／敏感欄、活動中的 F 手勢不觸發；按鍵放開不重複執行。
+沒有檔案時使用上述兩個預設；空 bindings 關閉預設；錯誤檔案不回退預設。GUI 的維護 backend 為 resources/keybindings.py，寫入會保留同目錄唯一備份。
+
+候選忘詞：
+- 只經目前 AI新酷音 libchewing context 操作自身私人詞庫，不碰其他輸入法詞庫。
+- 標準前／後方選字、非零游標範圍、同字不同讀音分別驗證。
+- 0.6 與 0.11 的候選游標語意不同，程式依已測後端計算範圍；未混入標點時，使用完整 phoneSeq 精確配對。
+- 混合符號的組字缺乏公開 symbol-to-phone 對應 API，拒絕猜測刪詞。
+- libchewing 0.11 忘詞後會依新詞庫重新選字；原注音與組字長度保留，不自動提交。原字形可能隨重新選字改變。
+- 移除私人成分不保證同字詞從內建字典消失。不同版本的原生詞庫仍依既有格式保護策略保存。
+
+模擬英文布局 SimulateEnglishLayout：
+0 無；1 Dvorak；2 Carpalx (QGMLWY)；3 Colemak；4 Colemak-DH ANSI；5 Colemak-DH Orth；6 Workman。
+只在新酷音內部英文模式依實體 XKB keycode 轉換，中文注音配置獨立。
+已核對 dbus、ibus、xim、wayland_v2 前端碼制；keycode=0、未知前端或未知鍵碼保留原事件，不以字母猜實體位置。
+保留 Ctrl／Alt／Super 快捷鍵、Shift＋F 大寫 F 優先與 F 長按數字符號層。普通 F 短按則輸出該實體鍵在英文布局的字元。
+布局資料與 Windows 1.5.0 pinned libchewing INVERTED_* 映射的 570 個 ASCII 項目一致；另以 xkbcommon 驗證 Shift／Caps 的 1152 組組合。
+真實桌面各前端／實體鍵盤仍需使用者驗收，這些 headless 測試不代替 GUI 驗證。

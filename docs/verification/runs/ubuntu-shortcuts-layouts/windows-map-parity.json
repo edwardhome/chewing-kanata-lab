@@ -1,0 +1,9 @@
+{
+  "comparisons": 570,
+  "result": "PASS",
+  "reference": "https://codeberg.org/chewing/libchewing/raw/commit/ec7f595ea7726fa06a9493e819b81669eba605a5/src/input/keymap.rs",
+  "reference_sha256": "1803e7039305e789725b32f4f60eca2e1d4304bc031f827840bf93bf1635d373",
+  "note": "Release 1.5.0 Cargo.lock pinned source verified byte-identical to the independently compared layout reference.",
+  "windows_cargo_version": "0.14.0-alpha.4",
+  "windows_cargo_commit": "ec7f595ea7726fa06a9493e819b81669eba605a5"
+}
