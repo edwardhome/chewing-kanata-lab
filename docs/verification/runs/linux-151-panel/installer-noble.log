@@ -1,0 +1,585 @@
+test_absolute_loader_path (__main__.InstallerTests.test_absolute_loader_path) ... ok
+test_check_is_read_only (__main__.InstallerTests.test_check_is_read_only) ... ok
+test_check_missing_gtk_is_actionable_and_read_only (__main__.InstallerTests.test_check_missing_gtk_is_actionable_and_read_only) ... ok
+test_check_preserves_existing_installation (__main__.InstallerTests.test_check_preserves_existing_installation) ... ok
+test_check_rejects_corruption_without_writes (__main__.InstallerTests.test_check_rejects_corruption_without_writes) ... ok
+test_dangling_registration_symlink_rejected (__main__.InstallerTests.test_dangling_registration_symlink_rejected) ... ok
+test_dangling_target_library_symlink_rejected (__main__.InstallerTests.test_dangling_target_library_symlink_rejected) ... ok
+test_duplicate_manifest_entry_rejected (__main__.InstallerTests.test_duplicate_manifest_entry_rejected) ... ok
+test_duplicate_registration_preserved (__main__.InstallerTests.test_duplicate_registration_preserved) ... ok
+test_empty_manifest_rejected (__main__.InstallerTests.test_empty_manifest_rejected) ... ok
+test_existing_panel_preserved_by_install_and_remove (__main__.InstallerTests.test_existing_panel_preserved_by_install_and_remove) ... ok
+test_explicit_skip_panel (__main__.InstallerTests.test_explicit_skip_panel) ... /usr/lib/python3/dist-packages/gi/module.py:151: Warning: cannot register existing type 'PyGLibUserDirectory'
+  wrapper = enum_register_new_gtype_and_add(info)
+ERROR
+test_feature_resources_installed_and_private_terms_preserved (__main__.InstallerTests.test_feature_resources_installed_and_private_terms_preserved) ... ok
+test_gnome46_selects_compatible_panel (__main__.InstallerTests.test_gnome46_selects_compatible_panel) ... /usr/lib/python3/dist-packages/gi/module.py:151: Warning: cannot register existing type 'PyGLibUserDirectory'
+  wrapper = enum_register_new_gtype_and_add(info)
+ERROR
+test_gnome50_install_includes_panel (__main__.InstallerTests.test_gnome50_install_includes_panel) ... /usr/lib/python3/dist-packages/gi/module.py:151: Warning: cannot register existing type 'PyGLibUserDirectory'
+  wrapper = enum_register_new_gtype_and_add(info)
+ERROR
+test_gnome_check_never_installs_panel (__main__.InstallerTests.test_gnome_check_never_installs_panel) ... /usr/lib/python3/dist-packages/gi/module.py:151: Warning: cannot register existing type 'PyGLibUserDirectory'
+  wrapper = enum_register_new_gtype_and_add(info)
+ERROR
+test_incompatible_panel_refused_before_ime_registration (__main__.InstallerTests.test_incompatible_panel_refused_before_ime_registration) ... /usr/lib/python3/dist-packages/gi/module.py:151: Warning: cannot register existing type 'PyGLibUserDirectory'
+  wrapper = enum_register_new_gtype_and_add(info)
+ERROR
+test_isolated_install (__main__.InstallerTests.test_isolated_install) ... ok
+test_linked_resource_rejected (__main__.InstallerTests.test_linked_resource_rejected) ... ok
+test_missing_manifest_entry_rejected (__main__.InstallerTests.test_missing_manifest_entry_rejected) ... ok
+test_missing_resource_manifest_entry_rejected (__main__.InstallerTests.test_missing_resource_manifest_entry_rejected) ... ok
+test_panel_failure_retry_retains_dictionary (__main__.InstallerTests.test_panel_failure_retry_retains_dictionary) ... /usr/lib/python3/dist-packages/gi/module.py:151: Warning: cannot register existing type 'PyGLibUserDirectory'
+  wrapper = enum_register_new_gtype_and_add(info)
+ERROR
+test_panel_mode_preserves_existing_ime_registration (__main__.InstallerTests.test_panel_mode_preserves_existing_ime_registration) ... /usr/lib/python3/dist-packages/gi/module.py:151: Warning: cannot register existing type 'PyGLibUserDirectory'
+  wrapper = enum_register_new_gtype_and_add(info)
+ERROR
+test_remove_preflights_both_registrations (__main__.InstallerTests.test_remove_preflights_both_registrations) ... ok
+test_remove_preserves_dictionary_settings_and_binary (__main__.InstallerTests.test_remove_preserves_dictionary_settings_and_binary) ... ok
+test_required_resources_cannot_be_omitted_even_with_matching_manifest (__main__.InstallerTests.test_required_resources_cannot_be_omitted_even_with_matching_manifest) ... ok
+test_settings_launcher_install_and_remove (__main__.InstallerTests.test_settings_launcher_install_and_remove) ... ok
+test_tampered_digest_rejected (__main__.InstallerTests.test_tampered_digest_rejected) ... ok
+test_tampered_payload_rejected (__main__.InstallerTests.test_tampered_payload_rejected) ... ok
+test_tampered_resource_rejected (__main__.InstallerTests.test_tampered_resource_rejected) ... ok
+test_target_library_symlink_rejected (__main__.InstallerTests.test_target_library_symlink_rejected) ... ok
+test_unmanaged_registration_preserved (__main__.InstallerTests.test_unmanaged_registration_preserved) ... ok
+test_unmanaged_settings_launcher_preserved (__main__.InstallerTests.test_unmanaged_settings_launcher_preserved) ... ok
+test_version_directory_symlink_rejected (__main__.InstallerTests.test_version_directory_symlink_rejected) ... ok
+
+======================================================================
+ERROR: test_explicit_skip_panel (__main__.InstallerTests.test_explicit_skip_panel)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/linux-151-panel/packaging/linux/ubuntu24/test_installer.py", line 405, in test_explicit_skip_panel
+    code,out,dest,names,calls=self.run_desktop_installer(skip=True)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/linux-151-panel/packaging/linux/ubuntu24/test_installer.py", line 354, in run_desktop_installer
+    try:runpy.run_path(str(self.bundle/'install-preview.py'),run_name='__main__')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 286, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/work/linux-151-validation/ckai-installer-test-q0l1hj9m/bundle/install-preview.py", line 109, in <module>
+    from gi.repository import Gtk
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 147, in create_module
+    dynamic_module = load_overrides(introspection_module)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/gi/overrides/__init__.py", line 112, in load_overrides
+    override_mod = importlib.import_module(override_package_name)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/gi/overrides/GLib.py", line 428, in <module>
+    globals()[attr] = getattr(GLib.UserDirectory, 'DIRECTORY_' + n)
+                              ^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/gi/module.py", line 151, in __getattr__
+    wrapper = enum_register_new_gtype_and_add(info)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Unable to register enum 'PyGLibUserDirectory'
+
+======================================================================
+ERROR: test_gnome46_selects_compatible_panel (__main__.InstallerTests.test_gnome46_selects_compatible_panel)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/linux-151-panel/packaging/linux/ubuntu24/test_installer.py", line 370, in test_gnome46_selects_compatible_panel
+    code,out,dest,names,calls=self.run_desktop_installer(shell='46.0')
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/linux-151-panel/packaging/linux/ubuntu24/test_installer.py", line 354, in run_desktop_installer
+    try:runpy.run_path(str(self.bundle/'install-preview.py'),run_name='__main__')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 286, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/work/linux-151-validation/ckai-installer-test-75i38qc2/bundle/install-preview.py", line 109, in <module>
+    from gi.repository import Gtk
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 147, in create_module
+    dynamic_module = load_overrides(introspection_module)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/gi/overrides/__init__.py", line 112, in load_overrides
+    override_mod = importlib.import_module(override_package_name)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/gi/overrides/GLib.py", line 428, in <module>
+    globals()[attr] = getattr(GLib.UserDirectory, 'DIRECTORY_' + n)
+                              ^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/gi/module.py", line 151, in __getattr__
+    wrapper = enum_register_new_gtype_and_add(info)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Unable to register enum 'PyGLibUserDirectory'
+
+======================================================================
+ERROR: test_gnome50_install_includes_panel (__main__.InstallerTests.test_gnome50_install_includes_panel)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/linux-151-panel/packaging/linux/ubuntu24/test_installer.py", line 361, in test_gnome50_install_includes_panel
+    code,out,dest,names,calls=self.run_desktop_installer()
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/linux-151-panel/packaging/linux/ubuntu24/test_installer.py", line 354, in run_desktop_installer
+    try:runpy.run_path(str(self.bundle/'install-preview.py'),run_name='__main__')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 286, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/work/linux-151-validation/ckai-installer-test-rqj_jlg1/bundle/install-preview.py", line 109, in <module>
+    from gi.repository import Gtk
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 147, in create_module
+    dynamic_module = load_overrides(introspection_module)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/gi/overrides/__init__.py", line 112, in load_overrides
+    override_mod = importlib.import_module(override_package_name)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/gi/overrides/GLib.py", line 428, in <module>
+    globals()[attr] = getattr(GLib.UserDirectory, 'DIRECTORY_' + n)
+                              ^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/gi/module.py", line 151, in __getattr__
+    wrapper = enum_register_new_gtype_and_add(info)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Unable to register enum 'PyGLibUserDirectory'
+
+======================================================================
+ERROR: test_gnome_check_never_installs_panel (__main__.InstallerTests.test_gnome_check_never_installs_panel)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/linux-151-panel/packaging/linux/ubuntu24/test_installer.py", line 375, in test_gnome_check_never_installs_panel
+    code,out,dest,names,calls=self.run_desktop_installer('check')
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/linux-151-panel/packaging/linux/ubuntu24/test_installer.py", line 354, in run_desktop_installer
+    try:runpy.run_path(str(self.bundle/'install-preview.py'),run_name='__main__')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 286, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/work/linux-151-validation/ckai-installer-test-3wnb924o/bundle/install-preview.py", line 109, in <module>
+    from gi.repository import Gtk
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 147, in create_module
+    dynamic_module = load_overrides(introspection_module)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/gi/overrides/__init__.py", line 112, in load_overrides
+    override_mod = importlib.import_module(override_package_name)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/gi/overrides/GLib.py", line 428, in <module>
+    globals()[attr] = getattr(GLib.UserDirectory, 'DIRECTORY_' + n)
+                              ^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/gi/module.py", line 151, in __getattr__
+    wrapper = enum_register_new_gtype_and_add(info)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Unable to register enum 'PyGLibUserDirectory'
+
+======================================================================
+ERROR: test_incompatible_panel_refused_before_ime_registration (__main__.InstallerTests.test_incompatible_panel_refused_before_ime_registration)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/linux-151-panel/packaging/linux/ubuntu24/test_installer.py", line 390, in test_incompatible_panel_refused_before_ime_registration
+    code,out,dest,names,calls=self.run_desktop_installer(existing=True,incompatible=True)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/linux-151-panel/packaging/linux/ubuntu24/test_installer.py", line 354, in run_desktop_installer
+    try:runpy.run_path(str(self.bundle/'install-preview.py'),run_name='__main__')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 286, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/work/linux-151-validation/ckai-installer-test-l1ol88ml/bundle/install-preview.py", line 109, in <module>
+    from gi.repository import Gtk
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 147, in create_module
+    dynamic_module = load_overrides(introspection_module)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/gi/overrides/__init__.py", line 112, in load_overrides
+    override_mod = importlib.import_module(override_package_name)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/gi/overrides/GLib.py", line 428, in <module>
+    globals()[attr] = getattr(GLib.UserDirectory, 'DIRECTORY_' + n)
+                              ^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/gi/module.py", line 151, in __getattr__
+    wrapper = enum_register_new_gtype_and_add(info)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Unable to register enum 'PyGLibUserDirectory'
+
+======================================================================
+ERROR: test_panel_failure_retry_retains_dictionary (__main__.InstallerTests.test_panel_failure_retry_retains_dictionary)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/linux-151-panel/packaging/linux/ubuntu24/test_installer.py", line 413, in test_panel_failure_retry_retains_dictionary
+    code,out,dest,names,calls=self.run_desktop_installer(fail=True)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/linux-151-panel/packaging/linux/ubuntu24/test_installer.py", line 354, in run_desktop_installer
+    try:runpy.run_path(str(self.bundle/'install-preview.py'),run_name='__main__')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 286, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/work/linux-151-validation/ckai-installer-test-ajstwpvi/bundle/install-preview.py", line 109, in <module>
+    from gi.repository import Gtk
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 147, in create_module
+    dynamic_module = load_overrides(introspection_module)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/gi/overrides/__init__.py", line 112, in load_overrides
+    override_mod = importlib.import_module(override_package_name)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/gi/overrides/GLib.py", line 428, in <module>
+    globals()[attr] = getattr(GLib.UserDirectory, 'DIRECTORY_' + n)
+                              ^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/gi/module.py", line 151, in __getattr__
+    wrapper = enum_register_new_gtype_and_add(info)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Unable to register enum 'PyGLibUserDirectory'
+
+======================================================================
+ERROR: test_panel_mode_preserves_existing_ime_registration (__main__.InstallerTests.test_panel_mode_preserves_existing_ime_registration)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/linux-151-panel/packaging/linux/ubuntu24/test_installer.py", line 399, in test_panel_mode_preserves_existing_ime_registration
+    code,out,dest,names,calls=self.run_desktop_installer('panel')
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/linux-151-panel/packaging/linux/ubuntu24/test_installer.py", line 354, in run_desktop_installer
+    try:runpy.run_path(str(self.bundle/'install-preview.py'),run_name='__main__')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 286, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/work/linux-151-validation/ckai-installer-test-_1252xfl/bundle/install-preview.py", line 109, in <module>
+    from gi.repository import Gtk
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 146, in create_module
+    importlib.import_module('gi.repository.' + dep.split("-")[0])
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "/usr/lib/python3/dist-packages/gi/importer.py", line 147, in create_module
+    dynamic_module = load_overrides(introspection_module)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/gi/overrides/__init__.py", line 112, in load_overrides
+    override_mod = importlib.import_module(override_package_name)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/gi/overrides/GLib.py", line 428, in <module>
+    globals()[attr] = getattr(GLib.UserDirectory, 'DIRECTORY_' + n)
+                              ^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3/dist-packages/gi/module.py", line 151, in __getattr__
+    wrapper = enum_register_new_gtype_and_add(info)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Unable to register enum 'PyGLibUserDirectory'
+
+----------------------------------------------------------------------
+Ran 34 tests in 5.297s
+
+FAILED (errors=7)

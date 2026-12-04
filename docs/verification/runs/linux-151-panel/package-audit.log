@@ -1,0 +1,6 @@
+PASS package manifest: 60 files
+PASS unchanged tested engine: 2658b4acd4537566ff64b6794cc355aec0f4ff9baf7cd2c7745eeb43759a0301
+PASS Kimpanel 83: 8 source files, metadata compatibility, GPL license
+PASS Kimpanel 92: 8 source files, metadata compatibility, GPL license
+ARCHIVE 1f4b856708b6f33abff836a7b51018c737923062a36f1e506ef519c746feee15 705724
+BUILD_COMMIT d23587640fda5359939e1278fbcd260a0410a4fe
