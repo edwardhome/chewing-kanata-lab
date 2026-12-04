@@ -9,7 +9,7 @@ public:
     void reset() { *this = {}; }
     void otherKey() { down_ = 0; armed_ = false; }
     bool shift(uint32_t key, bool release, bool repeat, bool disallowed,
-               uint32_t time, bool eventClock, uint32_t interval) {
+               uint32_t time, bool eventClock, uint32_t interval, uint32_t tapLimit = 0) {
         if (clockKnown_ && eventClock_ != eventClock) reset();
         clockKnown_ = true;
         eventClock_ = eventClock;
@@ -22,7 +22,7 @@ public:
         }
         if (down_ != key) { otherKey(); return false; }
         down_ = 0;
-        if (uint32_t(time - pressedAt_) > interval) {
+        if (uint32_t(time - pressedAt_) > (tapLimit ? tapLimit : interval)) {
             armed_ = false;
             return false;
         }

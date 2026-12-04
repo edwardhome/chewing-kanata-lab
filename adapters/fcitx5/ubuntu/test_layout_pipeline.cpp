@@ -101,14 +101,16 @@ int main(int argc, char **argv) {
     pass("fresh configuration defaults to standard Bopomofo");
     const std::vector<std::pair<std::string,std::string>> layouts={
         {"Default Keyboard","KB_DEFAULT"},{"Hsu's Keyboard","KB_HSU"},
-        {"IBM Keyboard","KB_IBM"},{"Gin-Yieh Keyboard","KB_GIN_YEIH"},
+        {"IBM Keyboard","KB_IBM"},{"Gin-Yieh Keyboard","KB_GIN_YIEH"},
         {"ETen Keyboard","KB_ET"},{"ETen26 Keyboard","KB_ET26"},
         {"Dvorak Keyboard","KB_DVORAK"},{"Dvorak Keyboard with Hsu's support","KB_DVORAK_HSU"},
         {"DACHEN_CP26 Keyboard","KB_DACHEN_CP26"},{"Han-Yu PinYin Keyboard","KB_HANYU_PINYIN"},
         {"Carpalx Keyboard","KB_CARPALX"}};
     for(const auto &layout:layouts){
         clear();RawConfig cfg;cfg["Layout"]=layout.first;addon->setConfig(cfg);
-        assert(kb()==chewing_KBStr2Num(layout.second.c_str()));
+        const int expected = chewing_KBStr2Num(layout.second.c_str());
+        assert(layout.second == "KB_DEFAULT" || expected > 0);
+        assert(kb()==expected);
         pass("layout enum maps correctly: "+layout.first);
     }
     auto layout=[&](const std::string &name){clear();RawConfig cfg;cfg["Layout"]=name;addon->setConfig(cfg);};

@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "library": "libchewing.so.3",
+  "options": {
+    "SortCandidatesByFrequency": false,
+    "ConversionEngine": false
+  },
+  "layouts": {
+    "Default Keyboard": true,
+    "Hsu's Keyboard": true,
+    "IBM Keyboard": true,
+    "Gin-Yieh Keyboard": true,
+    "ETen Keyboard": true,
+    "ETen26 Keyboard": true,
+    "Dvorak Keyboard": true,
+    "Dvorak Keyboard with Hsu's support": true,
+    "DACHEN_CP26 Keyboard": true,
+    "Han-Yu PinYin Keyboard": true,
+    "Carpalx Keyboard": true,
+    "THL Pinyin Keyboard": true,
+    "MPS2 Pinyin Keyboard": true,
+    "Colemak Keyboard": false,
+    "Colemak DH ANSI Keyboard": false,
+    "Colemak DH Orth Keyboard": false,
+    "Workman Keyboard": false
+  },
+  "fallbacks": {
+    "ConversionEngine": 1,
+    "SortCandidatesByFrequency": false
+  }
+}

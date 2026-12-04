@@ -1071,3 +1071,6 @@ with (p / 'po' / 'zh_TW.po').open('a') as translations:
 # populateConfig already resets the double-Shift gesture; F snapshots stay fixed.
 replace('src/eim.h', '        populateConfig();\n        safeSaveAsIni',
         '        populateConfig();\n        loadFeatureConfigs();\n        safeSaveAsIni')
+# Portable typing preferences; keep this final stage independent of platform UI.
+from patch_typing_settings import apply as apply_typing_settings
+apply_typing_settings(replace, p)

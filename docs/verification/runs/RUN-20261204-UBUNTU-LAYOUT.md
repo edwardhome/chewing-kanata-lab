@@ -6,7 +6,7 @@
 
 使用者回報 dev.ubuntu.4 注音鍵位錯位、無法輸入「測試」。本輪唯讀查到使用者設定 `Layout="ETen Keyboard"`，並確認桌面載入 dev.ubuntu.4。這是倚天配置，與標準注音不同。無法從此設定追溯是何時或由誰選取，不把它描述成使用者誤操作或已證實的安裝器缺陷。
 
-原始碼預設為 `ChewingLayout::Default`，11 項配置名稱依 enum 正確對應 libchewing `KB_*`；未發現索引移位。由真正 addon 和 Fcitx 輸入事件流程確認：
+原始碼預設為 `ChewingLayout::Default`，初步測試把 11 項配置名稱與同一份映射表比對，未察覺精業名稱的拼字錯誤。後續獨立能力探測發現上游 `KB_GIN_YEIH` 應為 `KB_GIN_YIEH`，錯名會回落標準配置；已修正並加上非 Default 必須大於 0 的獨立檢查。倚天配置正確，並非本次使用者錯位的程式索引缺陷。由真正 addon 和 Fcitx 輸入事件流程確認：
 
 - 標準注音：`h` → ㄘ、`k` → ㄜ、`g` → ㄕ。
 - 標準注音：`h k 4 g 4 Enter` 提交「測試」。
