@@ -1,0 +1,31 @@
+I2026-12-04 15:47:57.037125 instance.cpp:1420] Override Enabled Addons: {keyboard, ai-chewing}
+I2026-12-04 15:47:57.039554 instance.cpp:1421] Override Disabled Addons: {all}
+I2026-12-04 15:47:57.040681 addonmanager.cpp:204] Loaded addon keyboard
+I2026-12-04 15:47:57.041037 inputmethodmanager.cpp:210] Found 1 input method(s) in addon keyboard
+I2026-12-04 15:47:57.051958 addonmanager.cpp:204] Loaded addon ai-chewing
+PASS 1 initial letter delay defaults to 250 ms and rejects outside 100 through 1000
+PASS 2 short Shift S remains uppercase
+PASS 3 short Shift F remains uppercase without F layer
+PASS 4 elapsed keyup fallback lowercases without waiting for timer delivery
+PASS 5 autorepeat is consumed before and after single lowercase transformation
+PASS 6 Shift release preserves pending hold and lowercase keyup matches original key
+PASS 7 event timestamp wrap is safe
+PASS 8 another letter cancels hold without changing uppercase prefix
+PASS 9 backspace cancels pending transform
+PASS 10 modifier shortcut cancels pending transform
+PASS 11 direct English Shift letter is not retrospectively edited
+PASS 12 real timer lowercases held first letter without another event
+PASS 13 held Shift F lowercases letter without entering symbol layer
+PASS 14 initial letter timer is independent of F hold delay
+PASS 15 released short letter cannot be changed by stale timer
+PASS 16 real timer still runs when Shift was released first
+PASS 17 reset invalidates callback generation
+PASS 18 focus loss prevents timer edits in old context
+PASS 19 sensitive capability change cancels timer
+PASS 20 configuration reload cancels timer without rewriting text
+PASS 21 old generation cannot transform new composition
+PASS 22 new generation transforms only its own held letter
+PASS 23 ordinary F symbol timer remains independent
+TOTAL 23 initial letter cases
+I2026-12-04 15:48:01.857019 addonmanager.cpp:306] Unloading addon ai-chewing
+I2026-12-04 15:48:01.861816 addonmanager.cpp:306] Unloading addon keyboard

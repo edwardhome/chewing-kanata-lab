@@ -1084,3 +1084,5 @@ replace('src/eim.cpp', '    if (*config_.EnableAppInputRules &&',
 replace('src/eim.cpp', 'void ChewingEngine::activate(const InputMethodEntry &,\n                             InputContextEvent &event) {',
         'void ChewingEngine::activate(const InputMethodEntry &,\n                             InputContextEvent &event) {\n'
         '    lexicon_.loadManagedFromFile((getAiChewingDataDir() / "managed-lexicon" / "active.json").string());')
+from patch_initial_letter_hold import apply as apply_initial_letter_hold
+apply_initial_letter_hold(replace, p)
