@@ -1,0 +1,6 @@
+Kimpanel / Input Method Panel, by Weng Xuetian and upstream contributors.
+https://github.com/wengxt/gnome-shell-extension-kimpanel
+GPL-2.0; original license in COPYING. Official GNOME extension archives are unmodified.
+Each corresponding source archive includes JavaScript, schema XML, translations and build instructions.
+Source commit selected by exact comparison of all distributed JavaScript, stylesheet and schema XML files.
+Automatic selection is limited to tested target desktop majors: Ubuntu 24.04 GNOME 46 and Ubuntu 26.04 GNOME 50.

@@ -42,7 +42,7 @@ class InstallerTests(unittest.TestCase):
         # HOME/data/config snapshots while retaining it inside this fixture.
         self.cache = self.root / 'runtime-cache'
         self.cache.mkdir()
-        self.env = dict(os.environ, HOME=str(self.home), XDG_DATA_HOME=str(self.data),
+        self.env = dict(os.environ, XDG_CURRENT_DESKTOP='', XDG_SESSION_DESKTOP='', DBUS_SESSION_BUS_ADDRESS='', HOME=str(self.home), XDG_DATA_HOME=str(self.data),
                         XDG_CONFIG_HOME=str(self.config), XDG_CACHE_HOME=str(self.cache))
         self.addon = self.data / 'fcitx5/addon/ai-chewing.conf'
         self.entry = self.data / 'fcitx5/inputmethod/ai-chewing.conf'
@@ -116,6 +116,9 @@ class InstallerTests(unittest.TestCase):
         # Independent package contract: omitting a file and its checksum must fail.
         names = (
             'engineering-terms.json', 'check_update.py', 'ai_chewing_settings.py',
+            'panel_setup.py', 'kimpanel/manifest.json', 'kimpanel/kimpanel-83.zip',
+            'kimpanel/kimpanel-92.zip', 'kimpanel/source-83.tar.gz', 'kimpanel/source-92.tar.gz',
+            'kimpanel/COPYING', 'kimpanel/NOTICE.txt',
             'settings_store.py', 'f-layer-defaults.json', 'app_rules.py',
             'app-rules.default.json', 'runtime_capabilities.py', 'managed_lexicon_ui.py',
             'ai_chewing_lexicon.py', 'keybindings.py', 'keybindings_ui.py',
@@ -310,6 +313,109 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(self.addon.read_bytes(), saved_addon)
         self.assertEqual(self.entry.read_text(), 'unmanaged second registration\n')
 
+
+    def run_desktop_installer(self, mode='install', shell='50.1', existing=False, incompatible=False, fail=False, skip=False):
+        import contextlib, importlib.util, io, json, runpy, zipfile
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        sys.dont_write_bytecode = True
+        spec=importlib.util.spec_from_file_location('panel_setup',self.bundle/'resources/panel_setup.py')
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        destination=self.data/'gnome-shell/extensions/kimpanel@kde.org'
+        if existing:
+            destination.mkdir(parents=True,exist_ok=True)
+            (destination/'metadata.json').write_text(json.dumps({'uuid':module.UUID,'version':92,'shell-version':['51' if incompatible else shell.split('.')[0]]}))
+            (destination/'preserve.txt').write_text('existing extension')
+        names=['keep@other']
+        calls=[]
+        class Desktop:
+            def version(self):return shell
+            def permitted(self):return True
+            def info(self):return {}
+            def enable(self):
+                if module.UUID not in names:names.append(module.UUID)
+        def runner(args,**kwargs):
+            calls.append(args)
+            if fail:return SimpleNamespace(returncode=1,stderr='synthetic failure')
+            self.assertNotIn('--force',args)
+            destination.mkdir(parents=True)
+            with zipfile.ZipFile(args[-1]) as z:z.extractall(destination)
+            return SimpleNamespace(returncode=0,stderr='',stdout=module.UUID)
+        original_apply=module.apply
+        output=io.StringIO()
+        env=dict(self.env,XDG_CURRENT_DESKTOP='ubuntu:GNOME')
+        argv=[str(self.bundle/'install-preview.py'),mode]+(['--skip-desktop-panel'] if skip else [])
+        code=0
+        with patch.dict(os.environ,env),patch.dict(sys.modules,{'panel_setup':module}), \
+             patch.object(module,'GnomeDesktop',return_value=Desktop()), \
+             patch.object(module.shutil,'which',return_value='/usr/bin/gnome-extensions'), \
+             patch.object(module,'apply',side_effect=lambda plan:original_apply(plan,runner)), \
+             patch.object(sys,'argv',argv),patch.object(sys,'path',sys.path[:]),contextlib.redirect_stdout(output):
+            try:runpy.run_path(str(self.bundle/'install-preview.py'),run_name='__main__')
+            except SystemExit as error:code=error.code
+        self.assertEqual(self.dictionary.read_bytes(),SENTINEL)
+        self.assertEqual(self.native_dictionary.read_bytes(),SENTINEL)
+        return code,output.getvalue(),destination,names,calls
+
+    def test_gnome50_install_includes_panel(self):
+        code,out,dest,names,calls=self.run_desktop_installer()
+        self.assertEqual(code,0)
+        self.assertTrue(self.addon.exists())
+        self.assertTrue((dest/'extension.js').exists())
+        self.assertIn('登出 Ubuntu 再登入',out)
+        self.assertEqual(names,['keep@other','kimpanel@kde.org'])
+        self.assertIn('kimpanel-92.zip',calls[0][-1])
+
+    def test_gnome46_selects_compatible_panel(self):
+        code,out,dest,names,calls=self.run_desktop_installer(shell='46.0')
+        self.assertEqual(code,0)
+        self.assertIn('kimpanel-83.zip',calls[0][-1])
+
+    def test_gnome_check_never_installs_panel(self):
+        code,out,dest,names,calls=self.run_desktop_installer('check')
+        self.assertEqual(code,0)
+        self.assertFalse(dest.exists())
+        self.assertEqual(names,['keep@other'])
+        self.assertFalse(calls)
+        self.assert_no_registration()
+
+    def test_existing_panel_preserved_by_install_and_remove(self):
+        code,out,dest,names,calls=self.run_desktop_installer(existing=True)
+        self.assertEqual(code,0)
+        self.assertFalse(calls)
+        self.run_installer('remove')
+        self.assertEqual((dest/'preserve.txt').read_text(),'existing extension')
+
+    def test_incompatible_panel_refused_before_ime_registration(self):
+        code,out,dest,names,calls=self.run_desktop_installer(existing=True,incompatible=True)
+        self.assertNotEqual(code,0)
+        self.assertFalse(self.base.exists())
+        self.assert_no_registration()
+        self.assertEqual((dest/'preserve.txt').read_text(),'existing extension')
+
+    def test_panel_mode_preserves_existing_ime_registration(self):
+        self.addon.parent.mkdir(parents=True)
+        self.addon.write_bytes(b'previous IME registration')
+        code,out,dest,names,calls=self.run_desktop_installer('panel')
+        self.assertEqual(code,0)
+        self.assertEqual(self.addon.read_bytes(),b'previous IME registration')
+        self.assertFalse(self.base.exists())
+
+    def test_explicit_skip_panel(self):
+        code,out,dest,names,calls=self.run_desktop_installer(skip=True)
+        self.assertEqual(code,0)
+        self.assertFalse(dest.exists())
+        self.assertFalse(calls)
+        self.assertEqual(names,['keep@other'])
+        self.assertTrue(self.addon.exists())
+
+    def test_panel_failure_retry_retains_dictionary(self):
+        code,out,dest,names,calls=self.run_desktop_installer(fail=True)
+        self.assertNotEqual(code,0)
+        self.assert_no_registration()
+        code,out,dest,names,calls=self.run_desktop_installer()
+        self.assertEqual(code,0)
+        self.assertTrue(self.addon.exists())
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

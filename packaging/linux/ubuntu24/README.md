@@ -1,18 +1,28 @@
-# AI新酷音 Ubuntu 1.5.0
+# AI新酷音 Ubuntu 1.5.1
 
-AI新酷音 Ubuntu AMD64 1.5.0
+AI新酷音 Ubuntu AMD64 1.5.1
 
-本版以 Windows 1.5.0 的功能與設定為對照。Ubuntu 26.04 提供目前引擎支援的完整打字選項；Ubuntu 24.04 使用系統舊版 libchewing，部分鍵盤、候選頻率排序和轉換引擎選項會停用。桌面外觀、繁簡轉換與游標定位交由 Fcitx5 的對應元件處理。
+本版修正 GNOME／Wayland 候選框定位的安裝整合，輸入引擎沿用已驗收的 Linux 1.5.0。功能以 Windows 1.5.0 的功能與設定為對照。Ubuntu 26.04 提供目前引擎支援的完整打字選項；Ubuntu 24.04 使用系統舊版 libchewing，部分鍵盤、候選頻率排序和轉換引擎選項會停用。桌面外觀、繁簡轉換與游標定位交由 Fcitx5 的對應元件處理。
+
+本版新增：GNOME 面板一次設定
+- 在 Ubuntu 24.04／GNOME 46，安裝器選用官方 Kimpanel 83；Ubuntu 26.04／GNOME 50 選用官方 Kimpanel 92。
+- 面板套件、原始碼與授權已隨包附上，安裝期間不需要上網下載面板。
+- 一般 install 指令會一起安裝與啟用面板，不需要另外安裝擴充套件。已有相容 Kimpanel 時保留原檔；不覆寫不相容版本、不解除桌面的全域擴充套件限制。
+- 新面板通常需要「儲存工作 → 登出 Ubuntu → 再登入」才生效。關閉終端機、重新開啟應用程式或只重啟 Fcitx 都不等於重新登入。
+- 安裝器不替你登出、不重啟 GNOME/Fcitx；其他桌面與未支援 GNOME 版本保留原面板並明確提示。
+- 已裝 1.5.0 而只想補面板者，可在本包執行 python3 install-preview.py panel，原有輸入法註冊不變。
+- 要明確略過面板：python3 install-preview.py install --skip-desktop-panel。
+- 移除 AI新酷音會保留共用 Kimpanel。要回復原候選面板：gnome-extensions disable kimpanel@kde.org。
 
 安裝位置與入口
-程式安裝到目前使用者的 ~/.local/share/ai-chewing/previews/1.5.0/。
+程式安裝到目前使用者的 ~/.local/share/ai-chewing/previews/1.5.1/。
 previews 是沿用舊版的內部資料夾名稱，不代表此包為測試版本。
 安裝後在應用程式選單搜尋「AI新酷音設定」，即可調整注音鍵盤、圖形 F 分層、APP 規則、快捷鍵與詞庫。
 原生打字設定存在 ~/.config/fcitx5/conf/ai-chewing.conf；F／APP／快捷鍵附加設定存在 ~/.config/ai-chewing/；私人資料存在 ~/.local/share/ai-chewing/。若自行指定 XDG 路徑，使用該路徑。
 
 安裝（由使用者操作；不要用 sudo 執行安裝器）
 1. 在下載目錄驗證：sha256sum -c SHA256SUMS.txt
-2. 解壓縮 tar.gz，進入 AI-Chewing-Ubuntu24.04-amd64-1.5.0 目錄。檔名表示 Noble 相容建置，同一份程式也測試於 Ubuntu 26.04。
+2. 解壓縮 tar.gz，進入 AI-Chewing-Ubuntu24.04-amd64-1.5.1 目錄。檔名表示 Noble 相容建置，同一份程式也測試於 Ubuntu 26.04。
 3. 安裝所需系統元件：
    sudo apt install fcitx5 fcitx5-config-qt fcitx5-frontend-gtk3 fcitx5-frontend-gtk4 fcitx5-frontend-qt5 fcitx5-module-chttrans libchewing3 libchewing3-data python3 python3-gi gir1.2-gtk-3.0 fonts-noto-cjk
 4. 先檢查新包：python3 install-preview.py check
@@ -20,7 +30,7 @@ previews 是沿用舊版的內部資料夾名稱，不代表此包為測試版�
 5. 已安裝舊版者，在舊包目錄執行 python3 install-preview.py remove。
    這只移除該版註冊，保留設定、私人詞庫及版本檔案。若已無舊包，可在舊版安裝目錄執行其 install-preview.py remove。
 6. 在新包目錄執行：python3 install-preview.py install
-7. 儲存工作後，自行重新啟動 Fcitx5（或登出再登入），在 Fcitx5 設定加入「AI新酷音（Ubuntu）」。
+7. 若顯示面板需重新登入，請先儲存工作，登出 Ubuntu 再登入；否則可自行重新啟動 Fcitx5。在 Fcitx5 設定加入「AI新酷音（Ubuntu）」。
 8. 開啟「AI新酷音設定」。如果原本注音鍵位錯位，將注音鍵盤選為「標準注音（大千）」並按套用。先前的倚天等設定會保留，不會被安裝器偷偷改寫。
 9. 要移除本版註冊：python3 install-preview.py remove。需要回復時，保留原包並重新註冊原版；私人資料仍保留。
 
@@ -46,9 +56,9 @@ Ubuntu 24.04 原生私人詞庫使用 userphrase.sqlite；26.04 使用 userphras
 設定儲存保留備份，偵測其他視窗修改時拒絕覆寫。安裝／移除不碰私人詞庫、不修改 Kanata、不替你重新啟動輸入法。
 
 桌面驗收與限制
-自動化測試包含實際引擎與雙版本 libchewing、隔離設定頁、D-Bus 設定與安裝器。實體鍵盤、目前桌面的 Wayland/X11 游標座標、各應用實際 ID 與真實 Ollama 仍為 NOT_RUN。
+自動化測試包含實際引擎與雙版本 libchewing、隔離設定頁、D-Bus 設定與安裝器。WorkstationY 的 Ubuntu 26.04／GNOME 50／Wayland／150% 縮放已由使用者確認：啟用 Kimpanel 92 後，原本程式的選字框正常，並實測 Å、SiO₂。這是指定桌面的實測，不代表所有應用、所有螢幕縮放與 GNOME 46 均實測通過；真實 Ollama 仍為 NOT_RUN。
 候選外觀在「Fcitx 候選外觀」調整；使用 GNOME Kimpanel 時由面板控制。沒有把 Windows TSF 的視窗色彩／像素設定假裝成 Linux 可用功能。
-選字框與切換提示位置由應用、Fcitx 前端及桌面面板共同回報。本版不宣稱已修好你目前所有程式的偏移；請參考 resources/CARET_SETUP.txt。
+選字框與切換提示位置由應用、Fcitx 前端及桌面面板共同回報。本版已把指定 GNOME 版本的 Kimpanel 設定納入安裝；其他環境仍應實際確認位置。請參考 resources/CARET_SETUP.txt。
 安裝後優先確認：標準鍵盤 h k 4 g 4 可組「測試」、雙 Shift、英文 F 層、終端機／檔案總管預設英文、實際游標旁選字位置。
 
 來源與授權
@@ -57,4 +67,4 @@ LGPL-2.1-or-later；UPSTREAM-COPYING 與修改後對應來源 corresponding-sour
 英文詞庫與布局資料的原始授權／來源聲明位於 resources/common-english/ 及 resources/XKEYBOARD-CONFIG-COPYRIGHT.txt。
 SHA256SUMS 涵蓋程式庫、安裝器、說明與所有資源。resources/BUILD_COMMIT 記錄封裝來源提交。
 
-開發入口：`test_headless.sh`、`prepare_resources.py`、`package_preview.sh`、`test_installer.py`。建置使用既有 Noble PRoot；交付同一份 AMD64 程式在 Ubuntu 24.04 與 26.04 測試。所有開發與驗證輸出保留於 Project 目錄。
+Kimpanel 授權與來源：resources/kimpanel/COPYING、NOTICE.txt、manifest.json 及 source-83.tar.gz／source-92.tar.gz。官方 zip 保持原樣，與本輸入引擎分別授權。

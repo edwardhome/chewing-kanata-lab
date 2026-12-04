@@ -7,8 +7,9 @@ import platform
 import re
 import shutil
 import sys
+sys.dont_write_bytecode = True
 
-VERSION = '1.5.0'
+VERSION = '1.5.1'
 REQUIRED_FILES = {
     'libai-chewing.so', 'ai-chewing.conf', 'install-preview.py',
     'UPSTREAM-COPYING', 'corresponding-source.tar.gz', 'README.txt',
@@ -32,6 +33,10 @@ def verify_bundle(src):
             resource_files.add(path.relative_to(src).as_posix())
     required = REQUIRED_FILES | resource_files
     if not {'resources/engineering-terms.json', 'resources/check_update.py',
+            'resources/panel_setup.py', 'resources/kimpanel/manifest.json',
+            'resources/kimpanel/kimpanel-83.zip', 'resources/kimpanel/kimpanel-92.zip',
+            'resources/kimpanel/source-83.tar.gz', 'resources/kimpanel/source-92.tar.gz',
+            'resources/kimpanel/COPYING', 'resources/kimpanel/NOTICE.txt',
             'resources/ai_chewing_settings.py', 'resources/settings_store.py',
             'resources/f-layer-defaults.json', 'resources/app_rules.py',
             'resources/app-rules.default.json', 'resources/runtime_capabilities.py',
@@ -65,9 +70,13 @@ if platform.system() != 'Linux' or platform.machine() not in ('x86_64', 'amd64')
     raise SystemExit('This package requires Linux AMD64.')
 if os.geteuid() == 0:
     raise SystemExit('Run as your desktop user, without sudo.')
-mode = sys.argv[1] if len(sys.argv) == 2 else ''
-if mode not in ('install', 'remove', 'check'):
-    raise SystemExit('Usage: python3 install-preview.py install|remove|check')
+args = sys.argv[1:]
+skip_panel = '--skip-desktop-panel' in args
+if skip_panel:
+    args.remove('--skip-desktop-panel')
+mode = args[0] if len(args) == 1 else ''
+if mode not in ('install', 'remove', 'check', 'panel') or (skip_panel and mode not in ('install', 'check')):
+    raise SystemExit('Usage: python3 install-preview.py install|remove|check|panel [--skip-desktop-panel]')
 home = Path.home()
 data = Path(os.environ.get('XDG_DATA_HOME', str(home / '.local/share')))
 if not data.is_absolute():
@@ -89,7 +98,7 @@ if mode == 'remove':
     for path in (addon, entry, launcher):
         if path.exists():
             path.unlink()
-    print('AI Chewing registration removed. Dictionary, settings and binaries retained. Restart Fcitx5 yourself when ready.')
+    print('AI Chewing registration removed. Dictionary, settings, binaries and shared Kimpanel retained. Restart Fcitx5 yourself when ready.')
     raise SystemExit(0)
 
 src = Path(__file__).resolve().parent
@@ -100,8 +109,22 @@ try:
     from gi.repository import Gtk
 except (ImportError, ValueError):
     raise SystemExit('設定界面需要 python3-gi 和 gir1.2-gtk-3.0；請先安裝依賴，再更新輸入法。')
+sys.path.insert(0, str(src / 'resources'))
+import panel_setup
+try:
+    panel_plan = ({'status': 'skipped', 'message': '已明確略過桌面面板設定。'}
+                  if skip_panel else panel_setup.prepare(src / 'resources', force=mode == 'panel'))
+except Exception as error:
+    raise SystemExit('桌面面板檢查未完成：' + str(error))
+print(panel_plan['message'])
 if mode == 'check':
     print('Package and GTK dependencies verified. No installed files were changed.')
+    raise SystemExit(0)
+if mode == 'panel':
+    try:
+        print(panel_setup.apply(panel_plan)['message'])
+    except Exception as error:
+        raise SystemExit(str(error))
     raise SystemExit(0)
 for path in (addon, entry, launcher):
     if exists(path):
@@ -123,6 +146,10 @@ else:
     for name in REQUIRED_FILES | {'SHA256SUMS'}:
         shutil.copy2(src / name, base / name)
     shutil.copytree(src / 'resources', resource_target)
+try:
+    panel_result = panel_setup.apply(panel_plan)
+except Exception as error:
+    raise SystemExit('面板設定未完成，尚未建立新酷音註冊；可直接重試安裝。\n' + str(error))
 addon.parent.mkdir(parents=True, exist_ok=True)
 entry.parent.mkdir(parents=True, exist_ok=True)
 launcher.parent.mkdir(parents=True, exist_ok=True)
@@ -143,6 +170,8 @@ except OSError:
     for path in created:
         path.unlink()
     raise
-print('Registered AI Chewing Ubuntu 1.5.0. No input method was started or restarted.')
+print('Registered AI Chewing Ubuntu 1.5.1. No input method was started or restarted.')
 print('When ready, restart your Fcitx5 session and add AI Chewing (Ubuntu) using Fcitx5 configuration.')
 print('Open AI新酷音設定 from the applications menu to manage keyboard, F layer, app rules and dictionaries.')
+
+print(panel_result['message'])

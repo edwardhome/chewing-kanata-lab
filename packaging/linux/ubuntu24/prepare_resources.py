@@ -12,6 +12,7 @@ def copy_resources(repo, target):
         raise ValueError('Resource destination must be empty')
     shutil.copy2(repo / 'policy-core/resources/engineering-terms.json', target)
     shutil.copytree(repo / 'policy-core/resources/common-english', target / 'common-english')
+    shutil.copytree(repo / 'packaging/linux/ubuntu24/kimpanel', target / 'kimpanel')
     for item in (repo / 'packaging/linux/ubuntu24/resources').iterdir():
         if item.is_file() and item.suffix in ('.py', '.json', '.txt'):
             shutil.copy2(item, target / item.name)
@@ -22,7 +23,7 @@ def copy_resources(repo, target):
     managed = repo / 'packaging/linux/ubuntu24/ai_chewing_lexicon.py'
     if managed.exists():
         shutil.copy2(managed, target)
-    (target / 'VERSION').write_text('1.5.0\n')
+    (target / 'VERSION').write_text('1.5.1\n')
 
 if __name__ == '__main__':
     if len(sys.argv) != 2:

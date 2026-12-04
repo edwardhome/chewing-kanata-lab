@@ -1,0 +1,23 @@
+{
+  "uuid": "kimpanel@kde.org",
+  "releases": [
+    {
+      "shell_major": 46,
+      "version": 83,
+      "archive": "kimpanel-83.zip",
+      "sha256": "b8d83c1bc6e903a280dc0492b9b4e3be4b2713ab96c669d1ae90e625eacf675f",
+      "download_url": "https://extensions.gnome.org/download-extension/kimpanel@kde.org.shell-extension.zip?version_tag=57768",
+      "source_archive": "source-83.tar.gz",
+      "source_commit": "7c7cbfd5362e1dcfb48dfc19814f9e66db445d09"
+    },
+    {
+      "shell_major": 50,
+      "version": 92,
+      "archive": "kimpanel-92.zip",
+      "sha256": "7a12cddb91964e3aaf207f794ede485f581567fce5bbae0370399159ccddc31a",
+      "download_url": "https://extensions.gnome.org/download-extension/kimpanel@kde.org.shell-extension.zip?version_tag=75158",
+      "source_archive": "source-92.tar.gz",
+      "source_commit": "b1e7718f445666cbe4e19ead8422f316e8cb3e39"
+    }
+  ]
+}

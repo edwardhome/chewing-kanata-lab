@@ -5,7 +5,7 @@ import re
 import urllib.error
 import urllib.request
 
-CURRENT_VERSION = "1.5.0"
+CURRENT_VERSION = "1.5.1"
 RELEASES_API = "https://api.github.com/repos/edwardhome/chewing-kanata-lab/releases?per_page=100"
 RELEASE_PREFIX = "https://github.com/edwardhome/chewing-kanata-lab/releases/"
 
