@@ -136,9 +136,10 @@ void AppInputRulesEngine::loadFromJsonFile(const std::string &path) {
         desiredConfig_.clear();
         return;
     }
-    std::ostringstream ss;
-    ss << ifs.rdbuf();
-    updateConfig(parseAndValidateAppRules(ss.str()));
+    std::string contents(MAX_RULES_JSON_BYTES + 1, '\0');
+    ifs.read(contents.data(), contents.size());
+    contents.resize(static_cast<size_t>(ifs.gcount()));
+    updateConfig(parseAndValidateAppRules(contents));
 }
 
 uint64_t AppInputRulesEngine::onForegroundAppChanged(const std::string &rawProgram) {
@@ -187,7 +188,8 @@ void AppInputRulesEngine::manualOverride(uint64_t expectedGeneration,
     if (!currentVisit_) return;
     auto norm = normalizeLinuxAppId(rawProgram);
     if (!norm) return;
-    if (currentVisit_->generation == expectedGeneration && currentVisit_->appId == *norm) {
+    if (currentVisit_->generation == expectedGeneration && currentVisit_->appId == *norm &&
+        currentVisit_->targetMode.has_value()) {
         currentVisit_->targetMode = mode;
     }
 }

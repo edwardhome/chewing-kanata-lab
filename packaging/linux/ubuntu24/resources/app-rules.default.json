@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "app_id": "ptyxis",
+      "display_name": "Ptyxis",
+      "mode": "english"
+    },
+    {
+      "app_id": "org.gnome.ptyxis",
+      "display_name": "Ptyxis",
+      "mode": "english"
+    },
+    {
+      "app_id": "gnome-terminal",
+      "display_name": "GNOME Terminal",
+      "mode": "english"
+    },
+    {
+      "app_id": "gnome-terminal-server",
+      "display_name": "GNOME Terminal",
+      "mode": "english"
+    },
+    {
+      "app_id": "org.gnome.terminal",
+      "display_name": "GNOME Terminal",
+      "mode": "english"
+    },
+    {
+      "app_id": "kgx",
+      "display_name": "GNOME Console",
+      "mode": "english"
+    },
+    {
+      "app_id": "org.gnome.console",
+      "display_name": "GNOME Console",
+      "mode": "english"
+    },
+    {
+      "app_id": "nautilus",
+      "display_name": "Files",
+      "mode": "english"
+    },
+    {
+      "app_id": "org.gnome.nautilus",
+      "display_name": "Files",
+      "mode": "english"
+    }
+  ]
+}

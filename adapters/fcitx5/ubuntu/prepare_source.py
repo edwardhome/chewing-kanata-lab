@@ -54,7 +54,7 @@ replace(
     '        _("Enable Engineering Lexicon"), true};\n'
     '    Option<bool> EnableAppInputRules{\n'
     '        this, "EnableAppInputRules",\n'
-    '        _("Enable Per-App Input Mode Rules"), false};\n'
+    '        _("Enable Per-App Input Mode Rules"), true};\n'
     '    Option<bool> EnableOllama{\n'
     '        this, "EnableOllama", _("Enable Local Ollama Prediction"), false};\n'
     '    Option<std::string> OllamaModel{\n'
@@ -76,6 +76,7 @@ replace(
     '    bool handleShiftLetterEnglish(KeyEvent &keyEvent);\n'
     '    void triggerOllamaPrediction(InputContext *ic);\n'
     '    void loadFeatureConfigs();\n'
+    '    void loadAppInputRules();\n'
     '    void processNormalKeyEvent(const InputMethodEntry &entry, KeyEvent &keyEvent);\n'
     '\n'
     '    UniqueCPtr<ChewingContext, chewing_delete> context_;\n'
@@ -252,10 +253,12 @@ replace(
     '            instance_->userInterfaceManager().lookupAction("chttrans")) {\n'
     '        inputContext->statusArea().addAction(StatusGroup::InputMethod, action);\n'
     '    }\n'
+    '    loadAppInputRules();\n'
     '    activeProgram_ = inputContext->program();\n'
     '    appRuleGeneration_ = appRules_.onForegroundAppChanged(activeProgram_);\n'
     '    if (*config_.EnableAppInputRules &&\n'
-    '        !inputContext->capabilityFlags().testAny(CapabilityFlag::PasswordOrSensitive)) {\n'
+    '        !inputContext->capabilityFlags().testAny(CapabilityFlag::PasswordOrSensitive) &&\n'
+    '        canToggleInternalMode(inputContext)) {\n'
     '        if (auto target = appRules_.target(appRuleGeneration_, activeProgram_, true, true, false)) {\n'
     '            chewing_set_ChiEngMode(\n'
     '                context_.get(),\n'
@@ -291,11 +294,27 @@ replace(
 
 # Replace keyEvent with F-hold + ShiftLetter + Ollama + processNormalKeyEvent
 old_key_event_start = 'void ChewingEngine::keyEvent(const InputMethodEntry &entry,\n                             KeyEvent &keyEvent) {'
-new_key_event_prefix = '''void ChewingEngine::loadFeatureConfigs() {
+new_key_event_prefix = '''void ChewingEngine::loadAppInputRules() {
+    // A user document, including an empty rules array, takes full precedence.
+    // Invalid/unreadable user documents disable rules instead of falling back.
+    auto path = getAiChewingConfigDir() / "app-rules.json";
+    std::error_code error;
+    const bool exists = std::filesystem::exists(path, error);
+    if (!exists && !error) {
+        Dl_info info{};
+        if (dladdr(reinterpret_cast<void *>(&getAiChewingDataDir), &info) && info.dli_fname) {
+            path = std::filesystem::path(info.dli_fname).parent_path() /
+                "resources" / "app-rules.default.json";
+        }
+    }
+    appRules_.loadFromJsonFile(path.string());
+}
+
+void ChewingEngine::loadFeatureConfigs() {
     try {
         const auto cfgDir = getAiChewingConfigDir();
         const auto dataDir = getAiChewingDataDir();
-        appRules_.loadFromJsonFile((cfgDir / "app-rules.json").string());
+        loadAppInputRules();
 
         lexicon_.clearCommonEnglish();
         if (*config_.EnableEngineeringLexicon) {
@@ -937,6 +956,13 @@ replace('src/eim.h', '    std::string computeNativeFPreview() const;',
 replace('src/eim.cpp', '    ollamaDispatcher_->attach(&instance_->eventLoop());',
         '''    ollamaDispatcher_->attach(&instance_->eventLoop());
     doubleShiftWatchers_.push_back(instance_->watchEvent(
+        EventType::InputContextFocusIn, EventWatcherPhase::PreInputMethod,
+        [this](Event &event) {
+            auto *ic = static_cast<InputContextEvent &>(event).inputContext();
+            loadAppInputRules();
+            appRules_.onForegroundAppChanged(ic->program());
+        }));
+    doubleShiftWatchers_.push_back(instance_->watchEvent(
         EventType::InputContextKeyEvent, EventWatcherPhase::PreInputMethod,
         [this](Event &event) { observeDoubleShift(static_cast<KeyEvent &>(event)); }));
     for (auto type : {EventType::InputContextFocusOut, EventType::InputContextReset,
@@ -1023,6 +1049,9 @@ void ChewingEngine::observeDoubleShift(KeyEvent &event) {
         chewing_set_ChiEngMode(context_.get(),
             chewing_get_ChiEngMode(context_.get()) == CHINESE_MODE ?
                 SYMBOL_MODE : CHINESE_MODE);
+        appRules_.manualOverride(appRuleGeneration_, activeProgram_,
+            chewing_get_ChiEngMode(context_.get()) == CHINESE_MODE ?
+                chewing_kanata::AppRuleMode::Bopomofo : chewing_kanata::AppRuleMode::English);
         updateUI(ic);
         instance_->showInputMethodInformation(ic);
     }

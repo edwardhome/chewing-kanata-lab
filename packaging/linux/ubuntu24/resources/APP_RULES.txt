@@ -1,0 +1,27 @@
+APP 預設輸入模式
+
+預設：Ptyxis、GNOME Terminal、GNOME Console、GNOME 檔案總管（Nautilus）進入英文模式。
+這是 AI新酷音內部英文，F 長按數字符號層仍可使用；不切換成 keyboard-us。
+其他程式不強制指定模式。可在 Fcitx 的 AI新酷音設定停用「Enable Per-App Input Mode Rules」。
+
+規則檔：${XDG_CONFIG_HOME:-~/.config}/ai-chewing/app-rules.json
+沒有私人規則檔時使用包內 app-rules.default.json；既有規則檔完整優先，不自動覆寫或混入預設。
+若要停用全部預設，可儲存 {"version":1,"rules":[]}。
+格式錯誤的既有檔案不會自動改寫，也不會自動回落到預設。
+
+在本包 resources 目錄可執行：
+  python3 app_rules.py list
+  python3 app_rules.py applications
+  python3 app_rules.py set code english --name 'Visual Studio Code'
+  python3 app_rules.py set firefox bopomofo --name 'Firefox'
+  python3 app_rules.py remove code
+
+新增或修改前會驗證資料並保留同目錄唯一備份，之後以原子替換儲存。
+更改後切到其他 APP 再切回即可載入規則，不需要重新啟動 Fcitx。
+APP ID 依 Fcitx 的 InputContext::program() 精確比對，可能是程式名稱或 desktop ID。
+例如 Ptyxis 同時有 ptyxis 與 org.gnome.Ptyxis；維護時可對這兩筆指定相同模式。
+applications 只列桌面程式元資料與同使用者程序名稱；不讀取視窗標題、命令列參數或打字內容。
+
+同一次 APP 使用期間，雙 Shift 手動切換優先；不會每按一鍵就被規則切回。
+切到其他 APP 再回來會重新套用預設。未完成組字、F 手勢或密碼／敏感欄位不強制切換模式。
+規則只有在 AI新酷音被選為作用中輸入法時切換其內部模式，不強制搶回其他輸入法。

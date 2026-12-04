@@ -71,6 +71,9 @@ static void testVisitStateMachineAndNextVisitOnly() {
     uint64_t g3 = eng.onForegroundAppChanged("code");
     assert(g3 > g2);
     assert(eng.target(g3, "code", true, true, false) == AppRuleMode::English);
+    uint64_t unruled = eng.onForegroundAppChanged("unlisted-app");
+    eng.manualOverride(unruled, "unlisted-app", AppRuleMode::English);
+    assert(!eng.target(unruled, "unlisted-app", true, true, false));
 }
 
 int main() {
