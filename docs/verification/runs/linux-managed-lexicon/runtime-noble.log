@@ -1,0 +1,10 @@
+[1/2] Building CXX object src/CMakeFiles/ai-chewing.dir/fcitx5_engineering_lexicon.cpp.o
+[2/2] Linking CXX shared module src/libai-chewing.so
+PASS: approved engineering exact aliases and Chinese exact reading
+PASS: invalid reload retains last good index; new engine rejects unapproved or corrupt files
+PASS: disable clears both indexes; checksum-valid backup recovers
+PASS: 3 managed runtime groups plus SHA-256 known vectors
+PASS: locally approved managed engineering alias is explicitly selectable
+PASS: managed disable reloads on focus without restart
+PASS: invalid reload preserves last good managed runtime index
+PASS: 3 managed engineering addon E2E cases

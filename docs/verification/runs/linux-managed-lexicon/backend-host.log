@@ -1,0 +1,31 @@
+test_01_windows_id_fixtures (__main__.ManagerTests.test_01_windows_id_fixtures) ... ok
+test_02_windows_valid_fixture (__main__.ManagerTests.test_02_windows_valid_fixture) ... ok
+test_03_windows_negative_fixtures (__main__.ManagerTests.test_03_windows_negative_fixtures) ... ok
+test_04_preview_no_side_effect (__main__.ManagerTests.test_04_preview_no_side_effect) ... ok
+test_05_approve_once (__main__.ManagerTests.test_05_approve_once) ... ok
+test_06_cross_instance_tokens_rejected (__main__.ManagerTests.test_06_cross_instance_tokens_rejected) ... ok
+test_07_concurrent_edit_rejected (__main__.ManagerTests.test_07_concurrent_edit_rejected) ... ok
+test_08_relation_closure_and_json_refusal (__main__.ManagerTests.test_08_relation_closure_and_json_refusal) ... ok
+test_09_edit_preserves_relations (__main__.ManagerTests.test_09_edit_preserves_relations) ... ok
+test_10_delete_explicit_and_native_not_touched (__main__.ManagerTests.test_10_delete_explicit_and_native_not_touched) ... ok
+test_11_merge_keeps_missing_local_and_conflict (__main__.ManagerTests.test_11_merge_keeps_missing_local_and_conflict) ... ok
+test_12_replace_requires_explicit_mode (__main__.ManagerTests.test_12_replace_requires_explicit_mode) ... ok
+test_13_rollback_checks_revision (__main__.ManagerTests.test_13_rollback_checks_revision) ... ok
+test_14_toggle_retains_rollback (__main__.ManagerTests.test_14_toggle_retains_rollback) ... ok
+test_15_source_approval_not_deployment (__main__.ManagerTests.test_15_source_approval_not_deployment) ... ok
+test_16_root_symlink_rejected (__main__.ManagerTests.test_16_root_symlink_rejected) ... ok
+test_17_active_symlink_rejected (__main__.ManagerTests.test_17_active_symlink_rejected) ... ok
+test_18_corrupt_state_preserved (__main__.ManagerTests.test_18_corrupt_state_preserved) ... ok
+test_19_state_digest_mismatch (__main__.ManagerTests.test_19_state_digest_mismatch) ... ok
+test_20_snapshot_corruption_rejected (__main__.ManagerTests.test_20_snapshot_corruption_rejected) ... ok
+test_21_sqlite_unknown_schema_rejected (__main__.ManagerTests.test_21_sqlite_unknown_schema_rejected) ... ok
+test_22_sqlite_payload_mismatch_rejected (__main__.ManagerTests.test_22_sqlite_payload_mismatch_rejected) ... ok
+test_23_control_and_unknown_fields_rejected (__main__.ManagerTests.test_23_control_and_unknown_fields_rejected) ... ok
+test_24_case_collision_preview (__main__.ManagerTests.test_24_case_collision_preview) ... ok
+test_25_portable_schema_and_readonly_export (__main__.ManagerTests.test_25_portable_schema_and_readonly_export) ... ok
+test_26_valid_backup_recovery_never_writes (__main__.ManagerTests.test_26_valid_backup_recovery_never_writes) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.088s
+
+OK

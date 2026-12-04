@@ -51,6 +51,8 @@ public:
     bool loadFromFile(const std::string &path, bool isUser = false);
     void clearUserTerms();
     bool loadCommonEnglish(const std::string &path) { return commonEnglish_.loadFromFile(path); }
+    bool loadManagedFromFile(const std::string &path);
+    std::vector<std::string> managedChinese(const std::string &reading) const;
     void clearCommonEnglish() { commonEnglish_.clear(); }
     size_t commonEnglishCount() const { return commonEnglish_.size(); }
 
@@ -62,9 +64,13 @@ public:
     size_t userTermCount() const { return userTerms_.size(); }
 
 private:
+    bool loadManagedSnapshot(const std::string &path);
     CommonEnglishLexicon commonEnglish_;
     std::vector<EngineeringTerm> systemTerms_;
     std::vector<EngineeringTerm> userTerms_;
+    std::vector<EngineeringTerm> managedTerms_;
+    std::vector<EngineeringTerm> managedChinese_;
+
 
     void loadBuiltinFallback();
 };

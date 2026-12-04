@@ -15,7 +15,7 @@ if subprocess.check_output(['git', '-C', str(p), 'status', '--porcelain'], text=
 
 adapter_root = Path(__file__).resolve().parents[1]
 for hdr in ('fcitx5_json.h', 'fcitx5_f_hold.h', 'fcitx5_app_rules.h',
-            'fcitx5_engineering_lexicon.h', 'fcitx5_ollama.h',
+            'fcitx5_engineering_lexicon.h', 'fcitx5_sha256.h', 'fcitx5_ollama.h',
             'fcitx5_user_dict_policy.h'):
     shutil.copy2(adapter_root / 'include' / hdr, p / 'src' / hdr)
 for src_file in ('fcitx5_json.cpp', 'fcitx5_f_hold.cpp', 'fcitx5_app_rules.cpp',
@@ -317,6 +317,7 @@ void ChewingEngine::loadFeatureConfigs() {
         const auto dataDir = getAiChewingDataDir();
         loadAppInputRules();
 
+        lexicon_.loadManagedFromFile((dataDir / "managed-lexicon" / "active.json").string());
         lexicon_.clearCommonEnglish();
         if (*config_.EnableEngineeringLexicon) {
             Dl_info moduleInfo{};
@@ -1079,3 +1080,7 @@ apply_typing_settings(replace, p)
 # Caps Lock mode has priority over application defaults.
 replace('src/eim.cpp', '    if (*config_.EnableAppInputRules &&',
         '    if (!*config_.EnableCapsLock && *config_.EnableAppInputRules &&')
+
+replace('src/eim.cpp', 'void ChewingEngine::activate(const InputMethodEntry &,\n                             InputContextEvent &event) {',
+        'void ChewingEngine::activate(const InputMethodEntry &,\n                             InputContextEvent &event) {\n'
+        '    lexicon_.loadManagedFromFile((getAiChewingDataDir() / "managed-lexicon" / "active.json").string());')

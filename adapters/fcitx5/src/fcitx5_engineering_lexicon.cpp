@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 #include "fcitx5_engineering_lexicon.h"
 #include "fcitx5_json.h"
+#include "fcitx5_sha256.h"
+#include <filesystem>
 
 #include <algorithm>
 #include <cctype>
@@ -216,6 +218,91 @@ bool EngineeringLexicon::loadFromFile(const std::string &path, bool isUser) {
     return loadFromJson(ss.str(), isUser);
 }
 
+bool EngineeringLexicon::loadManagedFromFile(const std::string &path) {
+    std::error_code error;
+    const auto file = std::filesystem::path(path);
+    if (std::filesystem::is_symlink(file, error)) return false;
+    for (auto parent = file.parent_path(); !parent.empty(); parent = parent.parent_path()) {
+        if (std::filesystem::is_symlink(parent, error)) return false;
+        if (parent == parent.root_path()) break;
+    }
+    const auto backup = (file.parent_path() / "backup.json").string();
+    if (!std::filesystem::exists(file, error) && !std::filesystem::exists(backup, error)) {
+        if (error) return false;
+        managedTerms_.clear(); managedChinese_.clear(); return true;
+    }
+    if (loadManagedSnapshot(path)) return true;
+    return loadManagedSnapshot(backup);
+}
+
+bool EngineeringLexicon::loadManagedSnapshot(const std::string &path) {
+    // Only a locally approved atomic state is read, never an exchange file or
+    // native Chewing database. A malformed reload preserves the last valid index.
+    std::error_code error;
+    if (std::filesystem::is_symlink(path, error)) return false;
+    if (!std::filesystem::exists(path, error)) return false;
+    std::ifstream file(path, std::ios::binary | std::ios::ate);
+    if (!file || file.tellg() < 0 || file.tellg() > 16 * 1024 * 1024) return false;
+    std::string data(static_cast<size_t>(file.tellg()), '\0');
+    file.seekg(0);
+    if (!file.read(data.data(), static_cast<std::streamsize>(data.size()))) return false;
+    auto root = parseJson(data, 16 * 1024 * 1024);
+    if (!root || !root->isObject()) return false;
+    auto string = [](const JsonValue *v) -> const std::string * { return v ? v->asString() : nullptr; };
+    const auto *format = string(root->get("format"));
+    const auto *enabled = root->get("enabled");
+    const auto *approved = root->get("locally_approved");
+    const auto *value = root->get("value");
+    const auto *checksum = string(root->get("checksum"));
+    if (!format || *format != "ai-chewing.managed.v1" || !enabled || !enabled->isBool() ||
+        !approved || approved->asBool() != true || !value || !checksum ||
+        sha256(dumpJson(*value)) != *checksum) return false;
+    const auto *document = value->get("document");
+    const auto *entries = document ? document->get("entries") : nullptr;
+    if (!entries || !entries->isArray() || entries->asArray()->size() > 20000) return false;
+    std::vector<EngineeringTerm> terms, chinese;
+    std::unordered_set<std::string> ids;
+    for (const auto &entry : *entries->asArray()) {
+        const auto *kind = string(entry.get("term_type"));
+        const auto *reading = string(entry.get("reading"));
+        const auto *output = string(entry.get("text"));
+        const auto *id = string(entry.get("entry_id"));
+        const auto *review = entry.get("review");
+        const auto *status = review ? string(review->get("status")) : nullptr;
+        if (!kind || !reading || !output || !id || !status || output->empty() ||
+            !ids.insert(*id).second) return false;
+        std::string identity;
+        for (auto *field : {kind, reading, output}) {
+            const uint64_t len = field->size();
+            for (int n=7; n>=0; --n) identity.push_back(static_cast<char>(len >> (n*8)));
+            identity += *field;
+        }
+        if (sha256(identity) != *id) return false;
+        const auto *annotation = string(entry.get("annotation"));
+        EngineeringTerm term{*id, "managed-exact", {*reading}, {*output}, annotation ? *annotation : ""};
+        if (*kind == "zh_phrase") {
+            if (*status != "rejected") chinese.push_back(std::move(term));
+        } else {
+            if ((*kind != "english_term" && *kind != "technical_alias" && *kind != "unicode_mapping") ||
+                reading->size() < 2 || reading->size() > 64 ||
+                !std::all_of(reading->begin(), reading->end(), [](unsigned char c){return c>=33&&c<=126;})) return false;
+            if (*status != "rejected") terms.push_back(std::move(term));
+        }
+    }
+    if (!*enabled->asBool()) { terms.clear(); chinese.clear(); }
+    managedTerms_ = std::move(terms); managedChinese_ = std::move(chinese);
+    return true;
+}
+
+std::vector<std::string> EngineeringLexicon::managedChinese(const std::string &reading) const {
+    std::vector<std::string> result;
+    for (const auto &term : managedChinese_) {
+        if (term.aliases[0] == reading && std::find(result.begin(), result.end(), term.outputs[0]) == result.end()) result.push_back(term.outputs[0]);
+        if (result.size() == 8) break;
+    }
+    return result;
+}
+
 void EngineeringLexicon::clearUserTerms() {
     userTerms_.clear();
 }
@@ -243,12 +330,12 @@ std::vector<std::string> EngineeringLexicon::completions(const std::string &pref
             exactNumeric = term.category == "materials";
             bool matched = false;
             for (const auto &alias : term.aliases) {
-                if (matches(alias)) {
+                if (term.category == "managed-exact" ? toLowerAscii(alias) == lowerPrefix : matches(alias)) {
                     matched = true;
                     break;
                 }
             }
-            if (!matched) {
+            if (!matched && term.category != "managed-exact") {
                 for (const auto &out : term.outputs) {
                     if (matches(out)) {
                         matched = true;
@@ -272,6 +359,7 @@ std::vector<std::string> EngineeringLexicon::completions(const std::string &pref
     if (results.size() < maxResults) {
         collect(systemTerms_);
     }
+    if (results.size() < maxResults) collect(managedTerms_);
     // General English fills only unused slots; technical/user order is unchanged.
     if (results.size() < maxResults) {
         for (const auto &word : commonEnglish_.completions(prefix)) {
@@ -293,7 +381,8 @@ std::optional<std::string> EngineeringLexicon::annotationFor(const std::string &
         return std::nullopt;
     };
     if (auto u = findIn(userTerms_)) return u;
-    return findIn(systemTerms_);
+    if (auto system = findIn(systemTerms_)) return system;
+    return findIn(managedTerms_);
 }
 
 std::string EngineeringLexicon::exportUserTermsJson() const {
