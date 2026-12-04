@@ -4,6 +4,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+sys.dont_write_bytecode = True
 
 p = Path(sys.argv[1]).resolve()
 expected = '918156ad0157da66a8fd1afff5fbcad40e38a85b'

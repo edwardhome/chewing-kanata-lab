@@ -139,6 +139,12 @@ int main(int argc, char **argv) {
     focus(editor);focus(ic);assert(mode()==CHINESE_MODE);pass("feature toggle disables defaults");
     cfg["EnableAppInputRules"]="True";addon->setConfig(cfg);
     focus(editor);focus(ic);assert(mode()==SYMBOL_MODE);ic.commits.clear();
+    cfg["EnableCapsLock"]="True";addon->setConfig(cfg);
+    chewing_set_ChiEngMode(engine->context(),CHINESE_MODE);
+    focus(editor);focus(ic);assert(mode()==CHINESE_MODE);
+    pass("Caps mode policy has priority over app English defaults");
+    cfg["EnableCapsLock"]="False";addon->setConfig(cfg);
+    focus(editor);focus(ic);assert(mode()==SYMBOL_MODE);
     key(FcitxKey_f,3000);key(FcitxKey_f,3025,true);
     assert(ic.commits==std::vector<std::string>{"f"});ic.commits.clear();pass("app English short F remains lowercase");
     key(FcitxKey_f,4000);
