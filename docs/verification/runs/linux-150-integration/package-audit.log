@@ -1,0 +1,14 @@
+PASS: packaged module equals dual-runtime tested final-3 module
+PASS: complete manifest: 52 regular files, unique entries, every hash valid
+PASS: bundle contains no symlink payload
+PASS: corresponding source contains exactly 51 generated files including 4 upstream icon symlinks, excluding git metadata
+PASS: all corresponding-source bytes and symlink targets match tested generated source
+PASS: native recovery/defaults/full completion implementation and build/license files present
+PASS: upstream LGPL license preserved byte-for-byte
+PASS: all seven common-English corpus/manifest/SCOWL/wordfreq/CC-BY-SA source and license files match
+PASS: 50,000 common-English words present
+PASS: 170 engineering resources present
+PASS: XKB copyright copied exactly
+PASS: source commit records 9346bc4
+PASS: release archive SHA matches supplied package hash
+PASS: outer archive payload matches audited unpacked bundle byte-for-byte

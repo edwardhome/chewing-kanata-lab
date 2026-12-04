@@ -1,0 +1,23 @@
+I2026-12-04 08:39:23.378745 instance.cpp:1346] Override Enabled Addons: {keyboard, ai-chewing}
+I2026-12-04 08:39:23.378962 instance.cpp:1347] Override Disabled Addons: {all}
+I2026-12-04 08:39:23.382053 addonmanager.cpp:195] Loaded addon keyboard
+I2026-12-04 08:39:23.382681 inputmethodmanager.cpp:190] Found 1 input method(s) in addon keyboard
+I2026-12-04 08:39:23.394233 addonmanager.cpp:195] Loaded addon ai-chewing
+PASS 1 bundled Ptyxis default enters internal English
+PASS 2 double Shift manual override survives same-app refocus
+PASS 3 bundled Nautilus default enters internal English
+PASS 4 new app visit reapplies default
+PASS 5 visiting another app in keyboard mode ends previous visit
+PASS 6 editing rules does not override current visit
+PASS 7 user file overrides bundled defaults next visit without restart
+PASS 8 explicit empty user rules disable bundled defaults
+PASS 9 malformed user rules fail closed without overwrite
+PASS 10 password context does not apply app rules
+PASS 11 activation with pending phonetic composition preserves text and mode
+PASS 12 feature toggle disables defaults
+PASS 13 Caps mode policy has priority over app English defaults
+PASS 14 app English short F remains lowercase
+PASS 15 app English keeps F symbol layer
+TOTAL 15 app rules pipeline cases
+I2026-12-04 08:39:23.607814 addonmanager.cpp:298] Unloading addon ai-chewing
+I2026-12-04 08:39:23.609980 addonmanager.cpp:298] Unloading addon keyboard

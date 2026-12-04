@@ -1,0 +1,93 @@
+-- The C compiler identification is GNU 13.3.0
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found PkgConfig: /usr/bin/pkg-config (found version "1.8.1") 
+-- Installing in the same prefix as Fcitx, adopting their path scheme by default
+-- Found Gettext: /usr/bin/msgmerge (found version "0.21") 
+-- Checking for module 'chewing>=0.5.0'
+--   Found chewing, version 0.6.0
+ai-chewing
+-- The following REQUIRED packages have been found:
+
+ * ECM
+ * PkgConfig
+ * Fcitx5Core (required version >= 5.0.2)
+ * Gettext
+
+-- Configuring done (0.6s)
+-- Generating done (0.0s)
+-- Build files have been written to: /work/recovery-verify/build
+[1/18] Building CXX object src/CMakeFiles/ai-chewing.dir/fcitx5_json.cpp.o
+[2/18] Building CXX object src/CMakeFiles/ai-chewing.dir/eim.cpp.o
+FAILED: src/CMakeFiles/ai-chewing.dir/eim.cpp.o 
+/usr/bin/c++ -DFCITX_GETTEXT_DOMAIN=\"fcitx5-chewing\" -DFCITX_INSTALL_LOCALEDIR=\"/usr/share/locale\" -Dai_chewing_EXPORTS -isystem /usr/include/Fcitx5/Core -isystem /usr/include/Fcitx5/Config -isystem /usr/include/Fcitx5/Utils -isystem /usr/include/chewing -Wall -Wextra  -O3 -DNDEBUG -std=c++17 -fPIC -fvisibility=hidden -fvisibility-inlines-hidden -MD -MT src/CMakeFiles/ai-chewing.dir/eim.cpp.o -MF src/CMakeFiles/ai-chewing.dir/eim.cpp.o.d -o src/CMakeFiles/ai-chewing.dir/eim.cpp.o -c /work/recovery-verify/source/src/eim.cpp
+/work/recovery-verify/source/src/eim.cpp: In member function ‘void fcitx::ChewingEngine::tryInputRecovery(fcitx::KeyEvent&)’:
+/work/recovery-verify/source/src/eim.cpp:936:30: error: cannot convert ‘std::optional<long int>’ to ‘int64_t’ {aka ‘long int’} in assignment
+  936 |         created = time->asInt();
+      |                   ~~~~~~~~~~~^~
+      |                              |
+      |                              std::optional<long int>
+/work/recovery-verify/source/src/eim.cpp:949:29: error: no matching function for call to ‘fcitx::Flags<fcitx::KeyState>::testAny(fcitx::KeyState, fcitx::KeyState, fcitx::KeyState, fcitx::KeyState)’
+  949 |     if (key.states().testAny(KeyState::Shift, KeyState::Ctrl, KeyState::Alt, KeyState::Super) ||
+      |         ~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /usr/include/Fcitx5/Utils/fcitx-utils/key.h:21,
+                 from /usr/include/Fcitx5/Config/fcitx-config/marshallfunction.h:14,
+                 from /usr/include/Fcitx5/Config/fcitx-config/option.h:16,
+                 from /usr/include/Fcitx5/Config/fcitx-config/configuration.h:10,
+                 from /work/recovery-verify/source/src/eim.h:11,
+                 from /work/recovery-verify/source/src/eim.cpp:8:
+/usr/include/Fcitx5/Utils/fcitx-utils/flags.h:116:27: note: candidate: ‘template<class T> constexpr bool fcitx::Flags<Enum>::testAny(T) const [with Enum = fcitx::KeyState]’
+  116 |     constexpr inline bool testAny(T f) const {
+      |                           ^~~~~~~
+/usr/include/Fcitx5/Utils/fcitx-utils/flags.h:116:27: note:   template argument deduction/substitution failed:
+/work/recovery-verify/source/src/eim.cpp:949:29: note:   candidate expects 1 argument, 4 provided
+  949 |     if (key.states().testAny(KeyState::Shift, KeyState::Ctrl, KeyState::Alt, KeyState::Super) ||
+      |         ~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[3/18] Building CXX object src/CMakeFiles/ai-chewing.dir/fcitx5_f_hold.cpp.o
+ninja: build stopped: subcommand failed.
+[1/16] Building CXX object src/CMakeFiles/ai-chewing.dir/fcitx5_app_rules.cpp.o
+[2/16] Building CXX object src/CMakeFiles/ai-chewing.dir/eim.cpp.o
+FAILED: src/CMakeFiles/ai-chewing.dir/eim.cpp.o 
+/usr/bin/c++ -DFCITX_GETTEXT_DOMAIN=\"fcitx5-chewing\" -DFCITX_INSTALL_LOCALEDIR=\"/usr/share/locale\" -Dai_chewing_EXPORTS -isystem /usr/include/Fcitx5/Core -isystem /usr/include/Fcitx5/Config -isystem /usr/include/Fcitx5/Utils -isystem /usr/include/chewing -Wall -Wextra  -O3 -DNDEBUG -std=c++17 -fPIC -fvisibility=hidden -fvisibility-inlines-hidden -MD -MT src/CMakeFiles/ai-chewing.dir/eim.cpp.o -MF src/CMakeFiles/ai-chewing.dir/eim.cpp.o.d -o src/CMakeFiles/ai-chewing.dir/eim.cpp.o -c /work/recovery-verify/source/src/eim.cpp
+/work/recovery-verify/source/src/eim.cpp: In member function ‘void fcitx::ChewingEngine::tryInputRecovery(fcitx::KeyEvent&)’:
+/work/recovery-verify/source/src/eim.cpp:949:29: error: no matching function for call to ‘fcitx::Flags<fcitx::KeyState>::testAny(fcitx::KeyState, fcitx::KeyState, fcitx::KeyState, fcitx::KeyState)’
+  949 |     if (key.states().testAny(KeyState::Shift, KeyState::Ctrl, KeyState::Alt, KeyState::Super) ||
+      |         ~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /usr/include/Fcitx5/Utils/fcitx-utils/key.h:21,
+                 from /usr/include/Fcitx5/Config/fcitx-config/marshallfunction.h:14,
+                 from /usr/include/Fcitx5/Config/fcitx-config/option.h:16,
+                 from /usr/include/Fcitx5/Config/fcitx-config/configuration.h:10,
+                 from /work/recovery-verify/source/src/eim.h:11,
+                 from /work/recovery-verify/source/src/eim.cpp:8:
+/usr/include/Fcitx5/Utils/fcitx-utils/flags.h:116:27: note: candidate: ‘template<class T> constexpr bool fcitx::Flags<Enum>::testAny(T) const [with Enum = fcitx::KeyState]’
+  116 |     constexpr inline bool testAny(T f) const {
+      |                           ^~~~~~~
+/usr/include/Fcitx5/Utils/fcitx-utils/flags.h:116:27: note:   template argument deduction/substitution failed:
+/work/recovery-verify/source/src/eim.cpp:949:29: note:   candidate expects 1 argument, 4 provided
+  949 |     if (key.states().testAny(KeyState::Shift, KeyState::Ctrl, KeyState::Alt, KeyState::Super) ||
+      |         ~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[3/16] Building CXX object src/CMakeFiles/ai-chewing.dir/fcitx5_engineering_lexicon.cpp.o
+ninja: build stopped: subcommand failed.
+[1/14] Building CXX object src/CMakeFiles/ai-chewing.dir/fcitx5_ollama.cpp.o
+[2/14] Building CXX object src/CMakeFiles/ai-chewing.dir/fcitx5_user_dict_policy.cpp.o
+[3/14] Generating fcitx5-chewing-ca.mo
+[4/14] Generating fcitx5-chewing-da.mo
+[5/14] Generating fcitx5-chewing-de.mo
+[6/14] Generating fcitx5-chewing-he.mo
+[7/14] Generating fcitx5-chewing-ja.mo
+[8/14] Generating fcitx5-chewing-ko.mo
+[9/14] Generating fcitx5-chewing-ru.mo
+[10/14] Generating fcitx5-chewing-tr.mo
+[11/14] Generating fcitx5-chewing-zh_CN.mo
+[12/14] Generating fcitx5-chewing-zh_TW.mo
+[13/14] Building CXX object src/CMakeFiles/ai-chewing.dir/eim.cpp.o
+[14/14] Linking CXX shared module src/libai-chewing.so

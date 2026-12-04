@@ -1,0 +1,23 @@
+I2026-12-04 16:27:38.925898 instance.cpp:1420] Override Enabled Addons: {keyboard, ai-chewing}
+I2026-12-04 16:27:38.927569 instance.cpp:1421] Override Disabled Addons: {all}
+I2026-12-04 16:27:38.928250 addonmanager.cpp:204] Loaded addon keyboard
+I2026-12-04 16:27:38.928461 inputmethodmanager.cpp:210] Found 1 input method(s) in addon keyboard
+I2026-12-04 16:27:38.936482 addonmanager.cpp:204] Loaded addon ai-chewing
+PASS 1 empty mapping before deadline remains ordinary English typing
+PASS 2 empty mapping after hold restores f then original English j exactly once
+PASS 3 empty mapping after hold preserves native standard phonetics
+PASS 4 borrowed isolated reading is reused without duplicate F on unmapped key
+PASS 5 used layer commits symbols and resumes original key without replaying F
+PASS 6 used then emptied layer never resurrects F before original key
+PASS 7 Enter-cleared used history is preserved before original key
+PASS 8 default-unmapped T resumes ordinary English typing
+PASS 9 empty Space mapping sends original space instead of zero
+PASS 10 empty Escape mapping performs native cancellation without replay on later release
+PASS 11 Backspace on unused layer resolves F then performs native backspace
+PASS 12 original-key handoff consumes held F repeat and releases ownership for next gesture
+PASS 13 empty mapping snapshot stays immutable after configuration reload
+PASS 14 next gesture uses newly mapped symbol
+PASS 15 unmapped function key is forwarded after one F restoration
+TOTAL 15 unmapped F cases
+I2026-12-04 16:27:42.607062 addonmanager.cpp:306] Unloading addon ai-chewing
+I2026-12-04 16:27:42.611636 addonmanager.cpp:306] Unloading addon keyboard

@@ -4,7 +4,7 @@
 
 ## 最終原生模組
 
-基準 `release/linux-1.5.0@9b08143` 加上本輪整合的原生新預設及 Recovery；來源提交由最終包 `resources/BUILD_COMMIT` 記錄。本報告寫入時尚未提交/封裝。原生精確來源 SHA 清單為 `linux-150-integration/native-source.sha256`。
+原生基準 `release/linux-1.5.0@9b08143` 加上本輪整合的原生新預設及 Recovery；最終封裝來源提交為 `9346bc4`，由包內 `resources/BUILD_COMMIT` 記錄。原生精確來源 SHA 清單為 `linux-150-integration/native-source.sha256`。
 
 - 生成來源：`/home/defu/Documents/project/ckai-ubuntu24-build/work/linux-150-validation/source-final-3`。
 - Release 建置：`/home/defu/Documents/project/ckai-ubuntu24-build/work/linux-150-validation/build-final-3`。
@@ -62,10 +62,31 @@ Host 設定多一組，是 libchewing 0.11 支援三種 conversion mode；Noble 
 - `engineering-terms.json`：170項，SHA256 `be70906fe8ddeff6e6147000e25018a9b6ac867353a33edb51e558aa79129594`。
 - 共同英文的 manifest、SCOWL、wordfreq與CC-BY-SA來源/授權文件隨附資源；未重下載資料。
 
-`package_preview.py` 會封裝完整生成後來源（7個編譯單元、全部headers、CMake與LICENSES），資源Python以原始檔交付。最終archive逐檔核對及installer結果待下段補入。
+`package_preview.py` 會封裝完整生成後來源（7個編譯單元、全部headers、CMake與LICENSES），資源Python以原始檔交付。最終archive逐檔核對與installer結果見後文。
 
 ### 可重用測試入口
 
 - `packaging/linux/ubuntu24/test_headless.sh FRESH_UPSTREAM NEW_BUILD`：產生來源、Release build、共同資源、全部native tests與DESTDIR。
 - `packaging/linux/ubuntu24/run_final_tests.sh GENERATED_SOURCE BUILD UNIQUE_LABEL reuse`：以相同已編譯模組/測試在host重播。compile模式則重新編譯harness。每輪拒絕重用既存測試目錄。
+
+## 最終包、來源與安裝器驗證
+
+交付包：`/home/defu/Documents/project/releases/AI-Chewing/1.5.0/AI-Chewing-Ubuntu24.04-amd64-1.5.0.tar.gz`。
+SHA256：`057224ff283e1d451864bbd2f2e62cf559177753bd69f323aef4482aa2debef3`。
+
+套件檢查 PASS（`linux-150-integration/package-audit.log`）：
+
+- 52 個 manifest payload 檔案逐項hash相符，沒有缺漏、重複項目或bundle symlink。外層tar內容也與已核對的解壓目錄逐位元一致。
+- 模組SHA與Noble/host測試之 final-3 完全一致，沒有重編譯後未測的模組混入。
+- `corresponding-source.tar.gz` 含51個來源檔案項（含4個上游圖示symlink）；所有檔案位元與symlink目標均比對測試用 generated source。完整7個編譯單元、headers、CMake與LICENSES存在。
+- LGPL文字、七個共同英文資料/授權/來源檔與XKB授權文件逐位元保存；50,000英文與170工程資源完整。
+- `resources/BUILD_COMMIT` 指向 `9346bc4`。
+
+安裝器於主機26.04及Noble24.04 **各26 tests PASS**。Noble使用 `proot -i 1000:1000`，沒有繞過installer禁止root的保護。測試複製真實完整bundle至`linux-150-validation/package-test`，每個測試建立獨立暫存HOME，只測試註冊/移除，不啟動或重啟桌面輸入法。
+
+新增案例涵蓋check不改已安裝檔案、既存註冊、毀損拒絕及缺GTK提示；23個必需資源逐一移除連同manifest項目，在check/install兩模式皆拒絕，共46個子情境。每次檢查兩種合成私人詞庫sentinel不變，另測使用者工程詞/設定保存及symbolic-link保護。
+
+Noble初次check測試曾因GTK import建立空`~/.cache`而觸發「整個HOME完全不變」fixture失敗；沒有變更註冊、設定、詞庫或安裝檔。修正fixture明確指定測試root內獨立`XDG_CACHE_HOME`，保留HOME/data/config全樹不變斷言，無需改installer或重包。最終兩環境26 tests全過，早期失敗日誌亦保留。
+
+日誌：`installer-host.log`、`installer-noble.log`、`installer-early-gtk-cache-fixture.log`。本次只修改測試fixture與驗證文件，不改已封裝程式；正式包仍對應來源`9346bc4`。
 

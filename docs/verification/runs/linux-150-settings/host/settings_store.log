@@ -1,0 +1,17 @@
+test_concurrent_edit_rejected (__main__.SettingsStoreTests.test_concurrent_edit_rejected) ... ok
+test_engineering_ids_and_fields (__main__.SettingsStoreTests.test_engineering_ids_and_fields) ... ok
+test_explicit_save_preserves_old_bytes (__main__.SettingsStoreTests.test_explicit_save_preserves_old_bytes) ... ok
+test_export_failure_preserves_existing_file (__main__.SettingsStoreTests.test_export_failure_preserves_existing_file) ... ok
+test_export_retains_exact_backup (__main__.SettingsStoreTests.test_export_retains_exact_backup) ... ok
+test_f_scalar_and_reserved_keys (__main__.SettingsStoreTests.test_f_scalar_and_reserved_keys) ... ok
+test_invalid_existing_json_preserved (__main__.SettingsStoreTests.test_invalid_existing_json_preserved) ... ok
+test_new_file_explicit_blank_is_preserved (__main__.SettingsStoreTests.test_new_file_explicit_blank_is_preserved) ... ok
+test_parallel_writers_preserve_one_winner (__main__.SettingsStoreTests.test_parallel_writers_preserve_one_winner) ... ok
+test_rollback_refuses_later_edit (__main__.SettingsStoreTests.test_rollback_refuses_later_edit) ... ok
+test_size_limit (__main__.SettingsStoreTests.test_size_limit) ... ok
+test_symlink_preserved (__main__.SettingsStoreTests.test_symlink_preserved) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.062s
+
+OK

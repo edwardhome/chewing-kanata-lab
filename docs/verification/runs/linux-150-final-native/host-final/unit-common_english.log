@@ -1,0 +1,5 @@
+PASS: full corpus and 2839 prefix full-scan oracles
+PASS: case, raw prefix, strict extension, mixed/numeric exclusion
+PASS: original first, explicit selection, edit resets, user priority, dedupe, eight-slot cap
+PASS: malformed/missing/truncated/oversize/invalid-rank/case/length fail closed without partial loading
+PASS: 4 common English contract groups

@@ -35,3 +35,7 @@
 - packaging/linux/ubuntu24/test_settings_ui.py：需 CKAI_SETTINGS_TEST_ISOLATED=1、Project內TMPDIR、私人D-Bus與Xvfb。
 - 原始最終日誌：linux-150-settings/{host,noble}/。
 - 主設定原生D-Bus、能力探測與繁簡設定測試：安全恢復報告。
+
+## Noble 中文字型補驗
+
+僅在既有 Noble PRoot 安裝 fonts-noto-cjk，未改 WorkstationY 主機。重新執行隔離 GTK 31項全部PASS，三個分頁重新渲染，確認繁體中文標籤、註解與中文別名可讀。Codex複審工程詞彙頁920×620截圖，捲軸與底部套用完整；早期方框截圖不作視覺通過證據。相關安裝／字型探測與確認紀錄在 linux-150-settings/noble/。

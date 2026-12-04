@@ -1,0 +1,53 @@
+test_absolute_loader_path (__main__.InstallerTests.test_absolute_loader_path) ... ok
+test_check_is_read_only (__main__.InstallerTests.test_check_is_read_only) ... FAIL
+test_check_missing_gtk_is_actionable_and_read_only (__main__.InstallerTests.test_check_missing_gtk_is_actionable_and_read_only) ... ok
+test_check_preserves_existing_installation (__main__.InstallerTests.test_check_preserves_existing_installation) ... ok
+test_check_rejects_corruption_without_writes (__main__.InstallerTests.test_check_rejects_corruption_without_writes) ... ok
+test_dangling_registration_symlink_rejected (__main__.InstallerTests.test_dangling_registration_symlink_rejected) ... ok
+test_dangling_target_library_symlink_rejected (__main__.InstallerTests.test_dangling_target_library_symlink_rejected) ... ok
+test_duplicate_manifest_entry_rejected (__main__.InstallerTests.test_duplicate_manifest_entry_rejected) ... ok
+test_duplicate_registration_preserved (__main__.InstallerTests.test_duplicate_registration_preserved) ... ok
+test_empty_manifest_rejected (__main__.InstallerTests.test_empty_manifest_rejected) ... ok
+test_feature_resources_installed_and_private_terms_preserved (__main__.InstallerTests.test_feature_resources_installed_and_private_terms_preserved) ... ok
+test_isolated_install (__main__.InstallerTests.test_isolated_install) ... ok
+test_linked_resource_rejected (__main__.InstallerTests.test_linked_resource_rejected) ... ok
+test_missing_manifest_entry_rejected (__main__.InstallerTests.test_missing_manifest_entry_rejected) ... ok
+test_missing_resource_manifest_entry_rejected (__main__.InstallerTests.test_missing_resource_manifest_entry_rejected) ... ok
+test_remove_preflights_both_registrations (__main__.InstallerTests.test_remove_preflights_both_registrations) ... ok
+test_remove_preserves_dictionary_settings_and_binary (__main__.InstallerTests.test_remove_preserves_dictionary_settings_and_binary) ... ok
+test_required_resources_cannot_be_omitted_even_with_matching_manifest (__main__.InstallerTests.test_required_resources_cannot_be_omitted_even_with_matching_manifest) ... ok
+test_settings_launcher_install_and_remove (__main__.InstallerTests.test_settings_launcher_install_and_remove) ... ok
+test_tampered_digest_rejected (__main__.InstallerTests.test_tampered_digest_rejected) ... ok
+test_tampered_payload_rejected (__main__.InstallerTests.test_tampered_payload_rejected) ... ok
+test_tampered_resource_rejected (__main__.InstallerTests.test_tampered_resource_rejected) ... ok
+test_target_library_symlink_rejected (__main__.InstallerTests.test_target_library_symlink_rejected) ... ok
+test_unmanaged_registration_preserved (__main__.InstallerTests.test_unmanaged_registration_preserved) ... ok
+test_unmanaged_settings_launcher_preserved (__main__.InstallerTests.test_unmanaged_settings_launcher_preserved) ... ok
+test_version_directory_symlink_rejected (__main__.InstallerTests.test_version_directory_symlink_rejected) ... ok
+
+======================================================================
+FAIL: test_check_is_read_only (__main__.InstallerTests.test_check_is_read_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/linux-150-release/packaging/linux/ubuntu24/test_installer.py", line 86, in test_check_is_read_only
+    self.assertEqual(self.home_snapshot(), before)
+AssertionError: {'dat[16 chars],), '.cache': ('directory',), 'data/ai-chewing[208 chars]ve')} != {'dat[16 chars],), 'data/ai-chewing': ('directory',), 'data/a[182 chars]ve')}
+- {'.cache': ('directory',),
+-  'data': ('directory',),
+? ^
+
++ {'data': ('directory',),
+? ^
+
+   'data/ai-chewing': ('directory',),
+   'data/ai-chewing/userphrase.dat': ('file',
+                                      b'synthetic dictionary: never overwrite or'
+                                      b' remove'),
+   'data/ai-chewing/userphrase.sqlite': ('file',
+                                         b'synthetic dictionary: never overwrit'
+                                         b'e or remove')}
+
+----------------------------------------------------------------------
+Ran 26 tests in 4.115s
+
+FAILED (failures=1)

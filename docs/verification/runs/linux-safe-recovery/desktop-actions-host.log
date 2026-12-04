@@ -1,0 +1,14 @@
+test_empty_enabled_list_roundtrip (__main__.DesktopActionsTests.test_empty_enabled_list_roundtrip) ... /usr/lib/python3/dist-packages/gi/overrides/__init__.py:159: PyGIDeprecationWarning: GLib.unix_signal_add_full is deprecated; use GLibUnix.signal_add_full instead
+  value = getattr(proxy, attr)
+ok
+test_request_is_atomic_private_and_short_lived (__main__.DesktopActionsTests.test_request_is_atomic_private_and_short_lived) ... ok
+test_request_preserves_symlink (__main__.DesktopActionsTests.test_request_preserves_symlink) ... ok
+test_request_rejects_relative_root (__main__.DesktopActionsTests.test_request_rejects_relative_root) ... ok
+test_simplified_conflict_preserves_external_change (__main__.DesktopActionsTests.test_simplified_conflict_preserves_external_change) ... ok
+test_simplified_preserves_other_methods_and_profile (__main__.DesktopActionsTests.test_simplified_preserves_other_methods_and_profile) ... ok
+test_unknown_enabled_format_is_not_overwritten (__main__.DesktopActionsTests.test_unknown_enabled_format_is_not_overwritten) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.020s
+
+OK

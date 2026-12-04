@@ -1,0 +1,4 @@
+PASS: approved engineering exact aliases and Chinese exact reading
+PASS: invalid reload retains last good index; new engine rejects unapproved or corrupt files
+PASS: disable clears both indexes; checksum-valid backup recovers
+PASS: 3 managed runtime groups plus SHA-256 known vectors

@@ -38,8 +38,12 @@ class InstallerTests(unittest.TestCase):
         self.home.mkdir()
         self.data = self.home / 'data'
         self.config = self.home / 'config'
+        # GTK import may initialize a runtime cache; keep it outside installed
+        # HOME/data/config snapshots while retaining it inside this fixture.
+        self.cache = self.root / 'runtime-cache'
+        self.cache.mkdir()
         self.env = dict(os.environ, HOME=str(self.home), XDG_DATA_HOME=str(self.data),
-                        XDG_CONFIG_HOME=str(self.config))
+                        XDG_CONFIG_HOME=str(self.config), XDG_CACHE_HOME=str(self.cache))
         self.addon = self.data / 'fcitx5/addon/ai-chewing.conf'
         self.entry = self.data / 'fcitx5/inputmethod/ai-chewing.conf'
         self.launcher = self.data / 'applications/ai-chewing-settings.desktop'

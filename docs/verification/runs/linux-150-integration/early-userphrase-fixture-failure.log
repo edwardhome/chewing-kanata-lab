@@ -1,0 +1,3 @@
+test-userphrase: /work/linux-150-release/adapters/fcitx5/ubuntu/test_userphrase_e2e.cpp:234: int main(int, char**): Assertion `containsCandidate(cands, c.savedPhrase)' failed.
+timeout: the monitored command dumped core
+timeout: warning: disabling core dumps failed: Function not implemented

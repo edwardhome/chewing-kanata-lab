@@ -1,0 +1,9 @@
+更新時間：2026-12-04T16:43:23+08:00
+修正前 Noble rootfs 無 CJK 字型；之前 31 組 GTK 功能測試通過不代表中文字型畫面可讀。
+本輪只在隔離 Noble rootfs 安裝 fonts-noto-cjk 1:20230817+repack1-3，未修改 host 或產品 source。
+安裝證據：noble-font-install.log。
+重新以 private D-Bus + Xvfb 1600x1200、GDK_BACKEND=x11、GDK_SCALE=1、GDK_DPI_SCALE=1 執行 GTK 測試：31 組通過，noble-isolated.log。
+實際逐圖目視：noble-engineering.png、noble-managed.png、noble-f-layer.png。
+三張皆為 920x620，繁體中文標籤及合成詞彙可讀，未見原本 tofu 方框；工程頁的中文別名和管理頁的中文關聯均可辨識。
+三頁主視窗底部套用/關閉完整可見；頁內垂直捲軸明示尚有內容，管理頁操作列可往下捲動。
+此為隔離 GTK 外觀確認，不是實體桌面輸入/Wayland/鍵盤驗收。

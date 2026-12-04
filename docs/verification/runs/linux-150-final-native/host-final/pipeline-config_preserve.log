@@ -1,0 +1,29 @@
+I2026-12-04 16:27:42.868998 instance.cpp:1420] Override Enabled Addons: {keyboard, ai-chewing}
+I2026-12-04 16:27:42.871278 instance.cpp:1421] Override Disabled Addons: {all}
+I2026-12-04 16:27:42.872352 addonmanager.cpp:204] Loaded addon keyboard
+I2026-12-04 16:27:42.872690 inputmethodmanager.cpp:210] Found 1 input method(s) in addon keyboard
+I2026-12-04 16:27:42.883768 addonmanager.cpp:204] Loaded addon ai-chewing
+PASS 1 fresh engine applies startup defaults
+PASS 2 identical full setConfig preserves manual English
+PASS 3 unrelated settings preserve manual fullwidth and English
+PASS 4 F mapping reload retains current typing behavior
+PASS 5 disk reload with unchanged defaults preserves both modes
+PASS 6 changed idle defaults apply safely
+PASS 7 identical Apply preserves composed Chinese without committing
+PASS 8 other native settings preserve composed Chinese
+PASS 9 changed defaults never change mode or shape under composition
+PASS 10 deferred defaults do not replay after composition is committed
+PASS 11 incomplete Bopomofo reading survives changed defaults and Apply
+PASS 12 Apply cancels initial letter hold without editing its uppercase preview
+PASS 13 disk reload also preserves ASCII composition
+PASS 14 Apply cancels double Shift gesture without a stale toggle
+PASS 15 disk reload cancels double Shift gesture without a stale toggle
+PASS 16 new APP default waits for next visit
+PASS 17 APP rule saves preserve current visit manual override
+PASS 18 next APP visit adopts saved default
+PASS 19 APP rule Apply preserves composed text and mode
+PASS 20 F preview and owned key release survive default changes
+PASS 21 open native candidate selection survives identical Apply
+TOTAL 21 config preservation cases
+I2026-12-04 16:27:42.980674 addonmanager.cpp:306] Unloading addon ai-chewing
+I2026-12-04 16:27:42.985190 addonmanager.cpp:306] Unloading addon keyboard

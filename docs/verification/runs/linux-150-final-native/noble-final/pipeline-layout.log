@@ -1,0 +1,30 @@
+I2026-12-04 08:27:07.632608 instance.cpp:1346] Override Enabled Addons: {keyboard, ai-chewing}
+I2026-12-04 08:27:07.632863 instance.cpp:1347] Override Disabled Addons: {all}
+I2026-12-04 08:27:07.635662 addonmanager.cpp:195] Loaded addon keyboard
+I2026-12-04 08:27:07.636295 inputmethodmanager.cpp:190] Found 1 input method(s) in addon keyboard
+I2026-12-04 08:27:07.645318 addonmanager.cpp:195] Loaded addon ai-chewing
+PASS 1 fresh configuration defaults to standard Bopomofo
+PASS 2 layout enum maps correctly: Default Keyboard
+PASS 3 layout enum maps correctly: Hsu's Keyboard
+PASS 4 layout enum maps correctly: IBM Keyboard
+PASS 5 layout enum maps correctly: Gin-Yieh Keyboard
+PASS 6 layout enum maps correctly: ETen Keyboard
+PASS 7 layout enum maps correctly: ETen26 Keyboard
+PASS 8 layout enum maps correctly: Dvorak Keyboard
+PASS 9 layout enum maps correctly: Dvorak Keyboard with Hsu's support
+PASS 10 layout enum maps correctly: DACHEN_CP26 Keyboard
+PASS 11 layout enum maps correctly: Han-Yu PinYin Keyboard
+PASS 12 layout enum maps correctly: Carpalx Keyboard
+PASS 13 standard key h produces ㄘ
+PASS 14 standard key k produces ㄜ
+PASS 15 standard key g produces ㄕ
+STANDARD PREEDIT 測試
+PASS 16 standard hk4g4 Enter commits 測試 through real addon event pipeline
+ETEN h ㄏ
+PASS 17 ETen is a different keyboard, not shifted standard mapping
+ETEN STANDARD-SEQUENCE PREEDIT 
+PASS 18 standard 測試 sequence is incompatible with explicit ETen selection
+PASS 19 switching back to standard restores 測試 without reinstalling addon
+TOTAL 19 layout cases
+I2026-12-04 08:27:07.709543 addonmanager.cpp:298] Unloading addon ai-chewing
+I2026-12-04 08:27:07.710555 addonmanager.cpp:298] Unloading addon keyboard
