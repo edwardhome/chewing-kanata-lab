@@ -1,0 +1,21 @@
+test_500_rows_and_256k_boundary (__main__.ExchangeTests.test_500_rows_and_256k_boundary) ... ok
+test_all_windows_forbidden_characters (__main__.ExchangeTests.test_all_windows_forbidden_characters) ... ok
+test_chinese_alias_contract (__main__.ExchangeTests.test_chinese_alias_contract) ... ok
+test_comments_never_evaluate_instructions (__main__.ExchangeTests.test_comments_never_evaluate_instructions) ... ok
+test_duplicate_input_case_and_distinct_candidates (__main__.ExchangeTests.test_duplicate_input_case_and_distinct_candidates) ... ok
+test_export_too_large_never_truncates (__main__.ExchangeTests.test_export_too_large_never_truncates) ... ok
+test_input_limits_and_ascii (__main__.ExchangeTests.test_input_limits_and_ascii) ... ok
+test_legacy_tsv_bom_crlf_comments (__main__.ExchangeTests.test_legacy_tsv_bom_crlf_comments) ... ok
+test_linux_metadata_and_grouping_preserved_or_rejected (__main__.ExchangeTests.test_linux_metadata_and_grouping_preserved_or_rejected) ... ok
+test_linux_strict_validation_and_no_mutation (__main__.ExchangeTests.test_linux_strict_validation_and_no_mutation) ... ok
+test_strict_json_schema_and_types (__main__.ExchangeTests.test_strict_json_schema_and_types) ... ok
+test_template_is_inert_and_optional (__main__.ExchangeTests.test_template_is_inert_and_optional) ... ok
+test_tsv_schema_rejects_ambiguous_fields (__main__.ExchangeTests.test_tsv_schema_rejects_ambiguous_fields) ... ok
+test_utf16_output_boundary_and_scalar_annotation (__main__.ExchangeTests.test_utf16_output_boundary_and_scalar_annotation) ... ok
+test_v1_import_and_v2_roundtrip (__main__.ExchangeTests.test_v1_import_and_v2_roundtrip) ... ok
+test_v2_case_unicode_aliases_and_order (__main__.ExchangeTests.test_v2_case_unicode_aliases_and_order) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.103s
+
+OK
