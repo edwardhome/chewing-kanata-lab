@@ -1,5 +1,5 @@
 AI新酷音 Ubuntu 24.04 AMD64 測試更新
-版本：1.4.0-dev.ubuntu.3
+版本：1.4.0-dev.ubuntu.4
 
 此版整合先前 Linux dev.ubuntu.2／3 的 F 長按、APP 規則、工程詞彙及選用 Ollama，並接入 1.4 的安全快速 F 組合與孤立 ㄑ 重入。這是測試版，桌面實鍵／Wayland／X11 尚待驗收；不是 Windows 全功能等同聲明。
 
@@ -12,7 +12,16 @@ AI新酷音 Ubuntu 24.04 AMD64 測試更新
 5. 儲存工作後自行重啟 Fcitx5，並在設定加入 AI新酷音（Ubuntu 測試版）。安裝器不替你重啟或切換輸入法框架。
 6. 移除本版註冊：python3 install-preview.py remove。資料保留。要回復舊版可再用舊包註冊，切換／重啟仍由使用者操作。
 
+本輪修正
+- 雙擊純 Shift 在 AI新酷音內切換中文／英文，不切到系統 keyboard-us，因此英文模式仍可長按 F 使用數字符號層。
+- 單按 Shift 不切換；Shift＋字母、Shift＋F 大小寫與 Shift＋方向鍵原有操作保留。
+- 有尚未完成的組字或 F 手勢時不切換，以保留原文；先完成或明確取消組字，再雙擊 Shift。
+- 功能只在 AI新酷音作用中攔截純 Shift，不改其他輸入法的單 Shift 設定。若目前在系統英文，先用原有 Ctrl＋Space／輸入法選單啟用 AI新酷音。
+- GNOME／Wayland 的提示與選字框位置另外驗收；本包不以固定像素偏移補償，不宣稱安裝本模組就能修好所有應用程式的座標回報。
+
 優先測試
+- 無組字時雙擊左／右 Shift，只切換一次；再雙擊回中文。單按、長按、Shift＋字母、Shift＋方向鍵不得誤切。
+- 雙擊切到引擎內英文後，短按 F 輸出 f；長按 F 超過設定門檻再按 2，輸出 @；Shift＋F 仍為大寫 F。
 - F keydown 顯示可撤回 ㄑ；快速 F＋上排 2 → @、F＋R → +、F＋J → 5。
 - U＝ㄧ與 M＝ㄩ在門檻內保留普通注音連打；超過門檻後仍可使用其數字映射。
 - Shift＋F 保留英文大小寫；英文與非標準注音配置保持等待規則。
@@ -29,9 +38,13 @@ AI新酷音 Ubuntu 24.04 AMD64 測試更新
   - Ubuntu 26.04（libchewing 0.11.0 TrieBuf）：${XDG_DATA_HOME:-~/.local/share}/ai-chewing/userphrase.dat
   - 兩者檔案格式不相容；模組會於啟動時檢查上述兩套已測發行版的後端與檔頭；已知格式不相容或無法辨識的檔頭會保留原檔並拒絕載入，不自動轉換。此檢查不是完整資料庫內容校驗；格式正確但內部損毀的檔案仍需另行診斷。
 - 私人工程詞彙：同目錄 engineering-terms.user.json（version: 1，terms 陣列）。既有 engineering-terms.json 覆寫也會保留。
-- 模組及內建資源：同目錄 previews/1.4.0-dev.ubuntu.3/，安裝器不覆寫私人資料。
+- 模組及內建資源：同目錄 previews/1.4.0-dev.ubuntu.4/，安裝器不覆寫私人資料。
 - 本機 Ollama：須自行啟用並指定本機 GGUF 模型，限 127.0.0.1；Ctrl+Alt+Space 請求、Tab 明確採納。未連線真實 daemon 驗收；仍屬實驗功能。
 - 更新檢查：python3 resources/check_update.py，只查詢 GitHub 發行資訊，不下載安裝。
+
+游標位置測試
+- 請參考 resources/CARET_SETUP.txt。可在包目錄手動執行 bash resources/test-caret-terminal.sh --x11，開啟獨立對照終端機；關閉即結束，不改永久設定。
+- GNOME Kimpanel 為另外的桌面面板選項；本包不自動安裝或啟用。
 
 平台差異與限制
 - Ubuntu 24.04 使用 SQLite、26.04 使用 TrieBuf 原生詞庫；Windows 的 v4 CSV 遷移、設定頁、游標提示修正不直接套用。

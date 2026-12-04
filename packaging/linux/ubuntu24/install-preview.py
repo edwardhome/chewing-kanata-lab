@@ -8,7 +8,7 @@ import re
 import shutil
 import sys
 
-VERSION = '1.4.0-dev.ubuntu.3'
+VERSION = '1.4.0-dev.ubuntu.4'
 REQUIRED_FILES = {
     'libai-chewing.so', 'ai-chewing.conf', 'install-preview.py',
     'UPSTREAM-COPYING', 'corresponding-source.tar.gz', 'README.txt',

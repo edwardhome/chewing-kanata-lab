@@ -1,37 +1,32 @@
-# AI新酷音 Ubuntu 24.04 AMD64 預覽版
+# AI新酷音 Ubuntu AMD64 測試版
 
-目前測試更新：**1.4.0-dev.ubuntu.1**。整合先前 Linux dev.ubuntu.2／3，以及 Windows 1.4 F 行為契約的 Linux 實作。桌面實鍵仍待驗收。
+目前候選版本：**1.4.0-dev.ubuntu.4**。沿用已驗證的 dev.ubuntu.3 詞庫保護與 F 行為，修正雙 Shift 中英文切換。此版為本機測試交付，不代表已建立 GitHub Release。
 
-## 下載與升級
+## 本輪行為
 
-[GitHub 測試版](https://github.com/edwardhome/chewing-kanata-lab/releases/tag/v1.4.0-dev.ubuntu.1) 提供壓縮包、`SHA256SUMS.txt` 及測試說明。先驗證雜湊再解壓縮，詳細步驟見包內 `README.txt` 或 [安裝與測試說明](PREVIEW_README.txt)。
+- AI新酷音作用中，雙擊純 Shift 在引擎內切換中英文；英文模式仍支援 F 長按數字符號層。
+- 單 Shift 不切離 AI新酷音；其他輸入法與全局快捷鍵設定不改寫。
+- Shift＋字母、Shift＋F 大小寫與 Shift＋方向鍵操作保留；修飾組合、重複鍵、焦點改變不接續前一次手勢。
+- 組字中或 F 手勢進行中不切換，保留原文；先完成或明確取消組字後再切換。
+- 切換提示與選字框沿用 Fcitx 面板。GNOME／Wayland 的游標位置問題依桌面／終端機協定處理，不在引擎加固定偏移。
 
-已安裝舊版時，先用舊包執行 `python3 install-preview.py remove`，再於新包以一般桌面使用者執行 `python3 install-preview.py install`。安裝器保留詞庫與設定，不啟動或重啟 Fcitx5；使用者儲存工作後自行切換。舊測試包保留，可依同樣方式回復。
+## 安裝與回復
 
-## 本次更新
+請依包內 README.txt 操作；安裝由使用者執行。先核對 SHA256，使用舊包移除舊註冊，再用新包以一般桌面使用者安裝；安裝器保留個人詞庫與設定，不自動重啟 Fcitx。保留舊包，可重新註冊回復。
 
-- F keydown 可撤回預覽；標準注音中文模式的安全映射鍵可提前進層，U／M 保留延遲。Shift＋F、英文及其他配置的原規則保留。
-- 孤立 ㄑ 可重用；空手放開只有一個 ㄑ，第一個實際映射符號才撤回該讀音。完整音節、中文前綴與游標保存；使用後刪空不補 F。
-- 170 筆公開工程／英文／字母／化學式資料，原文優先，數字化學式精確匹配。中文原生候選與英文工程候選分開。
-- 既有 APP 規則、自訂 F 映射與選用的本機 Ollama。Ollama 預設關閉，採納時原文與後綴依正確順序提交，晚到回覆在輸入變動／焦點或物件失效後丟棄。
-- 安裝器真正部署版本專屬詞彙、翻譯、圖示及更新檢查工具；所有資源納入校驗，不覆寫私人詞庫或個人詞彙檔。
+目前系統英文 keyboard-us 與 AI新酷音內部英文是不同模式：先啟用 AI新酷音，再以雙 Shift 切換，才會保留 F 層。
 
-## 平台與驗證邊界
+## 既有功能與資料保護
 
-主要目標是 Ubuntu 24.04 AMD64，於 Noble PRoot 使用者空間編譯；WorkstationY 主機為 26.04。PRoot 不是原生 24.04 桌面。
+保留 F 可撤回預覽、標準注音安全快速 F 組合、U/M 延遲、孤立 ㄑ 重入、170 筆工程資源、APP 規則與選用本機 Ollama。原始文字優先；不清除不相關讀音或私人資料。
 
-Linux 使用獨立 `ai-chewing/userphrase.sqlite` 與 Fcitx5 原生設定，不套用 Windows v4 CSV 遷移、Windows 設定頁與游標提示窗。原生中文加詞持久化、真實 Ollama、Wayland／X11 及實體鍵盤驗收另列，不能稱作 Windows 全功能對等。
+- Ubuntu 24.04 libchewing 0.6.0：SQLite userphrase.sqlite。
+- Ubuntu 26.04 libchewing 0.11.0：TrieBuf userphrase.dat。
+- 兩者不自動遷移；已知後端／檔頭不相容會拒載並保留原檔。檔頭檢查不是全面資料庫損毀校驗。
+- 個人資料位於 XDG_DATA_HOME 下的 ai-chewing；版本產物位於 previews 對應目錄。既有私人詞庫、工程詞彙與 Kanata 不變更。
 
-26.04 的 libchewing 0.11 合成測試仍會記錄預覽詞庫載入訊息；斷言通過不代表該訊息已排除。完整結果見 [本次驗證](../../../docs/verification/runs/RUN-20261203-UBUNTU-140-PREVIEW.md)。
+## 平台與驗收
 
-## 可重用建置與測試
+主要建置目標是 Ubuntu 24.04 AMD64，使用既有 Noble PRoot；WorkstationY 實體主機為 Ubuntu 26.04。自動化測試與使用者桌面／實體鍵盤驗收分開記錄。尚未完成使用者驗收前，不宣稱 Wayland/X11 游標位置已修復或與 Windows 全功能對等。
 
-在已備齊依賴的 Ubuntu 24.04 AMD64 中，準備固定上游 `fcitx5-chewing` 5.1.1、提交 `918156ad0157da66a8fd1afff5fbcad40e38a85b` 的乾淨獨立 checkout：
-
-```sh
-bash packaging/linux/ubuntu24/test_headless.sh /path/to/upstream-copy /path/to/new-build
-bash packaging/linux/ubuntu24/package_preview.sh /path/to/new-build /path/to/upstream-copy /path/to/new-package
-python3 packaging/linux/ubuntu24/test_installer.py /path/to/new-package/AI-Chewing-Ubuntu24.04-amd64-1.4.0-dev.ubuntu.1/install-preview.py
-```
-
-安裝器測試須以非 root 執行，所有操作均落在臨時 bundle 與 HOME。`test_headless.sh` 僅將建置產物放入 staging，不安裝系統輸入法。正式包附完整修改後上游來源與授權。
+測試與封裝入口仍為 test_headless.sh、package_preview.sh、test_installer.py，所有輸出使用新的隔離目錄，保留之前已交付測試包。完整修改後上游來源與 LGPL 授權隨包提供。

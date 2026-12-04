@@ -1,0 +1,24 @@
+GNOME／Wayland 選字框位置驗收
+
+本模組沿用 Fcitx 的面板定位；本包不自動安裝擴充套件或修改桌面設定。
+
+先在出問題的桌面終端機，從本包目錄執行：
+  bash resources/test-caret-terminal.sh --x11
+
+這會開獨立的 Ptyxis（XWayland + Fcitx GTK4）。原終端機、全局環境與輸入法設定不變；關閉新視窗即結束對照。請在新視窗啟用 AI新酷音，測試選字框是否跟隨文字插入游標，並移動視窗再測。這不是移動滑鼠游標的測試。
+另一組可選對照：
+  bash resources/test-caret-terminal.sh --wayland-fcitx
+
+若 XWayland 正常而原生 Wayland 偏移，可用前者作為暫時終端機入口，再考慮 GNOME Kimpanel：
+  https://extensions.gnome.org/extension/261/kimpanel/
+Fcitx 官方說明：
+  https://fcitx-im.org/wiki/Using_Fcitx_5_on_Wayland
+上游相同環境問題：
+  https://github.com/fcitx/fcitx5/issues/1672
+
+Kimpanel 應選符合 GNOME Shell 的版本。此次 WorkstationY 為 GNOME 50，官方 v92 支援 48/49/50；不能直接改裝只支援其他 Shell 版本的最新套件。
+安裝、登出登入與啟用由使用者自行決定。不要為了測試強制結束正在使用的輸入法。
+Kimpanel 會接管使用者的 Fcitx 面板，不只此新酷音模組；不遷移私人詞庫。停用命令：
+  gnome-extensions disable kimpanel@kde.org
+
+目前只完成環境診斷、腳本檢查與套件相容 metadata 核對。真實候選框、模式提示、跨應用／螢幕、Kimpanel 啟用結果仍待使用者驗收。
