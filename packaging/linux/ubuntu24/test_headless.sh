@@ -35,5 +35,6 @@ for mode in destroy-engine destroy-context edit focus; do
   timeout 30s "$build/test-ollama-lifecycle" "$build/home-ollama-$mode" "$mode"
 done
 "$adapter/ubuntu/test_double_shift_pipeline.sh" "$source_dir" "$build" "$build/home-double-shift"
+"$adapter/ubuntu/test_layout_pipeline.sh" "$source_dir" "$build" "$build/home-layout"
 DESTDIR="$build/stage" cmake --install "$build"
 echo 'PASS: release build and headless tests; no desktop installation'
