@@ -1,0 +1,32 @@
+PASS: all 10 Fcitx5 headless E2E F-hold cases passed
+PASS: 4 Linux feature E2E cases (app rules, engineering, Ollama append, F override)
+PASS early mapped chord
+PASS early mapped chord
+PASS early mapped chord
+PASS U/M ordinary phonetics
+PASS U/M ordinary phonetics
+PASS U exact deadline
+PASS English ordinary typing
+PASS alternate layout conservative
+PASS Shift F precedence
+PASS used empty layer never restores F
+PASS layer history survives Enter within deadline
+PASS borrowed reading short unused no duplicate
+PASS borrowed reading early chord
+PASS fresh gesture after borrowed reading removal
+PASS ordinary backspace does not resurrect borrowed reading
+PASS nonisolated syllable preserved
+PASS completed Chinese prefix and cursor preserved
+PASS focus cancel no replay
+PASS sensitive input disables chord
+PASS repeated other key does not start early chord
+PASS shortcut cancels preview without replay
+PASS packaged catalog explicit chemical selection
+PASS borrowed reading timed unused no duplicate
+PASS borrowed reading used and erased never restored
+PASS: 24 Linux 1.4 F regression cases
+PASS: all 5 userphrase save/reopen/readback cases + no-Ctrl negative control passed
+PASS: Ollama late reply after destroy-engine discarded
+PASS: Ollama late reply after destroy-context discarded
+PASS: Ollama late reply after edit discarded
+PASS: Ollama late reply after focus discarded

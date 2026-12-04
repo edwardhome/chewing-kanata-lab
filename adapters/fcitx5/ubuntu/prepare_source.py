@@ -905,3 +905,133 @@ a = s.index('fcitx5_translate_desktop_file(org.')
 b = s.index('feature_summary', a)
 s = s[:a] + s[b:]
 f.write_text(s)
+
+# Double Shift is scoped to this engine and precedes Fcitx modifier-only hotkeys.
+shutil.copy2(adapter_root / 'include' / 'fcitx5_double_shift.h',
+             p / 'src' / 'fcitx5_double_shift.h')
+replace('src/eim.h', '#include <atomic>',
+        '#include <vector>\n#include <fcitx/inputcontext.h>\n'
+        '#include "fcitx5_double_shift.h"\n#include <atomic>')
+replace('src/eim.h', 'class ChewingEngine final : public InputMethodEngine {',
+        'class ChewingEngine final : public InputMethodEngineV2 {')
+replace('src/eim.h', '    Option<bool> EnableShiftLetterEnglish{',
+        '    Option<bool> EnableDoubleShift{\n'
+        '        this, "EnableDoubleShift", _("Double Shift toggles Chinese/English"), true};\n'
+        '    Option<int, IntConstrain> DoubleShiftIntervalMs{\n'
+        '        this, "DoubleShiftIntervalMs", _("Double Shift interval (ms)"), 300,\n'
+        '        IntConstrain(100, 1000)};\n'
+        '    Option<bool> EnableShiftLetterEnglish{')
+replace('src/eim.h', '    ChewingContext *context() { return context_.get(); }',
+        '    ChewingContext *context() { return context_.get(); }\n'
+        '    std::string subModeLabelImpl(const InputMethodEntry &, InputContext &) override;')
+replace('src/eim.h', '    std::string computeNativeFPreview() const;',
+        '    void observeDoubleShift(KeyEvent &event);\n'
+        '    void resetDoubleShift();\n'
+        '    bool canToggleInternalMode(InputContext *ic) const;\n'
+        '    chewing_kanata::DoubleShiftGesture doubleShift_;\n'
+        '    TrackableObjectReference<InputContext> doubleShiftIc_;\n'
+        '    std::vector<std::unique_ptr<HandlerTableEntry<EventHandler>>> doubleShiftWatchers_;\n'
+        '    std::string computeNativeFPreview() const;')
+replace('src/eim.cpp', '    ollamaDispatcher_->attach(&instance_->eventLoop());',
+        '''    ollamaDispatcher_->attach(&instance_->eventLoop());
+    doubleShiftWatchers_.push_back(instance_->watchEvent(
+        EventType::InputContextKeyEvent, EventWatcherPhase::PreInputMethod,
+        [this](Event &event) { observeDoubleShift(static_cast<KeyEvent &>(event)); }));
+    for (auto type : {EventType::InputContextFocusOut, EventType::InputContextReset,
+                      EventType::InputContextSwitchInputMethod,
+                      EventType::InputContextCapabilityAboutToChange}) {
+        doubleShiftWatchers_.push_back(instance_->watchEvent(
+            type, EventWatcherPhase::PreInputMethod, [this](Event &event) {
+                if (doubleShiftIc_.get() ==
+                    static_cast<InputContextEvent &>(event).inputContext()) {
+                    resetDoubleShift();
+                }
+            }));
+    }''')
+replace('src/eim.cpp', '    alive_->store(false);',
+        '    doubleShiftWatchers_.clear();\n    alive_->store(false);')
+replace('src/eim.cpp', 'void ChewingEngine::reloadConfig() {',
+        'void ChewingEngine::reloadConfig() {\n    resetDoubleShift();')
+replace('src/eim.cpp', 'void ChewingEngine::doReset(InputContextEvent &event) {',
+        'void ChewingEngine::doReset(InputContextEvent &event) {\n    resetDoubleShift();')
+replace('src/eim.cpp', '    activeProgram_ = inputContext->program();',
+        '    resetDoubleShift();\n    activeProgram_ = inputContext->program();')
+replace('src/eim.cpp',
+        'void ChewingEngine::deactivate(const InputMethodEntry &entry,\n'
+        '                               InputContextEvent &event) {',
+        'void ChewingEngine::deactivate(const InputMethodEntry &entry,\n'
+        '                               InputContextEvent &event) {\n'
+        '    resetDoubleShift();')
+
+replace('src/eim.cpp', 'void ChewingEngine::keyEvent(const InputMethodEntry &entry,',
+r'''void ChewingEngine::resetDoubleShift() {
+    doubleShift_.reset();
+    doubleShiftIc_ = {};
+}
+
+bool ChewingEngine::canToggleInternalMode(InputContext *ic) const {
+    const char *reading = chewing_bopomofo_String_static(context_.get());
+    // Changing libchewing mode with unfinished text could commit or discard it.
+    // Require an empty composition; never invent recovery text.
+    return !chewing_buffer_Check(context_.get()) && (!reading || !*reading) &&
+        asciiComp_.empty() && !ic->inputPanel().candidateList() &&
+        !fPreviewActive_ && !fHold_.ownsKeyUp() &&
+        fHold_.phase() == chewing_kanata::FHoldPhase::Idle;
+}
+
+std::string ChewingEngine::subModeLabelImpl(const InputMethodEntry &, InputContext &) {
+    return chewing_get_ChiEngMode(context_.get()) == CHINESE_MODE ? "中" : "EN";
+}
+
+void ChewingEngine::observeDoubleShift(KeyEvent &event) {
+    auto *ic = event.inputContext();
+    if (!*config_.EnableDoubleShift || !ic->hasFocus() ||
+        instance_->inputMethodEngine(ic) != this ||
+        ic->capabilityFlags().testAny(CapabilityFlag::PasswordOrSensitive)) {
+        resetDoubleShift();
+        return;
+    }
+    if (doubleShiftIc_.get() != ic) {
+        resetDoubleShift();
+        doubleShiftIc_ = ic->watch();
+    }
+    const auto sym = event.origKey().sym();
+    const bool shift = sym == FcitxKey_Shift_L || sym == FcitxKey_Shift_R;
+    if (!shift) {
+        doubleShift_.otherKey();
+        return;
+    }
+    const bool disallowed = event.origKey().states().testAny(
+        KeyStates{KeyState::Ctrl, KeyState::Alt, KeyState::Super,
+                  KeyState::Hyper, KeyState::Meta});
+    const bool repeat = event.rawKey().states().test(KeyState::Repeat);
+    const bool eventClock = event.time() != 0;
+    const auto time = eventClock ? static_cast<uint32_t>(event.time()) :
+        static_cast<uint32_t>(std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::steady_clock::now().time_since_epoch()).count());
+    const bool toggle = doubleShift_.shift(static_cast<uint32_t>(sym),
+        event.isRelease(), repeat, disallowed, time, eventClock,
+        static_cast<uint32_t>(*config_.DoubleShiftIntervalMs));
+    // Prevent Fcitx's default Shift_L AltTriggerKeys from leaving this engine,
+    // but continue forwarding Shift modifiers to the client (selection/casing).
+    if (!disallowed) event.filter();
+    if (toggle && canToggleInternalMode(ic)) {
+        { std::lock_guard<std::mutex> lock(ollamaMutex_);
+          ++ollamaGeneration_; ollamaSuggestion_.clear(); }
+        chewing_set_ChiEngMode(context_.get(),
+            chewing_get_ChiEngMode(context_.get()) == CHINESE_MODE ?
+                SYMBOL_MODE : CHINESE_MODE);
+        updateUI(ic);
+        instance_->showInputMethodInformation(ic);
+    }
+}
+
+void ChewingEngine::keyEvent(const InputMethodEntry &entry,''')
+
+replace('src/eim.cpp', 'void ChewingEngine::populateConfig() {',
+        'void ChewingEngine::populateConfig() {\n    resetDoubleShift();')
+with (p / 'po' / 'zh_TW.po').open('a') as translations:
+    translations.write('\nmsgid "Double Shift toggles Chinese/English"\n'
+                       'msgstr "連按兩次 Shift 切換中英文"\n\n'
+                       'msgid "Double Shift interval (ms)"\n'
+                       'msgstr "連按兩次 Shift 的間隔（毫秒）"\n')

@@ -34,5 +34,6 @@ g++ -std=c++17 -O0 -g -UNDEBUG -pthread -DFCITX_INSTALL_LOCALEDIR='"/usr/local/s
 for mode in destroy-engine destroy-context edit focus; do
   timeout 30s "$build/test-ollama-lifecycle" "$build/home-ollama-$mode" "$mode"
 done
+"$adapter/ubuntu/test_double_shift_pipeline.sh" "$source_dir" "$build" "$build/home-double-shift"
 DESTDIR="$build/stage" cmake --install "$build"
 echo 'PASS: release build and headless tests; no desktop installation'

@@ -1,0 +1,33 @@
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+VERSION="26.04.1 LTS (Resolute Raccoon)"
+VERSION_CODENAME=resolute
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=resolute
+LOGO=ubuntu-logo
+libchewing3 0.11.0-1
+libfcitx5core7 5.1.19-1
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+5.1.7
+0.6.0
+a8ecaf839606bb8dd56df4ecc2c4b8125ee2fa8b92592076caf43526c30e7609  /home/defu/Documents/project/ckai-ubuntu24-build/work/shift-caret-verify/build/src/libai-chewing.so
+49cdfb452bb83f35d5b607831fd6f60d4408926c18d66fe54fdf8ce3bdf994d8  /home/defu/Documents/project/ckai-ubuntu24-build/work/shift-caret-verify/build/stage/usr/share/locale/zh_TW/LC_MESSAGES/fcitx5-chewing.mo
+/home/defu/Documents/project/ckai-ubuntu24-build/work/shift-caret-verify/build/src/libai-chewing.so: ELF 64-bit LSB shared object, x86-64, version 1 (GNU/Linux), dynamically linked, BuildID[sha1]=37014e69fd9ea4c98ecd3ff0dc1c1100c58592d3, not stripped
