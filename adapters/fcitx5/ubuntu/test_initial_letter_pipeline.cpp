@@ -93,7 +93,7 @@ int main(int argc, char **argv) {
     };
     auto view=[&]{return ic.inputPanel().preedit().toString();};
     auto set=[&](const std::string&name,const std::string&value){RawConfig c;c[name]=value;addon->setConfig(c);};
-    auto clear=[&]{ic.setCapabilityFlags(CapabilityFlags{});ic.focusIn();instance.setCurrentInputMethod(&ic,"ai-chewing",false);ic.reset();ic.commits.clear();ChewingConfig defaults;RawConfig c;defaults.save(c);addon->setConfig(c);};
+    auto clear=[&]{ic.setCapabilityFlags(CapabilityFlags{});ic.focusIn();instance.setCurrentInputMethod(&ic,"ai-chewing",false);ic.reset();ic.commits.clear();ChewingConfig defaults;RawConfig c;defaults.save(c);addon->setConfig(c);chewing_set_ChiEngMode(engine->context(),CHINESE_MODE);chewing_set_ShapeMode(engine->context(),HALFSHAPE_MODE);};
     int count=0;auto pass=[&](const std::string&s){std::cout<<"PASS "<<++count<<" "<<s<<std::endl;};
     auto letter=[&](KeySym sym=FcitxKey_S){send(sym,false,KeyStates{KeyState::Shift});};
     clear();assert(*engine->config().InitialLetterHoldDelayMs==250);set("InitialLetterHoldDelayMs","99");
@@ -117,7 +117,7 @@ int main(int argc, char **argv) {
     std::vector<Step> steps;
     steps.push_back({[&]{clear();letter();},280,[&]{assert(view()=="s");send(FcitxKey_S,true);pass("real timer lowercases held first letter without another event");}});
     steps.push_back({[&]{clear();letter(FcitxKey_F);},280,[&]{assert(view()=="f");send(FcitxKey_F,true);assert(ic.commits.empty());pass("held Shift F lowercases letter without entering symbol layer");}});
-    steps.push_back({[&]{clear();set("InitialLetterHoldDelayMs","100");set("FHoldDelayMs","900");letter();},130,[&]{assert(view()=="s");send(FcitxKey_S,true);pass("initial letter timer is independent of F hold delay");}});
+    steps.push_back({[&]{clear();set("InitialLetterHoldDelayMs","100");set("FHoldDelayMs","900");assert(*engine->config().InitialLetterHoldDelayMs==100);letter();assert(view()=="S");},130,[&]{assert(view()=="s");send(FcitxKey_S,true);pass("initial letter timer is independent of F hold delay");}});
     steps.push_back({[&]{clear();letter();send(FcitxKey_S,true);},280,[&]{assert(view()=="S");pass("released short letter cannot be changed by stale timer");}});
     steps.push_back({[&]{clear();letter();send(FcitxKey_Shift_L,true,KeyStates{KeyState::Shift});},280,[&]{assert(view()=="s");send(FcitxKey_s,true);pass("real timer still runs when Shift was released first");}});
     steps.push_back({[&]{clear();letter();ic.reset();},280,[&]{assert(view().empty() && ic.commits.empty());pass("reset invalidates callback generation");}});
@@ -133,7 +133,7 @@ int main(int argc, char **argv) {
     run=[&]{
         if(index==steps.size()){std::cout<<"TOTAL "<<count<<" initial letter cases"<<std::endl;instance.eventLoop().exit();return;}
         steps[index].start();
-        timer=instance.eventLoop().addTimeEvent(CLOCK_MONOTONIC,now(CLOCK_MONOTONIC)+steps[index].wait*1000ULL,0,
+        timer=instance.eventLoop().addTimeEvent(CLOCK_MONOTONIC,now(CLOCK_MONOTONIC)+steps[index].wait*1000ULL,1000ULL,
             [&](EventSourceTime*,uint64_t){steps[index].check();++index;run();return false;});
     };run();instance.eventLoop().exec();
 }

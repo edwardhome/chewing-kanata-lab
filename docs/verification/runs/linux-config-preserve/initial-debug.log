@@ -1,0 +1,22 @@
+I2026-12-04 08:14:38.677230 instance.cpp:1346] Override Enabled Addons: {keyboard, ai-chewing}
+I2026-12-04 08:14:38.677422 instance.cpp:1347] Override Disabled Addons: {all}
+I2026-12-04 08:14:38.684033 addonmanager.cpp:195] Loaded addon keyboard
+I2026-12-04 08:14:38.686178 inputmethodmanager.cpp:190] Found 1 input method(s) in addon keyboard
+I2026-12-04 08:14:38.691871 addonmanager.cpp:195] Loaded addon ai-chewing
+PASS 1 initial letter delay defaults to 250 ms and rejects outside 100 through 1000
+PASS 2 short Shift S remains uppercase
+PASS 3 short Shift F remains uppercase without F layer
+PASS 4 elapsed keyup fallback lowercases without waiting for timer delivery
+PASS 5 autorepeat is consumed before and after single lowercase transformation
+PASS 6 Shift release preserves pending hold and lowercase keyup matches original key
+PASS 7 event timestamp wrap is safe
+PASS 8 another letter cancels hold without changing uppercase prefix
+PASS 9 backspace cancels pending transform
+PASS 10 modifier shortcut cancels pending transform
+PASS 11 direct English Shift letter is not retrospectively edited
+PASS 12 real timer lowercases held first letter without another event
+PASS 13 held Shift F lowercases letter without entering symbol layer
+FAIL initial delay=100 mode=1 view=[S]
+test-initial-letter: /work/linux-config-preserve/adapters/fcitx5/ubuntu/test_initial_letter_pipeline.cpp:120: main(int, char**)::<lambda()>: Assertion `view()=="s"' failed.
+timeout: the monitored command dumped core
+timeout: warning: disabling core dumps failed: Function not implemented

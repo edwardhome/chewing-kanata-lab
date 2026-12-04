@@ -1,0 +1,41 @@
+I2026-12-04 08:11:22.118931 instance.cpp:1346] Override Enabled Addons: {keyboard, ai-chewing}
+I2026-12-04 08:11:22.119196 instance.cpp:1347] Override Disabled Addons: {all}
+I2026-12-04 08:11:22.122312 addonmanager.cpp:195] Loaded addon keyboard
+I2026-12-04 08:11:22.122945 inputmethodmanager.cpp:190] Found 1 input method(s) in addon keyboard
+I2026-12-04 08:11:22.127847 addonmanager.cpp:195] Loaded addon ai-chewing
+PASS 1 DefaultEnglish uses internal English, retaining addon
+PASS 2 DefaultEnglish retains short F
+PASS 3 DefaultFullSpace produces fullwidth English
+PASS 4 Shift Space toggles shape without changing language
+PASS 5 disabled Shift Space leaves shape unchanged
+PASS 6 EscCleanAllBuf clears completed composition explicitly
+BEFORE ESC 測試
+AFTER ESC 測試 COMMITS 0
+PASS 7 disabled EscCleanAllBuf preserves completed composition
+PASS 8 context reset clears stale text while preserving Escape preference
+PASS 9 automatic learning setting is applied to native backend
+PASS 10 disabled fullwidth Shift punctuation produces ASCII and restores Chinese mode
+PASS 11 enabled fullwidth Shift punctuation preserves native punctuation
+PASS 12 mode notification can be disabled
+PASS 13 enabled mode notification follows internal language
+PASS 14 Shift tap duration threshold rejects long presses independently of pair interval
+PASS 15 configured longer Shift duration accepts two clean taps
+PASS 16 Caps Lock LED policy synchronizes from observed modifier state
+PASS 17 Caps Lock press and release switch once with real modifier transition
+PASS 18 Caps mode disables double Shift and prevents native Shift from leaving addon
+PASS 19 Caps LED can instead lock English
+PASS 20 Caps change preserves unfinished Chinese text
+PASS 21 arrow candidate cursor chooses highlighted Chinese candidate
+PASS 22 candidate cursor can be disabled while native selection remains available
+PASS 23 legacy backend rejects unavailable modern options with explicit normalized defaults
+PASS 24 supported extended layout: THL Pinyin Keyboard
+PASS 25 supported extended layout: MPS2 Pinyin Keyboard
+PASS 26 unsupported extended layout rejected: Colemak Keyboard
+PASS 27 unsupported extended layout rejected: Colemak DH ANSI Keyboard
+PASS 28 unsupported extended layout rejected: Colemak DH Orth Keyboard
+PASS 29 unsupported extended layout rejected: Workman Keyboard
+PASS 30 DefaultEnglish retains timed F symbol layer
+PASS 31 Caps English retains timed F symbol layer
+TOTAL 31 typing settings cases
+I2026-12-04 08:11:22.857744 addonmanager.cpp:298] Unloading addon ai-chewing
+I2026-12-04 08:11:22.858746 addonmanager.cpp:298] Unloading addon keyboard

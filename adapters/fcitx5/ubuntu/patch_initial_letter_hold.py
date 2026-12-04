@@ -60,7 +60,8 @@ void ChewingEngine::startInitialLetterHold(InputContext *ic, KeySym key, uint32_
     initialLetterPressedAt_ = std::chrono::steady_clock::now();
     const uint64_t generation = initialLetterGeneration_;
     const uint64_t deadline = now(CLOCK_MONOTONIC) + static_cast<uint64_t>(*config_.InitialLetterHoldDelayMs) * 1000ULL;
-    initialLetterTimer_ = instance_->eventLoop().addTimeEvent(CLOCK_MONOTONIC, deadline, 0,
+    // sd-event accuracy 0 permits a 250 ms delay; use the same 1 ms budget as F hold.
+    initialLetterTimer_ = instance_->eventLoop().addTimeEvent(CLOCK_MONOTONIC, deadline, 1000ULL,
         [this, generation](EventSourceTime *, uint64_t) {
             if (generation == initialLetterGeneration_) lowerInitialLetter();
             return false;

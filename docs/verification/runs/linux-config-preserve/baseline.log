@@ -1,0 +1,9 @@
+I2026-12-04 08:10:45.645243 instance.cpp:1346] Override Enabled Addons: {keyboard, ai-chewing}
+I2026-12-04 08:10:45.645495 instance.cpp:1347] Override Disabled Addons: {all}
+I2026-12-04 08:10:45.648578 addonmanager.cpp:195] Loaded addon keyboard
+I2026-12-04 08:10:45.649222 inputmethodmanager.cpp:190] Found 1 input method(s) in addon keyboard
+I2026-12-04 08:10:45.654413 addonmanager.cpp:195] Loaded addon ai-chewing
+PASS 1 fresh engine applies startup defaults
+test-config-preserve: /work/linux-config-preserve/adapters/fcitx5/ubuntu/test_config_preserve_pipeline.cpp:107: int main(int, char**): Assertion `mode()==SYMBOL_MODE' failed.
+timeout: the monitored command dumped core
+timeout: warning: disabling core dumps failed: Function not implemented

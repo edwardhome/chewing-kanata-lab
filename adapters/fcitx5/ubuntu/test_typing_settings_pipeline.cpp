@@ -96,7 +96,7 @@ int main(int argc, char **argv) {
     auto text=[&](const std::string&s){for(unsigned char c:s) key(static_cast<KeySym>(c));};
     auto mode=[&]{return chewing_get_ChiEngMode(engine->context());};
     auto set=[&](const std::string &name,const std::string &value){RawConfig cfg;cfg[name]=value;addon->setConfig(cfg);};
-    auto clear=[&]{ic.reset();ic.commits.clear();ChewingConfig defaults;RawConfig cfg;defaults.save(cfg);addon->setConfig(cfg);};
+    auto clear=[&]{ic.reset();ic.commits.clear();ChewingConfig defaults;RawConfig cfg;defaults.save(cfg);addon->setConfig(cfg);chewing_set_ChiEngMode(engine->context(),CHINESE_MODE);chewing_set_ShapeMode(engine->context(),HALFSHAPE_MODE);};
     auto tap=[&](uint32_t duration=25){send(FcitxKey_Shift_L,false,KeyStates{},duration);send(FcitxKey_Shift_L,true,KeyStates{KeyState::Shift});};
     int count=0;auto pass=[&](const std::string&s){std::cout<<"PASS "<<++count<<" "<<s<<std::endl;};
     clear();set("DefaultEnglish","True");assert(mode()==SYMBOL_MODE);

@@ -24,9 +24,37 @@ def apply(replace, p):
     replace('src/eim.h','    void observeDoubleShift(KeyEvent &event);',
             '    void setInternalMode(InputContext *ic, int mode);\n    void observeDoubleShift(KeyEvent &event);')
     replace('src/eim.cpp','#include "eim.h"','#include "eim.h"\n#include <dlfcn.h>')
+    replace('src/eim.cpp', '''    chewing_set_KBType(
+        ctx, chewing_KBStr2Num(
+                 builtin_keymaps[static_cast<int>(*config_.Layout)].data()));''',
+'''    const int requestedLayout = chewing_KBStr2Num(
+        builtin_keymaps[static_cast<int>(*config_.Layout)].data());
+    // Modern libchewing resets the active reading even for the same layout.
+    if (chewing_get_KBType(ctx) != requestedLayout)
+        chewing_set_KBType(ctx, requestedLayout);''')
+    replace('src/eim.h', '    ChewingConfig config_;',
+'''    ChewingConfig config_;
+    bool typingDefaultsInitialized_ = false;
+    bool previousDefaultEnglish_ = false;
+    bool previousDefaultFullSpace_ = false;''')
     replace('src/eim.cpp','    chewing_set_ChiEngMode(ctx, CHINESE_MODE);',
-'''    chewing_set_ChiEngMode(ctx, *config_.DefaultEnglish ? SYMBOL_MODE : CHINESE_MODE);
-    chewing_set_ShapeMode(ctx, *config_.DefaultFullSpace ? FULLSHAPE_MODE : HALFSHAPE_MODE);
+'''    // Saving unrelated settings must not undo a manual or per-application mode.
+    // Defaults initialize the engine. A changed default applies immediately only
+    // when there is no unfinished text or owned F gesture; otherwise it is saved
+    // for the next engine start, never replayed after the current text is finished.
+    const char *reading = chewing_bopomofo_String_static(ctx);
+    const bool idle = !chewing_buffer_Check(ctx) && (!reading || !*reading) &&
+        asciiComp_.empty() && !fPreviewActive_ && !fHold_.ownsKeyUp() &&
+        fHold_.phase() == chewing_kanata::FHoldPhase::Idle;
+    if (!typingDefaultsInitialized_ || idle) {
+        if (!typingDefaultsInitialized_ || previousDefaultEnglish_ != *config_.DefaultEnglish)
+            chewing_set_ChiEngMode(ctx, *config_.DefaultEnglish ? SYMBOL_MODE : CHINESE_MODE);
+        if (!typingDefaultsInitialized_ || previousDefaultFullSpace_ != *config_.DefaultFullSpace)
+            chewing_set_ShapeMode(ctx, *config_.DefaultFullSpace ? FULLSHAPE_MODE : HALFSHAPE_MODE);
+    }
+    typingDefaultsInitialized_ = true;
+    previousDefaultEnglish_ = *config_.DefaultEnglish;
+    previousDefaultFullSpace_ = *config_.DefaultFullSpace;
     chewing_set_autoLearn(ctx, *config_.EnableAutoLearn ? AUTOLEARN_ENABLED : AUTOLEARN_DISABLED);
     // New C options are dynamically resolved: Noble 0.6 lacks these entry points.
     using HasOption = int (*)(const ChewingContext *, const char *);
