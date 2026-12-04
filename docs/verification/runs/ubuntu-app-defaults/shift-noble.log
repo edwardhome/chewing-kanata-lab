@@ -1,0 +1,40 @@
+I2026-12-04 07:32:34.342781 instance.cpp:1346] Override Enabled Addons: {keyboard, ai-chewing}
+I2026-12-04 07:32:34.343028 instance.cpp:1347] Override Disabled Addons: {all}
+I2026-12-04 07:32:34.345930 addonmanager.cpp:195] Loaded addon keyboard
+I2026-12-04 07:32:34.346298 inputmethodmanager.cpp:190] Found 1 input method(s) in addon keyboard
+I2026-12-04 07:32:34.352374 addonmanager.cpp:195] Loaded addon ai-chewing
+PASS 1 single Shift keeps engine active
+PASS 2 double left Shift enters internal English
+PASS 3 standard Fcitx mode information is EN
+PASS 4 three taps do not toggle twice; fourth completes next pair
+PASS 5 double right Shift
+PASS 6 sequential opposite Shift taps
+PASS 7 expired pair does not toggle
+PASS 8 long hold is not tap
+PASS 9 autorepeat invalidates gesture
+PASS 10 overlapping Shift keys are not double tap
+PASS 11 Shift selection breaks tap chain
+PASS 12 Shift F remains uppercase without entering symbol layer
+PASS 13 intervening modifier cancels pair
+PASS 14 focus loss cancels first tap
+PASS 15 reset cancels first tap
+PASS 16 other context cannot complete first context tap
+PASS 17 input method switch cancels first tap
+PASS 18 incomplete phonetic text is preserved; mode change deferred
+PASS 19 zero event timestamps use monotonic fallback
+PASS 20 clock source change cancels pair
+PASS 21 password context bypasses gesture and clears pending tap
+PASS 22 ASCII composition is preserved by rejected mode toggle
+PASS 23 completed Chinese composition is preserved by rejected mode toggle
+PASS 24 event timestamp wrap preserves interval
+PASS 25 config change cancels pending pair
+PASS 26 internal English Shift Right reaches client selection
+PASS 27 internal English short F restores lowercase f exactly once
+PASS 28 internal English Shift F remains uppercase
+PASS 29 internal English F hold inserts symbol and releases cleanly
+PASS 30 switch back retains Chinese early F chord
+PASS 31 disabled feature restores Fcitx native single Shift
+PASS 32 keyboard context keeps native Shift behavior
+TOTAL 32 pipeline cases
+I2026-12-04 07:32:34.608582 addonmanager.cpp:298] Unloading addon ai-chewing
+I2026-12-04 07:32:34.609612 addonmanager.cpp:298] Unloading addon keyboard

@@ -1,0 +1,15 @@
+test_add_update_and_backup_preserve_others (__main__.AppRulesTests.test_add_update_and_backup_preserve_others) ... ok
+test_app_listing_does_not_execute_desktop_commands (__main__.AppRulesTests.test_app_listing_does_not_execute_desktop_commands) ... ok
+test_defaults_only_when_missing (__main__.AppRulesTests.test_defaults_only_when_missing) ... ok
+test_empty_document_overrides_defaults (__main__.AppRulesTests.test_empty_document_overrides_defaults) ... ok
+test_invalid_ids_modes_and_duplicates_rejected (__main__.AppRulesTests.test_invalid_ids_modes_and_duplicates_rejected) ... ok
+test_malformed_user_data_is_not_replaced (__main__.AppRulesTests.test_malformed_user_data_is_not_replaced) ... ok
+test_oversized_file_rejected (__main__.AppRulesTests.test_oversized_file_rejected) ... ok
+test_remove_one_rule_preserves_others (__main__.AppRulesTests.test_remove_one_rule_preserves_others) ... ok
+test_running_programs_reads_comm_only (__main__.AppRulesTests.test_running_programs_reads_comm_only) ... ok
+test_symlink_is_not_modified (__main__.AppRulesTests.test_symlink_is_not_modified) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.013s
+
+OK
