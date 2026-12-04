@@ -1,0 +1,8 @@
+{
+  "windows_tag": "v1.5.0",
+  "windows_commit": "70e1187ed247692a3843595576c852bbc2d1b0dc",
+  "corpus_sha256": "17a0ac8495e6208b530d36e3f8db8750cfc11d5adbb152d24be67ded3d614cd9",
+  "corpus_bytes": 736383,
+  "count": 50000,
+  "addon_sha256": "e0d908944f014584282a408dd0a67a6bc46cc11861089d070f389df8e3b9c7e0"
+}

@@ -56,8 +56,9 @@ static void testChemicalPrefixProtection() {
         {"id":"water","category":"materials","aliases":["h2o"],"outputs":["H₂O","H2O"]},
         {"id":"peroxide","category":"materials","aliases":["h2o2"],"outputs":["H₂O₂","H2O2"]}
     ]})"));
-    assert((lex.completions("H2O") == std::vector<std::string>{"H₂O", "H2O"}));
-    assert((lex.completions("H2O2") == std::vector<std::string>{"H₂O₂", "H2O2"}));
+    // Raw text is supplied once by ASCIIComposition, never an extra completion.
+    assert((lex.completions("H2O") == std::vector<std::string>{"H₂O"}));
+    assert((lex.completions("H2O2") == std::vector<std::string>{"H₂O₂"}));
     ASCIIComposition comp("H2O", lex);
     assert(comp.display() == "H2O");
     assert(comp.cycle(1, lex));

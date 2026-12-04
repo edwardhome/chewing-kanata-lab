@@ -2,12 +2,31 @@
 #ifndef FCITX5_ENGINEERING_LEXICON_H
 #define FCITX5_ENGINEERING_LEXICON_H
 
+#include <array>
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
 
 namespace chewing_kanata {
+
+// Same 50,000-word corpus and prefix/case/rank contract as Windows 1.5.0.
+class CommonEnglishLexicon {
+public:
+    bool loadFromFile(const std::string &path);
+    bool loadFromTsv(const std::string &data);
+    void clear();
+    size_t size() const { return entries_.size(); }
+    std::vector<std::string> completions(const std::string &prefix, size_t limit = 16) const;
+private:
+    struct Entry { std::string word; uint16_t rank; };
+    using Top = std::array<uint16_t, 16>;
+    std::vector<Entry> entries_;
+    std::array<Top, 26 * 26> short_{};
+    static size_t bucket(const std::string &prefix);
+    void insert(Top &top, uint16_t index) const;
+};
 
 struct EngineeringTerm {
     std::string id;
@@ -31,8 +50,11 @@ public:
     bool loadFromJson(const std::string &jsonStr, bool isUser = false);
     bool loadFromFile(const std::string &path, bool isUser = false);
     void clearUserTerms();
+    bool loadCommonEnglish(const std::string &path) { return commonEnglish_.loadFromFile(path); }
+    void clearCommonEnglish() { commonEnglish_.clear(); }
+    size_t commonEnglishCount() const { return commonEnglish_.size(); }
 
-    std::vector<std::string> completions(const std::string &prefix, size_t maxResults = 16) const;
+    std::vector<std::string> completions(const std::string &prefix, size_t maxResults = 8) const;
     std::optional<std::string> annotationFor(const std::string &output) const;
     std::string exportUserTermsJson() const;
 
@@ -40,6 +62,7 @@ public:
     size_t userTermCount() const { return userTerms_.size(); }
 
 private:
+    CommonEnglishLexicon commonEnglish_;
     std::vector<EngineeringTerm> systemTerms_;
     std::vector<EngineeringTerm> userTerms_;
 

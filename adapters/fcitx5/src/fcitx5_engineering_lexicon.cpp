@@ -4,6 +4,8 @@
 
 #include <algorithm>
 #include <cctype>
+#include <charconv>
+#include <limits>
 #include <fstream>
 #include <sstream>
 #include <unordered_set>
@@ -86,6 +88,97 @@ std::vector<EngineeringTerm> parseTermsDocument(const std::string &jsonStr) {
 
 } // namespace
 
+void CommonEnglishLexicon::clear() {
+    entries_.clear();
+    for (auto &top : short_) top.fill(std::numeric_limits<uint16_t>::max());
+}
+
+size_t CommonEnglishLexicon::bucket(const std::string &prefix) {
+    return (prefix[0] - 'a') * 26 + prefix[1] - 'a';
+}
+
+void CommonEnglishLexicon::insert(Top &top, uint16_t index) const {
+    const auto empty = std::numeric_limits<uint16_t>::max();
+    auto it = std::find_if(top.begin(), top.end(), [&](uint16_t i) {
+        return i == empty || entries_[index].rank < entries_[i].rank;
+    });
+    if (it != top.end()) {
+        std::move_backward(it, top.end() - 1, top.end());
+        *it = index;
+    }
+}
+
+bool CommonEnglishLexicon::loadFromFile(const std::string &path) {
+    clear();
+    std::ifstream file(path, std::ios::binary | std::ios::ate);
+    if (!file || file.tellg() < 0 || file.tellg() > 2 * 1024 * 1024) return false;
+    const auto size = static_cast<size_t>(file.tellg());
+    std::string data(size, '\0');
+    file.seekg(0);
+    if (!file.read(data.data(), static_cast<std::streamsize>(size))) return false;
+    return loadFromTsv(data);
+}
+
+bool CommonEnglishLexicon::loadFromTsv(const std::string &data) {
+    clear();
+    if (data.empty() || data.size() > 2 * 1024 * 1024 || data.back() != '\n') return false;
+    constexpr size_t count = 50000;
+    std::vector<Entry> entries;
+    entries.reserve(count);
+    std::vector<bool> ranks(count, false);
+    size_t offset = 0;
+    while (offset < data.size()) {
+        const size_t end = data.find('\n', offset);
+        const size_t tab = data.find('\t', offset);
+        if (end == std::string::npos || tab == std::string::npos || tab >= end) return false;
+        std::string word = data.substr(offset, tab - offset);
+        unsigned rank = count;
+        const auto parsed = std::from_chars(data.data() + tab + 1, data.data() + end, rank);
+        if (entries.size() >= count || word.size() < 2 || word.size() > 32 ||
+            !std::all_of(word.begin(), word.end(), [](char c) { return c >= 'a' && c <= 'z'; }) ||
+            parsed.ec != std::errc{} || parsed.ptr != data.data() + end || rank >= count || ranks[rank] ||
+            (!entries.empty() && entries.back().word >= word)) return false;
+        ranks[rank] = true;
+        entries.push_back({std::move(word), static_cast<uint16_t>(rank)});
+        offset = end + 1;
+    }
+    if (entries.size() != count) return false;
+    entries_ = std::move(entries);
+    for (size_t i = 0; i < entries_.size(); ++i) {
+        if (entries_[i].word.size() > 2) insert(short_[bucket(entries_[i].word)], static_cast<uint16_t>(i));
+    }
+    return true;
+}
+
+std::vector<std::string> CommonEnglishLexicon::completions(const std::string &prefix, size_t limit) const {
+    if (entries_.empty() || limit == 0 || prefix.size() < 2 || prefix.size() > 32) return {};
+    const auto lowerChar = [](char c) { return c >= 'a' && c <= 'z'; };
+    const auto upperChar = [](char c) { return c >= 'A' && c <= 'Z'; };
+    const bool lowerCase = std::all_of(prefix.begin(), prefix.end(), lowerChar);
+    const bool upper = std::all_of(prefix.begin(), prefix.end(), upperChar);
+    const bool title = upperChar(prefix[0]) && std::all_of(prefix.begin() + 1, prefix.end(), lowerChar);
+    if (!(lowerCase || upper || title)) return {};
+    const auto lower = toLowerAscii(prefix);
+    Top top;
+    top.fill(std::numeric_limits<uint16_t>::max());
+    if (lower.size() == 2) top = short_[bucket(lower)];
+    else {
+        auto begin = std::lower_bound(entries_.begin(), entries_.end(), lower,
+            [](const Entry &entry, const std::string &key) { return entry.word < key; });
+        for (auto it = begin; it != entries_.end() && it->word.compare(0, lower.size(), lower) == 0; ++it) {
+            if (it->word.size() > lower.size()) insert(top, static_cast<uint16_t>(it - entries_.begin()));
+        }
+    }
+    std::vector<std::string> results;
+    for (auto i : top) {
+        if (i == std::numeric_limits<uint16_t>::max() || results.size() >= limit) break;
+        auto suffix = entries_[i].word.substr(prefix.size());
+        if (upper) for (char &c : suffix) c = static_cast<char>(c - 'a' + 'A');
+        results.push_back(prefix + suffix);
+    }
+    return results;
+}
+
 EngineeringLexicon::EngineeringLexicon() {
     loadBuiltinFallback();
 }
@@ -132,6 +225,7 @@ std::vector<std::string> EngineeringLexicon::completions(const std::string &pref
     if (prefix.empty() || maxResults == 0) {
         return {};
     }
+    maxResults = std::min<size_t>(maxResults, 8);
     const std::string lowerPrefix = toLowerAscii(prefix);
     const bool numeric = std::any_of(prefix.begin(), prefix.end(), [](unsigned char c) {
         return c >= '0' && c <= '9';
@@ -142,7 +236,7 @@ std::vector<std::string> EngineeringLexicon::completions(const std::string &pref
                        : startsWithCaseInsensitive(candidate, lowerPrefix);
     };
     std::vector<std::string> results;
-    std::unordered_set<std::string> seen;
+    std::unordered_set<std::string> seen{prefix};
 
     auto collect = [&](const std::vector<EngineeringTerm> &list) {
         for (const auto &term : list) {
@@ -177,6 +271,13 @@ std::vector<std::string> EngineeringLexicon::completions(const std::string &pref
     collect(userTerms_);
     if (results.size() < maxResults) {
         collect(systemTerms_);
+    }
+    // General English fills only unused slots; technical/user order is unchanged.
+    if (results.size() < maxResults) {
+        for (const auto &word : commonEnglish_.completions(prefix)) {
+            if (seen.insert(word).second) results.push_back(word);
+            if (results.size() == maxResults) break;
+        }
     }
     return results;
 }

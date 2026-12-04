@@ -1,0 +1,12 @@
+PASS: full corpus and 2839 prefix full-scan oracles
+PASS: case, raw prefix, strict extension, mixed/numeric exclusion
+PASS: original first, explicit selection, edit resets, user priority, dedupe, eight-slot cap
+PASS: malformed/missing/truncated/oversize/invalid-rank/case/length fail closed without partial loading
+PASS: 4 common English contract groups
+PASS: original remains first and Enter never auto-expands
+PASS: explicit Tab candidate plus Enter commits common word
+PASS: edit resets selection and Escape cancels without commit
+PASS: focus visit does not replay common completion
+PASS: direct English stays direct with no new composition
+PASS: disabled lexicon reload clears common-English candidates
+PASS: 6 common-English addon E2E cases

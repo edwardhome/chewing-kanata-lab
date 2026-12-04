@@ -297,11 +297,13 @@ new_key_event_prefix = '''void ChewingEngine::loadFeatureConfigs() {
         const auto dataDir = getAiChewingDataDir();
         appRules_.loadFromJsonFile((cfgDir / "app-rules.json").string());
 
+        lexicon_.clearCommonEnglish();
         if (*config_.EnableEngineeringLexicon) {
             Dl_info moduleInfo{};
             if (dladdr(reinterpret_cast<void *>(&getAiChewingDataDir), &moduleInfo) && moduleInfo.dli_fname) {
                 const auto resources = std::filesystem::path(moduleInfo.dli_fname).parent_path() / "resources";
                 lexicon_.loadFromFile((resources / "engineering-terms.json").string(), false);
+                lexicon_.loadCommonEnglish((resources / "common-english" / "words.tsv").string());
             }
             lexicon_.loadFromFile((dataDir / "engineering-terms.json").string(), false);
             lexicon_.loadFromFile((dataDir / "engineering-terms.user.json").string(), true);
@@ -1035,3 +1037,8 @@ with (p / 'po' / 'zh_TW.po').open('a') as translations:
                        'msgstr "連按兩次 Shift 切換中英文"\n\n'
                        'msgid "Double Shift interval (ms)"\n'
                        'msgstr "連按兩次 Shift 的間隔（毫秒）"\n')
+
+# Apply changed feature switches immediately through the normal settings API.
+# populateConfig already resets the double-Shift gesture; F snapshots stay fixed.
+replace('src/eim.h', '        populateConfig();\n        safeSaveAsIni',
+        '        populateConfig();\n        loadFeatureConfigs();\n        safeSaveAsIni')
