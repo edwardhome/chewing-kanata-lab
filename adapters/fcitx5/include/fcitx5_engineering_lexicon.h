@@ -50,6 +50,7 @@ public:
     bool loadFromJson(const std::string &jsonStr, bool isUser = false);
     bool loadFromFile(const std::string &path, bool isUser = false);
     void clearUserTerms();
+    void resetEnglishAndEngineering(bool enabled);
     bool loadCommonEnglish(const std::string &path) { return commonEnglish_.loadFromFile(path); }
     bool loadManagedFromFile(const std::string &path);
     std::vector<std::string> managedChinese(const std::string &reading) const;
@@ -65,6 +66,7 @@ public:
 
 private:
     bool loadManagedSnapshot(const std::string &path);
+    bool englishAndEngineeringEnabled_ = true;
     CommonEnglishLexicon commonEnglish_;
     std::vector<EngineeringTerm> systemTerms_;
     std::vector<EngineeringTerm> userTerms_;

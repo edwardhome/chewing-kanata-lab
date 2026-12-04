@@ -318,7 +318,7 @@ void ChewingEngine::loadFeatureConfigs() {
         loadAppInputRules();
 
         lexicon_.loadManagedFromFile((dataDir / "managed-lexicon" / "active.json").string());
-        lexicon_.clearCommonEnglish();
+        lexicon_.resetEnglishAndEngineering(*config_.EnableEngineeringLexicon);
         if (*config_.EnableEngineeringLexicon) {
             Dl_info moduleInfo{};
             if (dladdr(reinterpret_cast<void *>(&getAiChewingDataDir), &moduleInfo) && moduleInfo.dli_fname) {
@@ -1204,3 +1204,6 @@ bool ChewingEngine::handleCustomShortcut(KeyEvent &event) {
 }
 
 void ChewingEngine::resetDoubleShift() {''')
+
+from patch_native_selection import apply_native_selection
+apply_native_selection(p)

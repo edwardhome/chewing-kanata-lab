@@ -53,16 +53,16 @@ bool isAllowedAsciiOrDegree(const std::string &s) {
     return true;
 }
 
-std::vector<EngineeringTerm> parseTermsDocument(const std::string &jsonStr) {
+std::optional<std::vector<EngineeringTerm>> parseTermsDocument(const std::string &jsonStr) {
     auto root = parseJson(jsonStr, 2 * 1024 * 1024);
-    if (!root || !root->isObject()) return {};
+    if (!root || !root->isObject()) return std::nullopt;
     const auto *ver = root->get("version");
     const auto *terms = root->get("terms");
-    if (!ver || !terms || ver->asInt() != 1 || !terms->isArray()) return {};
+    if (!ver || !terms || !ver->isInt() || ver->asInt() != 1 || !terms->isArray()) return std::nullopt;
 
     std::vector<EngineeringTerm> out;
     for (const auto &item : *terms->asArray()) {
-        if (!item.isObject()) continue;
+        if (!item.isObject()) return std::nullopt;
         EngineeringTerm term;
         if (auto *id = item.get("id"); id && id->isString()) term.id = *id->asString();
         if (auto *cat = item.get("category"); cat && cat->isString()) term.category = *cat->asString();
@@ -71,19 +71,19 @@ std::vector<EngineeringTerm> parseTermsDocument(const std::string &jsonStr) {
             for (const auto &a : *aliases->asArray()) {
                 if (a.isString() && !a.asString()->empty()) {
                     term.aliases.push_back(*a.asString());
-                }
+                } else return std::nullopt;
             }
         }
         if (auto *outputs = item.get("outputs"); outputs && outputs->isArray()) {
             for (const auto &o : *outputs->asArray()) {
                 if (o.isString() && !o.asString()->empty()) {
                     term.outputs.push_back(*o.asString());
-                }
+                } else return std::nullopt;
             }
         }
         if (!term.aliases.empty() && !term.outputs.empty()) {
             out.push_back(std::move(term));
-        }
+        } else return std::nullopt;
     }
     return out;
 }
@@ -199,13 +199,13 @@ void EngineeringLexicon::loadBuiltinFallback() {
 
 bool EngineeringLexicon::loadFromJson(const std::string &jsonStr, bool isUser) {
     auto parsed = parseTermsDocument(jsonStr);
-    if (parsed.empty()) {
+    if (!parsed) {
         return false;
     }
     if (isUser) {
-        userTerms_ = std::move(parsed);
+        userTerms_ = std::move(*parsed);
     } else {
-        systemTerms_ = std::move(parsed);
+        systemTerms_ = std::move(*parsed);
     }
     return true;
 }
@@ -303,6 +303,12 @@ std::vector<std::string> EngineeringLexicon::managedChinese(const std::string &r
     return result;
 }
 
+void EngineeringLexicon::resetEnglishAndEngineering(bool enabled) {
+    englishAndEngineeringEnabled_ = enabled;
+    systemTerms_.clear(); userTerms_.clear(); commonEnglish_.clear();
+    if (enabled) loadBuiltinFallback();
+}
+
 void EngineeringLexicon::clearUserTerms() {
     userTerms_.clear();
 }
@@ -355,13 +361,13 @@ std::vector<std::string> EngineeringLexicon::completions(const std::string &pref
     };
 
     // User terms take precedence over system terms.
-    collect(userTerms_);
-    if (results.size() < maxResults) {
-        collect(systemTerms_);
+    if (englishAndEngineeringEnabled_) {
+        collect(userTerms_);
+        if (results.size() < maxResults) collect(systemTerms_);
     }
     if (results.size() < maxResults) collect(managedTerms_);
     // General English fills only unused slots; technical/user order is unchanged.
-    if (results.size() < maxResults) {
+    if (englishAndEngineeringEnabled_ && results.size() < maxResults) {
         for (const auto &word : commonEnglish_.completions(prefix)) {
             if (seen.insert(word).second) results.push_back(word);
             if (results.size() == maxResults) break;
@@ -380,8 +386,10 @@ std::optional<std::string> EngineeringLexicon::annotationFor(const std::string &
         }
         return std::nullopt;
     };
-    if (auto u = findIn(userTerms_)) return u;
-    if (auto system = findIn(systemTerms_)) return system;
+    if (englishAndEngineeringEnabled_) {
+        if (auto u = findIn(userTerms_)) return u;
+        if (auto system = findIn(systemTerms_)) return system;
+    }
     return findIn(managedTerms_);
 }
 

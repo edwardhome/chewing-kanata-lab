@@ -1,0 +1,34 @@
+[1/2] Building CXX object src/CMakeFiles/ai-chewing.dir/eim.cpp.o
+[2/2] Linking CXX shared module src/libai-chewing.so
+All 3 Fcitx5 engineering lexicon test suites passed.
+PASS: approved engineering exact aliases and Chinese exact reading
+PASS: invalid reload retains last good index; new engine rejects unapproved or corrupt files
+PASS: disable clears both indexes; checksum-valid backup recovers
+PASS: 3 managed runtime groups plus SHA-256 known vectors
+PASS: full corpus and 2839 prefix full-scan oracles
+PASS: case, raw prefix, strict extension, mixed/numeric exclusion
+PASS: original first, explicit selection, edit resets, user priority, dedupe, eight-slot cap
+PASS: malformed/missing/truncated/oversize/invalid-rank/case/length fail closed without partial loading
+PASS: 4 common English contract groups
+PASS: original remains first and Enter never auto-expands
+PASS: explicit Tab candidate plus Enter commits common word
+PASS: edit resets selection and Escape cancels without commit
+PASS: focus visit does not replay common completion
+PASS: direct English stays direct with no new composition
+PASS: disabled lexicon reload clears common-English candidates
+PASS: engineering toggle is effective and empty/deleted user files clear stale candidates
+PASS: 7 common-English addon E2E cases
+I2026-12-04 08:18:15.673115 instance.cpp:1346] Override Enabled Addons: {}
+I2026-12-04 08:18:15.673338 instance.cpp:1347] Override Disabled Addons: {all}
+W2026-12-04 08:18:15.676581 inputmethodmanager.cpp:186] Failed to load input method addon: keyboard
+I2026-12-04 08:18:15.676732 inputmethodmanager.cpp:117] No valid input method group in configuration. Building a default one
+I2026-12-04 08:18:15.676907 instance.cpp:371] Items in Default: [InputMethodGroupItem(keyboard-us,layout=)]
+I2026-12-04 08:18:15.677077 instance.cpp:376] Generated groups: [Default]
+E2026-12-04 08:18:15.677206 instance.cpp:1356] Couldn't find keyboard-us
+PASS: page 1 sixth native candidate via 0 with module9/global5
+PASS: page 1 sixth native candidate via 1 with module9/global5
+PASS: page 1 sixth native candidate via 2 with module9/global5
+PASS: page 2 sixth native candidate via 0 with module9/global5
+PASS: page 2 sixth native candidate via 1 with module9/global5
+PASS: page 2 sixth native candidate via 2 with module9/global5
+PASS: 6 native page selection groups

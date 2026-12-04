@@ -1,0 +1,27 @@
+All 3 Fcitx5 engineering lexicon test suites passed.
+PASS: approved engineering exact aliases and Chinese exact reading
+PASS: invalid reload retains last good index; new engine rejects unapproved or corrupt files
+PASS: disable clears both indexes; checksum-valid backup recovers
+PASS: 3 managed runtime groups plus SHA-256 known vectors
+PASS: original remains first and Enter never auto-expands
+PASS: explicit Tab candidate plus Enter commits common word
+PASS: edit resets selection and Escape cancels without commit
+PASS: focus visit does not replay common completion
+PASS: direct English stays direct with no new composition
+PASS: disabled lexicon reload clears common-English candidates
+PASS: engineering toggle is effective and empty/deleted user files clear stale candidates
+PASS: 7 common-English addon E2E cases
+I2026-12-04 16:18:32.471775 instance.cpp:1420] Override Enabled Addons: {}
+I2026-12-04 16:18:32.474040 instance.cpp:1421] Override Disabled Addons: {all}
+W2026-12-04 16:18:32.475391 inputmethodmanager.cpp:206] Failed to load input method addon: keyboard
+I2026-12-04 16:18:32.475406 inputmethodmanager.cpp:132] No valid input method group in configuration. Building a default one
+I2026-12-04 16:18:32.475423 instance.cpp:396] Items in Default: [InputMethodGroupItem(keyboard-us,layout=)]
+I2026-12-04 16:18:32.475429 instance.cpp:401] Generated groups: [Default]
+E2026-12-04 16:18:32.475439 instance.cpp:1430] Couldn't find keyboard-us
+PASS: page 1 sixth native candidate via 0 with module9/global5
+PASS: page 1 sixth native candidate via 1 with module9/global5
+PASS: page 1 sixth native candidate via 2 with module9/global5
+PASS: page 2 sixth native candidate via 0 with module9/global5
+PASS: page 2 sixth native candidate via 1 with module9/global5
+PASS: page 2 sixth native candidate via 2 with module9/global5
+PASS: 6 native page selection groups

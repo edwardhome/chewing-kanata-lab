@@ -19,6 +19,13 @@ int main(int argc,char**argv) {
     assert(lexicon.completions("testk").empty());
     assert((lexicon.managedChinese("ㄘㄜˋ-ㄕˋ")==std::vector<std::string>{"測試"}));
     assert(lexicon.managedChinese("ㄕˋ").empty());
+    assert(!lexicon.completions("uar").empty());
+    assert(lexicon.loadFromJson(R"({"version":1,"terms":[{"id":"temporary","aliases":["tempkey"],"outputs":["TempOutput"]}]})", true));
+    lexicon.resetEnglishAndEngineering(false);
+    assert(lexicon.completions("uar").empty() && lexicon.completions("tempkey").empty());
+    assert((lexicon.completions("testkey")==std::vector<std::string>{"TestOutput"}));
+    lexicon.resetEnglishAndEngineering(true);
+    assert(!lexicon.completions("uar").empty() && lexicon.completions("tempkey").empty());
     std::cout<<"PASS: approved engineering exact aliases and Chinese exact reading\n";
     assert(!lexicon.loadManagedFromFile((root/"corrupt/active.json").string()));
     assert((lexicon.completions("testkey")==std::vector<std::string>{"TestOutput"}));

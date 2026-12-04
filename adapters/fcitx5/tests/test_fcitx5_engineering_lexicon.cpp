@@ -32,6 +32,14 @@ static void testEngineeringTermsJsonAndCompletions() {
     assert(lex.userTermCount() == 0);
     assert(lex.loadFromJson(exported, true));
     assert(lex.userTermCount() == 1);
+    assert(!lex.loadFromJson("malformed", true));
+    assert(lex.userTermCount() == 1);
+    assert(!lex.loadFromJson(R"({"version":1,"terms":[{}]})", true));
+    assert(lex.userTermCount() == 1);
+    assert(!lex.loadFromJson(R"({"version":1.5,"terms":[]})", true));
+    assert(lex.userTermCount() == 1);
+    assert(lex.loadFromJson(R"({"version":1,"terms":[]})", true));
+    assert(lex.userTermCount() == 0 && lex.completions("axi").empty());
 }
 
 static void testASCIIComposition() {

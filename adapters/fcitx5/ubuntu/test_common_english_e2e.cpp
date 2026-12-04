@@ -119,5 +119,25 @@ int main(int argc, char **argv) {
     start(); assert(ic.inputPanel().auxDown().toString().find("Project") == std::string::npos);
     key(FcitxKey_Escape);
     std::cout << "PASS: disabled lexicon reload clears common-English candidates\n";
-    std::cout << "PASS: 6 common-English addon E2E cases\n";
+    auto engineering = [&] {
+        key(FcitxKey_U, KeyStates{KeyState::Shift}); key(FcitxKey_a); key(FcitxKey_r);
+    };
+    engineering(); assert(ic.inputPanel().auxDown().toString().find("UART")==std::string::npos);
+    key(FcitxKey_Escape);
+    config.setValueByPath("EnableEngineeringLexicon", "True");engine.setConfig(config);
+    engineering();assert(ic.inputPanel().auxDown().toString().find("UART")!=std::string::npos);
+    key(FcitxKey_Escape);
+    const auto user=home/"data/ai-chewing/engineering-terms.user.json";
+    std::filesystem::create_directories(user.parent_path());
+    {std::ofstream out(user);out<<R"({"version":1,"terms":[{"id":"custom","aliases":["zqzz"],"outputs":["SyntheticOutput"]}]})";}
+    engine.setConfig(config);
+    auto custom=[&]{key(FcitxKey_Z,KeyStates{KeyState::Shift});key(FcitxKey_q);key(FcitxKey_z);key(FcitxKey_z);};
+    custom();assert(ic.inputPanel().auxDown().toString().find("SyntheticOutput")!=std::string::npos);key(FcitxKey_Escape);
+    {std::ofstream out(user);out<<R"({"version":1,"terms":[]})";}
+    engine.setConfig(config);custom();assert(ic.inputPanel().auxDown().toString().find("SyntheticOutput")==std::string::npos);key(FcitxKey_Escape);
+    {std::ofstream out(user);out<<R"({"version":1,"terms":[{"id":"custom","aliases":["zqzz"],"outputs":["SyntheticOutput"]}]})";}
+    engine.setConfig(config);custom();assert(ic.inputPanel().auxDown().toString().find("SyntheticOutput")!=std::string::npos);key(FcitxKey_Escape);
+    std::filesystem::remove(user);engine.setConfig(config);custom();assert(ic.inputPanel().auxDown().toString().find("SyntheticOutput")==std::string::npos);key(FcitxKey_Escape);
+    std::cout << "PASS: engineering toggle is effective and empty/deleted user files clear stale candidates\n";
+    std::cout << "PASS: 7 common-English addon E2E cases\n";
 }

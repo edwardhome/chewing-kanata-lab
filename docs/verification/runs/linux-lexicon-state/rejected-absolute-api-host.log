@@ -1,0 +1,25 @@
+All 3 Fcitx5 engineering lexicon test suites passed.
+PASS: approved engineering exact aliases and Chinese exact reading
+PASS: invalid reload retains last good index; new engine rejects unapproved or corrupt files
+PASS: disable clears both indexes; checksum-valid backup recovers
+PASS: 3 managed runtime groups plus SHA-256 known vectors
+PASS: original remains first and Enter never auto-expands
+PASS: explicit Tab candidate plus Enter commits common word
+PASS: edit resets selection and Escape cancels without commit
+PASS: focus visit does not replay common completion
+PASS: direct English stays direct with no new composition
+PASS: disabled lexicon reload clears common-English candidates
+PASS: engineering toggle is effective and empty/deleted user files clear stale candidates
+PASS: 7 common-English addon E2E cases
+I2026-12-04 16:17:13.627506 instance.cpp:1420] Override Enabled Addons: {}
+I2026-12-04 16:17:13.629199 instance.cpp:1421] Override Disabled Addons: {all}
+W2026-12-04 16:17:13.630067 inputmethodmanager.cpp:206] Failed to load input method addon: keyboard
+I2026-12-04 16:17:13.630075 inputmethodmanager.cpp:132] No valid input method group in configuration. Building a default one
+I2026-12-04 16:17:13.630085 instance.cpp:396] Items in Default: [InputMethodGroupItem(keyboard-us,layout=)]
+I2026-12-04 16:17:13.630087 instance.cpp:401] Generated groups: [Default]
+E2026-12-04 16:17:13.630094 instance.cpp:1430] Couldn't find keyboard-us
+PASS: page 1 sixth native candidate via 0 with module9/global5
+PASS: page 1 sixth native candidate via 1 with module9/global5
+PASS: page 1 sixth native candidate via 2 with module9/global5
+test-native-selection: /work/linux-lexicon-state/adapters/fcitx5/ubuntu/test_native_selection_e2e.cpp:101: int main(int, char**): Assertion `std::string(chewing_buffer_String_static(engine.context()))==expected' failed.
+/home/defu/Documents/project/ckai-ubuntu24-build/work/lexicon-state-verify/run.sh: line 20: 1284635 Aborted                    (core dumped) "$verify/build/test-native-selection" "$verify/native-host"
