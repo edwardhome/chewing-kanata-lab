@@ -344,6 +344,12 @@ class InstallerTests(unittest.TestCase):
         original_apply=module.apply
         output=io.StringIO()
         env=dict(self.env,XDG_CURRENT_DESKTOP='ubuntu:GNOME')
+        # Native GI types must not be unloaded by patch.dict(sys.modules).
+        # Import once in a synthetic environment before snapshotting modules.
+        with patch.dict(os.environ,env):
+            import gi
+            gi.require_version('Gtk','3.0')
+            from gi.repository import Gtk
         argv=[str(self.bundle/'install-preview.py'),mode]+(['--skip-desktop-panel'] if skip else [])
         code=0
         with patch.dict(os.environ,env),patch.dict(sys.modules,{'panel_setup':module}), \

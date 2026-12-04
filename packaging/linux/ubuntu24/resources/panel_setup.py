@@ -129,6 +129,8 @@ def prepare(resources, desktop=None, environ=None, force=False):
     if not root.is_absolute():
         raise ValueError("XDG_DATA_HOME 必須是絕對路徑。")
     known = desktop.info()
+    if known.get("canChange") is False and known.get("state") != 1:
+        raise ValueError("既有 Kimpanel 受桌面政策限制，未擅自變更。")
     destination = Path(known["path"]) if known.get("path") else root / "gnome-shell/extensions" / UUID
     existing = destination.exists() or destination.is_symlink()
     if existing:
@@ -166,6 +168,8 @@ def apply(plan, runner=subprocess.run):
     except Exception as error:
         raise ValueError("Kimpanel 檔案已保留，但啟用未完成；重新執行 panel 模式可接續，不必移除私人資料。\n" + str(error)) from error
     info = desktop.info()
+    if info.get("error") or info.get("state") in (3, 4):
+        raise ValueError("Kimpanel 啟動失敗，請檢查 GNOME 擴充套件錯誤：" + str(info.get("error") or info.get("state")))
     active = info.get("state") == 1
     return {"status": "active" if active else "login-required",
             "version": plan["version"],

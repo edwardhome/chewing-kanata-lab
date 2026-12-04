@@ -164,4 +164,18 @@ class PanelTests(unittest.TestCase):
         self.assertFalse(self.data.exists())
         self.assertEqual(self.desktop.calls,0)
 
+
+    def test_runtime_error_is_not_reported_as_pending_login(self):
+        self.existing();self.desktop.known=True
+        plan=self.prepare()
+        self.desktop.info=lambda:{'path':str(self.destination),'state':3,'error':'synthetic runtime error'}
+        with self.assertRaisesRegex(ValueError,'synthetic runtime error'):
+            panel.apply(plan,self.runner)
+
+    def test_specific_extension_policy_is_preserved(self):
+        self.existing()
+        self.desktop.info=lambda:{'path':str(self.destination),'state':2,'canChange':False}
+        with self.assertRaises(ValueError):self.prepare()
+        self.assertEqual(self.desktop.calls,0)
+
 if __name__=='__main__':unittest.main(verbosity=2)
