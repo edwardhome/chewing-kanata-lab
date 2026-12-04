@@ -38,5 +38,6 @@ done
 "$adapter/ubuntu/test_layout_pipeline.sh" "$source_dir" "$build" "$build/home-layout"
 "$adapter/ubuntu/test_typing_settings_pipeline.sh" "$source_dir" "$build" "$build/home-typing-settings"
 "$adapter/ubuntu/test_initial_letter_pipeline.sh" "$source_dir" "$build" "$build/home-initial-letter"
+"$adapter/ubuntu/test_f_unmapped_pipeline.sh" "$source_dir" "$build" "$build/home-f-unmapped"
 DESTDIR="$build/stage" cmake --install "$build"
 echo 'PASS: release build and headless tests; no desktop installation'
