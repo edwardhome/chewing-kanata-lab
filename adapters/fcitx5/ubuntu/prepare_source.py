@@ -1074,3 +1074,7 @@ replace('src/eim.h', '        populateConfig();\n        safeSaveAsIni',
 # Portable typing preferences; keep this final stage independent of platform UI.
 from patch_typing_settings import apply as apply_typing_settings
 apply_typing_settings(replace, p)
+
+# Caps Lock mode has priority over application defaults.
+replace('src/eim.cpp', '    if (*config_.EnableAppInputRules &&',
+        '    if (!*config_.EnableCapsLock && *config_.EnableAppInputRules &&')

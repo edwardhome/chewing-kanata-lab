@@ -92,10 +92,16 @@ void ChewingEngine::observeDoubleShift(KeyEvent &event) {''')
         chewing_set_ChiEngMode(context_.get(),
             chewing_get_ChiEngMode(context_.get()) == CHINESE_MODE ?
                 SYMBOL_MODE : CHINESE_MODE);
+        appRules_.manualOverride(appRuleGeneration_, activeProgram_,
+            chewing_get_ChiEngMode(context_.get()) == CHINESE_MODE ?
+                chewing_kanata::AppRuleMode::Bopomofo : chewing_kanata::AppRuleMode::English);
         updateUI(ic);
         instance_->showInputMethodInformation(ic);''',
 '''        setInternalMode(ic, chewing_get_ChiEngMode(context_.get()) == CHINESE_MODE ?
-                SYMBOL_MODE : CHINESE_MODE);''')
+                SYMBOL_MODE : CHINESE_MODE);
+        appRules_.manualOverride(appRuleGeneration_, activeProgram_,
+            chewing_get_ChiEngMode(context_.get()) == CHINESE_MODE ?
+                chewing_kanata::AppRuleMode::Bopomofo : chewing_kanata::AppRuleMode::English);''')
     replace('src/eim.cpp','''    } else if (keyEvent.key().check(FcitxKey_space, KeyState::Shift)) {
         chewing_handle_ShiftSpace(ctx);''',
 '''    } else if (keyEvent.key().check(FcitxKey_space, KeyState::Shift)) {
