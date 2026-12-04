@@ -1,32 +1,60 @@
-# AI新酷音 Ubuntu AMD64 測試版
+# AI新酷音 Ubuntu 1.5.0
 
-目前候選版本：**1.4.0-dev.ubuntu.4**。沿用已驗證的 dev.ubuntu.3 詞庫保護與 F 行為，修正雙 Shift 中英文切換。此版為本機測試交付，不代表已建立 GitHub Release。
+AI新酷音 Ubuntu AMD64 1.5.0
 
-## 本輪行為
+本版以 Windows 1.5.0 的功能與設定為對照。Ubuntu 26.04 提供目前引擎支援的完整打字選項；Ubuntu 24.04 使用系統舊版 libchewing，部分鍵盤、候選頻率排序和轉換引擎選項會停用。桌面外觀、繁簡轉換與游標定位交由 Fcitx5 的對應元件處理。
 
-- AI新酷音作用中，雙擊純 Shift 在引擎內切換中英文；英文模式仍支援 F 長按數字符號層。
-- 單 Shift 不切離 AI新酷音；其他輸入法與全局快捷鍵設定不改寫。
-- Shift＋字母、Shift＋F 大小寫與 Shift＋方向鍵操作保留；修飾組合、重複鍵、焦點改變不接續前一次手勢。
-- 組字中或 F 手勢進行中不切換，保留原文；先完成或明確取消組字後再切換。
-- 切換提示與選字框沿用 Fcitx 面板。GNOME／Wayland 的游標位置問題依桌面／終端機協定處理，不在引擎加固定偏移。
+安裝位置與入口
+程式安裝到目前使用者的 ~/.local/share/ai-chewing/previews/1.5.0/。
+previews 是沿用舊版的內部資料夾名稱，不代表此包為測試版本。
+安裝後在應用程式選單搜尋「AI新酷音設定」，即可調整注音鍵盤、圖形 F 分層、APP 規則、快捷鍵與詞庫。
+原生打字設定存在 ~/.config/fcitx5/conf/ai-chewing.conf；F／APP／快捷鍵附加設定存在 ~/.config/ai-chewing/；私人資料存在 ~/.local/share/ai-chewing/。若自行指定 XDG 路徑，使用該路徑。
 
-## 安裝與回復
+安裝（由使用者操作；不要用 sudo 執行安裝器）
+1. 在下載目錄驗證：sha256sum -c SHA256SUMS.txt
+2. 解壓縮 tar.gz，進入 AI-Chewing-Ubuntu24.04-amd64-1.5.0 目錄。檔名表示 Noble 相容建置，同一份程式也測試於 Ubuntu 26.04。
+3. 安裝所需系統元件：
+   sudo apt install fcitx5 fcitx5-config-qt fcitx5-frontend-gtk3 fcitx5-frontend-gtk4 fcitx5-frontend-qt5 fcitx5-module-chttrans libchewing3 libchewing3-data python3 python3-gi gir1.2-gtk-3.0 fonts-noto-cjk
+4. 先檢查新包：python3 install-preview.py check
+   check 只核對完整性與 GTK 依賴，不註冊、不重啟輸入法。
+5. 已安裝舊版者，在舊包目錄執行 python3 install-preview.py remove。
+   這只移除該版註冊，保留設定、私人詞庫及版本檔案。若已無舊包，可在舊版安裝目錄執行其 install-preview.py remove。
+6. 在新包目錄執行：python3 install-preview.py install
+7. 儲存工作後，自行重新啟動 Fcitx5（或登出再登入），在 Fcitx5 設定加入「AI新酷音（Ubuntu）」。
+8. 開啟「AI新酷音設定」。如果原本注音鍵位錯位，將注音鍵盤選為「標準注音（大千）」並按套用。先前的倚天等設定會保留，不會被安裝器偷偷改寫。
+9. 要移除本版註冊：python3 install-preview.py remove。需要回復時，保留原包並重新註冊原版；私人資料仍保留。
 
-請依包內 README.txt 操作；安裝由使用者執行。先核對 SHA256，使用舊包移除舊註冊，再用新包以一般桌面使用者安裝；安裝器保留個人詞庫與設定，不自動重啟 Fcitx。保留舊包，可重新註冊回復。
+主要功能
+- 標準／許氏／倚天及其他原生注音鍵盤；英文可獨立選擇 Dvorak、Carpalx、Colemak、Colemak-DH、Workman。
+- 雙擊純 Shift 在 AI新酷音內切換中英文；單 Shift 不切離輸入法。英文模式仍保留 F 長按數字／符號層。Shift+F 為大寫 F。
+- F 圖形鍵盤可逐鍵修改、清空回原鍵、恢復預設；48 個按鍵與 Windows 預設映射對齊。
+- 標準注音的安全快速 F 組合、U/M 延遲、可撤回 ㄑ 預覽及孤立 ㄑ 重入保留。
+- APP 預設英文：預設涵蓋 Ptyxis、GNOME Terminal、Console 與 Files。設定頁可自行新增／移除應用程式及切換模式。辨識依 Fcitx5 回報的程式 ID，未回報 ID 的程式不猜測切換。
+- 打字設定含選字方向／選字鍵／每頁數量、Esc、全半形、Caps Lock、雙 Shift、首字母判定時間、自動學習、候選通知等。Caps Lock 模式優先，未完成注音／F 手勢不因模式切換丟字。
+- Windows 同源 50,000 筆英文詞庫、170 筆工程資源，原文列在候選第一順位；中文模式以 Shift+字母開始英文組字，常用英文至少輸入兩個字母才查詢。直接英文模式保留原鍵透傳，不提供英文補全。工程詞彙可新增、編輯、匯入／匯出。
+- 工程交換支援 Windows JSON／TSV，保留中文別名；無法無損轉換的 Linux 舊分組可使用 Linux JSON 備份。
+- 管理詞庫支援 Windows SQLite／JSON、衝突預覽、明確採納、啟停與回復。這份管理詞庫與原生私人詞庫分開。
+- 中文候選維持 Windows 1.5.0 的原生候選路徑；管理詞庫的中文與中文別名供管理／交換，不直接插入原生中文候選。
+- 自訂快捷鍵：輸入文字、繁簡轉換、標準／許氏切換、原生候選忘詞；見 resources/SHORTCUTS.txt。
+- 選用本機 Ollama 預設關閉，限 127.0.0.1；不自動下載模型，不傳送已提交文字。真實模型連線未驗收。
+- 預設繁簡輸出透過 Fcitx chttrans 設定，只調整 AI新酷音；其他輸入法保留。
+- 安全恢復中文為 30 秒有效的一次性要求；回到可編輯欄位，沒有組字、F 手勢或修飾鍵，且 Caps Lock 沒有鎖定英文時才執行，不強制清除原文或重啟輸入法。
+- 手動更新檢查比較 Linux 正式版本並提供下載連結，不自動下載或安裝。
 
-目前系統英文 keyboard-us 與 AI新酷音內部英文是不同模式：先啟用 AI新酷音，再以雙 Shift 切換，才會保留 F 層。
+資料保護
+Ubuntu 24.04 原生私人詞庫使用 userphrase.sqlite；26.04 使用 userphrase.dat。兩種格式不互相轉換。已知不相容或無法辨識的檔頭會拒載並保留原檔；這不是完整損毀校驗。
+設定儲存保留備份，偵測其他視窗修改時拒絕覆寫。安裝／移除不碰私人詞庫、不修改 Kanata、不替你重新啟動輸入法。
 
-## 既有功能與資料保護
+桌面驗收與限制
+自動化測試包含實際引擎與雙版本 libchewing、隔離設定頁、D-Bus 設定與安裝器。實體鍵盤、目前桌面的 Wayland/X11 游標座標、各應用實際 ID 與真實 Ollama 仍為 NOT_RUN。
+候選外觀在「Fcitx 候選外觀」調整；使用 GNOME Kimpanel 時由面板控制。沒有把 Windows TSF 的視窗色彩／像素設定假裝成 Linux 可用功能。
+選字框與切換提示位置由應用、Fcitx 前端及桌面面板共同回報。本版不宣稱已修好你目前所有程式的偏移；請參考 resources/CARET_SETUP.txt。
+安裝後優先確認：標準鍵盤 h k 4 g 4 可組「測試」、雙 Shift、英文 F 層、終端機／檔案總管預設英文、實際游標旁選字位置。
 
-保留 F 可撤回預覽、標準注音安全快速 F 組合、U/M 延遲、孤立 ㄑ 重入、170 筆工程資源、APP 規則與選用本機 Ollama。原始文字優先；不清除不相關讀音或私人資料。
+來源與授權
+上游 fcitx/fcitx5-chewing 5.1.1，commit 918156ad0157da66a8fd1afff5fbcad40e38a85b。
+LGPL-2.1-or-later；UPSTREAM-COPYING 與修改後對應來源 corresponding-source.tar.gz 隨附。
+英文詞庫與布局資料的原始授權／來源聲明位於 resources/common-english/ 及 resources/XKEYBOARD-CONFIG-COPYRIGHT.txt。
+SHA256SUMS 涵蓋程式庫、安裝器、說明與所有資源。resources/BUILD_COMMIT 記錄封裝來源提交。
 
-- Ubuntu 24.04 libchewing 0.6.0：SQLite userphrase.sqlite。
-- Ubuntu 26.04 libchewing 0.11.0：TrieBuf userphrase.dat。
-- 兩者不自動遷移；已知後端／檔頭不相容會拒載並保留原檔。檔頭檢查不是全面資料庫損毀校驗。
-- 個人資料位於 XDG_DATA_HOME 下的 ai-chewing；版本產物位於 previews 對應目錄。既有私人詞庫、工程詞彙與 Kanata 不變更。
-
-## 平台與驗收
-
-主要建置目標是 Ubuntu 24.04 AMD64，使用既有 Noble PRoot；WorkstationY 實體主機為 Ubuntu 26.04。自動化測試與使用者桌面／實體鍵盤驗收分開記錄。尚未完成使用者驗收前，不宣稱 Wayland/X11 游標位置已修復或與 Windows 全功能對等。
-
-測試與封裝入口仍為 test_headless.sh、package_preview.sh、test_installer.py，所有輸出使用新的隔離目錄，保留之前已交付測試包。完整修改後上游來源與 LGPL 授權隨包提供。
+開發入口：`test_headless.sh`、`prepare_resources.py`、`package_preview.sh`、`test_installer.py`。建置使用既有 Noble PRoot；交付同一份 AMD64 程式在 Ubuntu 24.04 與 26.04 測試。所有開發與驗證輸出保留於 Project 目錄。

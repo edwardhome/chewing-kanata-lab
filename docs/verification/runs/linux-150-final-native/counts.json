@@ -1,0 +1,17 @@
+{
+  "module_sha256": "8c5549101fcf014eca6b8d99e1769f2e86d24dc5294e9264261bd2478e775d37",
+  "source": "/home/defu/Documents/project/ckai-ubuntu24-build/work/linux-150-validation/source-final-2",
+  "build": "/home/defu/Documents/project/ckai-ubuntu24-build/work/linux-150-validation/build-final-2",
+  "noble_suite_invocations": 30,
+  "host_suite_invocations": 30,
+  "unit_contract_groups_per_environment": 28,
+  "xkb_comparisons_per_environment": 1152,
+  "prefix_oracles_per_environment": 2839,
+  "backend_tests_per_environment": 30,
+  "addon_cases_per_environment": 59,
+  "no_ctrl_negative_controls_per_environment": 1,
+  "lifecycle_cases_per_environment": 4,
+  "pipeline_cases_noble": 179,
+  "pipeline_cases_host": 180,
+  "module_smoke_cases_per_environment": 2
+}

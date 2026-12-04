@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+import sys
+sys.path.insert(0, str(Path(__file__).parent / "resources"))
 from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location('app_rules', Path(__file__).parent / 'resources/app_rules.py')

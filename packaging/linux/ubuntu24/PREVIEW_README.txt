@@ -1,57 +1,56 @@
-AI新酷音 Ubuntu 24.04 AMD64 測試更新
-版本：1.4.0-dev.ubuntu.4
+AI新酷音 Ubuntu AMD64 1.5.0
 
-此版整合先前 Linux dev.ubuntu.2／3 的 F 長按、APP 規則、工程詞彙及選用 Ollama，並接入 1.4 的安全快速 F 組合與孤立 ㄑ 重入。這是測試版，桌面實鍵／Wayland／X11 尚待驗收；不是 Windows 全功能等同聲明。
+本版以 Windows 1.5.0 的功能與設定為對照。Ubuntu 26.04 提供目前引擎支援的完整打字選項；Ubuntu 24.04 使用系統舊版 libchewing，部分鍵盤、候選頻率排序和轉換引擎選項會停用。桌面外觀、繁簡轉換與游標定位交由 Fcitx5 的對應元件處理。
 
-安裝（由使用者操作）
-1. 在壓縮包所在目錄執行 sha256sum -c SHA256SUMS.txt，解壓縮後進入包目錄。
-2. Ubuntu 24.04 依賴：
-   sudo apt install fcitx5 fcitx5-config-qt fcitx5-frontend-gtk3 fcitx5-frontend-gtk4 fcitx5-frontend-qt5 libchewing3 libchewing3-data python3
-3. 已裝舊預覽版者，先用舊包執行 python3 install-preview.py remove；這只移除舊註冊，保留詞庫、設定與程式庫。
-4. 在新包以桌面使用者執行 python3 install-preview.py install，不要 sudo。
-5. 儲存工作後自行重啟 Fcitx5，並在設定加入 AI新酷音（Ubuntu 測試版）。安裝器不替你重啟或切換輸入法框架。
-6. 移除本版註冊：python3 install-preview.py remove。資料保留。要回復舊版可再用舊包註冊，切換／重啟仍由使用者操作。
+安裝位置與入口
+程式安裝到目前使用者的 ~/.local/share/ai-chewing/previews/1.5.0/。
+previews 是沿用舊版的內部資料夾名稱，不代表此包為測試版本。
+安裝後在應用程式選單搜尋「AI新酷音設定」，即可調整注音鍵盤、圖形 F 分層、APP 規則、快捷鍵與詞庫。
+原生打字設定存在 ~/.config/fcitx5/conf/ai-chewing.conf；F／APP／快捷鍵附加設定存在 ~/.config/ai-chewing/；私人資料存在 ~/.local/share/ai-chewing/。若自行指定 XDG 路徑，使用該路徑。
 
-本輪修正
-- 雙擊純 Shift 在 AI新酷音內切換中文／英文，不切到系統 keyboard-us，因此英文模式仍可長按 F 使用數字符號層。
-- 單按 Shift 不切換；Shift＋字母、Shift＋F 大小寫與 Shift＋方向鍵原有操作保留。
-- 有尚未完成的組字或 F 手勢時不切換，以保留原文；先完成或明確取消組字，再雙擊 Shift。
-- 功能只在 AI新酷音作用中攔截純 Shift，不改其他輸入法的單 Shift 設定。若目前在系統英文，先用原有 Ctrl＋Space／輸入法選單啟用 AI新酷音。
-- GNOME／Wayland 的提示與選字框位置另外驗收；本包不以固定像素偏移補償，不宣稱安裝本模組就能修好所有應用程式的座標回報。
+安裝（由使用者操作；不要用 sudo 執行安裝器）
+1. 在下載目錄驗證：sha256sum -c SHA256SUMS.txt
+2. 解壓縮 tar.gz，進入 AI-Chewing-Ubuntu24.04-amd64-1.5.0 目錄。檔名表示 Noble 相容建置，同一份程式也測試於 Ubuntu 26.04。
+3. 安裝所需系統元件：
+   sudo apt install fcitx5 fcitx5-config-qt fcitx5-frontend-gtk3 fcitx5-frontend-gtk4 fcitx5-frontend-qt5 fcitx5-module-chttrans libchewing3 libchewing3-data python3 python3-gi gir1.2-gtk-3.0 fonts-noto-cjk
+4. 先檢查新包：python3 install-preview.py check
+   check 只核對完整性與 GTK 依賴，不註冊、不重啟輸入法。
+5. 已安裝舊版者，在舊包目錄執行 python3 install-preview.py remove。
+   這只移除該版註冊，保留設定、私人詞庫及版本檔案。若已無舊包，可在舊版安裝目錄執行其 install-preview.py remove。
+6. 在新包目錄執行：python3 install-preview.py install
+7. 儲存工作後，自行重新啟動 Fcitx5（或登出再登入），在 Fcitx5 設定加入「AI新酷音（Ubuntu）」。
+8. 開啟「AI新酷音設定」。如果原本注音鍵位錯位，將注音鍵盤選為「標準注音（大千）」並按套用。先前的倚天等設定會保留，不會被安裝器偷偷改寫。
+9. 要移除本版註冊：python3 install-preview.py remove。需要回復時，保留原包並重新註冊原版；私人資料仍保留。
 
-優先測試
-- 無組字時雙擊左／右 Shift，只切換一次；再雙擊回中文。單按、長按、Shift＋字母、Shift＋方向鍵不得誤切。
-- 雙擊切到引擎內英文後，短按 F 輸出 f；長按 F 超過設定門檻再按 2，輸出 @；Shift＋F 仍為大寫 F。
-- F keydown 顯示可撤回 ㄑ；快速 F＋上排 2 → @、F＋R → +、F＋J → 5。
-- U＝ㄧ與 M＝ㄩ在門檻內保留普通注音連打；超過門檻後仍可使用其數字映射。
-- Shift＋F 保留英文大小寫；英文與非標準注音配置保持等待規則。
-- 短按 F 留下 ㄑ，再按 F 不重複預覽；空手放開保留一個 ㄑ，實際輸入第一個映射符號才撤回孤立 ㄑ。其他讀音與完成中文前綴不得消失。
-- 使用符號後退格刪光，放開 F 不補回 ㄑ。切換視窗、輸入法、密碼欄與 Ctrl/Alt 快捷鍵不跨欄補字。
-- Shift＋字母開始英文組字，Tab/上下選擇工程候選，Enter/Space 確認；原始文字保留第一順位。內建 170 筆字母／英文／工程／化學式資料；H2O 不匹配成 H2O2。
+主要功能
+- 標準／許氏／倚天及其他原生注音鍵盤；英文可獨立選擇 Dvorak、Carpalx、Colemak、Colemak-DH、Workman。
+- 雙擊純 Shift 在 AI新酷音內切換中英文；單 Shift 不切離輸入法。英文模式仍保留 F 長按數字／符號層。Shift+F 為大寫 F。
+- F 圖形鍵盤可逐鍵修改、清空回原鍵、恢復預設；48 個按鍵與 Windows 預設映射對齊。
+- 標準注音的安全快速 F 組合、U/M 延遲、可撤回 ㄑ 預覽及孤立 ㄑ 重入保留。
+- APP 預設英文：預設涵蓋 Ptyxis、GNOME Terminal、Console 與 Files。設定頁可自行新增／移除應用程式及切換模式。辨識依 Fcitx5 回報的程式 ID，未回報 ID 的程式不猜測切換。
+- 打字設定含選字方向／選字鍵／每頁數量、Esc、全半形、Caps Lock、雙 Shift、首字母判定時間、自動學習、候選通知等。Caps Lock 模式優先，未完成注音／F 手勢不因模式切換丟字。
+- Windows 同源 50,000 筆英文詞庫、170 筆工程資源，原文列在候選第一順位；中文模式以 Shift+字母開始英文組字，常用英文至少輸入兩個字母才查詢。直接英文模式保留原鍵透傳，不提供英文補全。工程詞彙可新增、編輯、匯入／匯出。
+- 工程交換支援 Windows JSON／TSV，保留中文別名；無法無損轉換的 Linux 舊分組可使用 Linux JSON 備份。
+- 管理詞庫支援 Windows SQLite／JSON、衝突預覽、明確採納、啟停與回復。這份管理詞庫與原生私人詞庫分開。
+- 中文候選維持 Windows 1.5.0 的原生候選路徑；管理詞庫的中文與中文別名供管理／交換，不直接插入原生中文候選。
+- 自訂快捷鍵：輸入文字、繁簡轉換、標準／許氏切換、原生候選忘詞；見 resources/SHORTCUTS.txt。
+- 選用本機 Ollama 預設關閉，限 127.0.0.1；不自動下載模型，不傳送已提交文字。真實模型連線未驗收。
+- 預設繁簡輸出透過 Fcitx chttrans 設定，只調整 AI新酷音；其他輸入法保留。
+- 安全恢復中文為 30 秒有效的一次性要求；回到可編輯欄位，沒有組字、F 手勢或修飾鍵，且 Caps Lock 沒有鎖定英文時才執行，不強制清除原文或重啟輸入法。
+- 手動更新檢查比較 Linux 正式版本並提供下載連結，不自動下載或安裝。
 
-設定與資料
-- F 延遲及開關：Fcitx5 原生設定中的 AI Chewing；APP 規則與 Ollama 預設關閉。
-- APP 規則：${XDG_CONFIG_HOME:-~/.config}/ai-chewing/app-rules.json，依 Fcitx5 回報的 program ID 比對，不使用 Windows exe 路徑。
-- 自訂 F 映射：同目錄 f-layer.json，格式為 QWERTY VK 數字字串對單一符號，例如 {"74":"λ"}。
-- 私人詞庫：
-  - Ubuntu 24.04（libchewing 0.6.0 SQLite）：${XDG_DATA_HOME:-~/.local/share}/ai-chewing/userphrase.sqlite
-  - Ubuntu 26.04（libchewing 0.11.0 TrieBuf）：${XDG_DATA_HOME:-~/.local/share}/ai-chewing/userphrase.dat
-  - 兩者檔案格式不相容；模組會於啟動時檢查上述兩套已測發行版的後端與檔頭；已知格式不相容或無法辨識的檔頭會保留原檔並拒絕載入，不自動轉換。此檢查不是完整資料庫內容校驗；格式正確但內部損毀的檔案仍需另行診斷。
-- 私人工程詞彙：同目錄 engineering-terms.user.json（version: 1，terms 陣列）。既有 engineering-terms.json 覆寫也會保留。
-- 模組及內建資源：同目錄 previews/1.4.0-dev.ubuntu.4/，安裝器不覆寫私人資料。
-- 本機 Ollama：須自行啟用並指定本機 GGUF 模型，限 127.0.0.1；Ctrl+Alt+Space 請求、Tab 明確採納。未連線真實 daemon 驗收；仍屬實驗功能。
-- 更新檢查：python3 resources/check_update.py，只查詢 GitHub 發行資訊，不下載安裝。
+資料保護
+Ubuntu 24.04 原生私人詞庫使用 userphrase.sqlite；26.04 使用 userphrase.dat。兩種格式不互相轉換。已知不相容或無法辨識的檔頭會拒載並保留原檔；這不是完整損毀校驗。
+設定儲存保留備份，偵測其他視窗修改時拒絕覆寫。安裝／移除不碰私人詞庫、不修改 Kanata、不替你重新啟動輸入法。
 
-游標位置測試
-- 請參考 resources/CARET_SETUP.txt。可在包目錄手動執行 bash resources/test-caret-terminal.sh --x11，開啟獨立對照終端機；關閉即結束，不改永久設定。
-- GNOME Kimpanel 為另外的桌面面板選項；本包不自動安裝或啟用。
+桌面驗收與限制
+自動化測試包含實際引擎與雙版本 libchewing、隔離設定頁、D-Bus 設定與安裝器。實體鍵盤、目前桌面的 Wayland/X11 游標座標、各應用實際 ID 與真實 Ollama 仍為 NOT_RUN。
+候選外觀在「Fcitx 候選外觀」調整；使用 GNOME Kimpanel 時由面板控制。沒有把 Windows TSF 的視窗色彩／像素設定假裝成 Linux 可用功能。
+選字框與切換提示位置由應用、Fcitx 前端及桌面面板共同回報。本版不宣稱已修好你目前所有程式的偏移；請參考 resources/CARET_SETUP.txt。
+安裝後優先確認：標準鍵盤 h k 4 g 4 可組「測試」、雙 Shift、英文 F 層、終端機／檔案總管預設英文、實際游標旁選字位置。
 
-平台差異與限制
-- Ubuntu 24.04 使用 SQLite、26.04 使用 TrieBuf 原生詞庫；Windows 的 v4 CSV 遷移、設定頁、游標提示修正不直接套用。
-- 中文候選由 libchewing 處理，英文工程候選使用獨立組字；原生中文加詞的重建讀回與無 Ctrl 控制組已做 headless 驗證；真實跨應用操作仍待驗收。
-- 本次在26.04的乾淨測試詞庫不再出現 SQLite 後端載入警告；24.04 Noble 為主要建置目標。桌面體驗不以 headless 通過代替。
-
-來源及授權
+來源與授權
 上游 fcitx/fcitx5-chewing 5.1.1，commit 918156ad0157da66a8fd1afff5fbcad40e38a85b。
-LGPL-2.1-or-later；UPSTREAM-COPYING 與完整修改後對應來源 corresponding-source.tar.gz 隨附。
-SHA256SUMS 涵蓋程式庫、安裝器、說明及所有資源。
+LGPL-2.1-or-later；UPSTREAM-COPYING 與修改後對應來源 corresponding-source.tar.gz 隨附。
+英文詞庫與布局資料的原始授權／來源聲明位於 resources/common-english/ 及 resources/XKEYBOARD-CONFIG-COPYRIGHT.txt。
+SHA256SUMS 涵蓋程式庫、安裝器、說明與所有資源。resources/BUILD_COMMIT 記錄封裝來源提交。

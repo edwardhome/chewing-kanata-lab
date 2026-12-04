@@ -156,7 +156,8 @@ int main(int argc, char **argv) {
     pass("Shift F retains explicit uppercase F priority");
     clear();key(FcitxKey_w,2700,false,KeyStates{},25);
     assert(std::string(chewing_bopomofo_String_static(engine->context()))=="ㄊ");pass("English simulation does not remap Chinese phonetics");
-    clear();cfg["SimulateEnglishLayout"]="0";addon->setConfig(cfg);
+    // Exact-forget rearward fixture; forward direction is exercised separately below.
+    clear();cfg["SimulateEnglishLayout"]="0";cfg["ChoiceBackward"]="True";addon->setConfig(cfg);
     chewing_set_autoLearn(engine->context(),0);
     assert(chewing_userphrase_add(engine->context(),"妳好","ㄋㄧˇ ㄏㄠˇ")>=0);
     assert(chewing_userphrase_add(engine->context(),"妳好","ㄋㄧˊ ㄏㄠˇ")>=0);

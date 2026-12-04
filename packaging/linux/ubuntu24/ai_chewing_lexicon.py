@@ -8,6 +8,7 @@ never local approval. Paths and entry contents are not included in errors.
 """
 from __future__ import annotations
 import copy
+from contextlib import nullcontext
 import fcntl
 import hashlib
 import json
@@ -345,6 +346,15 @@ class ManagedLexiconStore:
         state = self._state()
         return copy.deepcopy(state["value"]) if state else empty()
 
+    def load_snapshot(self):
+        """Return form data and its revision from one immutable state read."""
+        state = self._state()
+        value = copy.deepcopy(state["value"]) if state else empty()
+        status = {"revision": state["revision"] if state else None, "enabled": state["enabled"] if state else False,
+                  "count": len(value["document"]["entries"]), "has_previous": bool(state and state["previous"]),
+                  "recovered": self._recovered}
+        return value, status
+
     def _preview(self, state, value, conflicts=(), collisions=()):
         validate(value)
         token = secrets.token_hex(24)
@@ -353,10 +363,18 @@ class ManagedLexiconStore:
         return {"token": token, "base_revision": base, "value": copy.deepcopy(value),
                 "conflicts": copy.deepcopy(list(conflicts)), "case_collisions": copy.deepcopy(list(collisions))}
 
-    def preview_edit(self, edit=None, old_id=None, delete_ids=()):
-        state = self._state()
-        value = edit_value(state["value"] if state else empty(), edit, old_id, delete_ids)
-        return self._preview(state, value)
+    def preview_edit(self, edit=None, old_id=None, delete_ids=(), expected_revision=...):
+        # GUI edits originate from a loaded snapshot, before a preview token exists.
+        # Validate that revision while holding the same lock as approved writes.
+        # A never-created store stays read-only during preview; its empty base is
+        # still checked by approve if another process creates it concurrently.
+        with self._lock() if self.root.exists() else nullcontext():
+            state = self._state()
+            if expected_revision is not ...:
+                require((state["revision"] if state else None) == expected_revision,
+                        "詞庫已由其他操作變更，請重新載入後再編輯。")
+            value = edit_value(state["value"] if state else empty(), edit, old_id, delete_ids)
+            return self._preview(state, value)
 
     def preview_import(self, data, selected_ids=None, choose_incoming=(), replace=False):
         incoming = selected(decode(data), selected_ids)

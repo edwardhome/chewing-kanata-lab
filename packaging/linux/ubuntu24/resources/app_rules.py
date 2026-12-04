@@ -68,7 +68,7 @@ def load_document(path=None):
     return read_document(DEFAULTS)
 
 
-def save_document(document, path=None):
+def _save_document(document, path=None):
     """Validate, preserve a unique backup, then atomically replace a regular file."""
     validate_document(document)
     data = (json.dumps(document, ensure_ascii=False, indent=2) + '\n').encode()
@@ -101,25 +101,38 @@ def save_document(document, path=None):
     return backup
 
 
+def save_document(document, path=None):
+    import settings_store
+    target = Path(path) if path is not None else config_path()
+    with settings_store.configuration_lock(target.parent):
+        return _save_document(document, path)
+
+
 def set_rule(app_id, mode, display_name=None, path=None):
-    app_id = normalize_app_id(app_id)
-    document = load_document(path)
-    for rule in document['rules']:
-        if normalize_app_id(rule['app_id']) == app_id:
-            rule['mode'] = mode
-            if display_name is not None:
-                rule['display_name'] = display_name
-            break
-    else:
-        document['rules'].append({'app_id': app_id, 'display_name': display_name or app_id, 'mode': mode})
-    return save_document(document, path)
+    import settings_store
+    target = Path(path) if path is not None else config_path()
+    with settings_store.configuration_lock(target.parent):
+        app_id = normalize_app_id(app_id)
+        document = load_document(target)
+        for rule in document['rules']:
+            if normalize_app_id(rule['app_id']) == app_id:
+                rule['mode'] = mode
+                if display_name is not None:
+                    rule['display_name'] = display_name
+                break
+        else:
+            document['rules'].append({'app_id': app_id, 'display_name': display_name or app_id, 'mode': mode})
+        return _save_document(document, target)
 
 
 def remove_rule(app_id, path=None):
-    app_id = normalize_app_id(app_id)
-    document = load_document(path)
-    document['rules'] = [r for r in document['rules'] if normalize_app_id(r['app_id']) != app_id]
-    return save_document(document, path)
+    import settings_store
+    target = Path(path) if path is not None else config_path()
+    with settings_store.configuration_lock(target.parent):
+        app_id = normalize_app_id(app_id)
+        document = load_document(target)
+        document['rules'] = [r for r in document['rules'] if normalize_app_id(r['app_id']) != app_id]
+        return _save_document(document, target)
 
 
 def running_programs(proc_root=Path('/proc')):

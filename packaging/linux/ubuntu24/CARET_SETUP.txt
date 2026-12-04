@@ -16,7 +16,7 @@ Fcitx 官方說明：
 上游相同環境問題：
   https://github.com/fcitx/fcitx5/issues/1672
 
-Kimpanel 應選符合 GNOME Shell 的版本。此次 WorkstationY 為 GNOME 50，官方 v92 支援 48/49/50；不能直接改裝只支援其他 Shell 版本的最新套件。
+Kimpanel 應選符合目前 GNOME Shell 的版本；安裝前請在官方頁面核對支援範圍，不要直接改裝只支援其他 Shell 版本的套件。
 安裝、登出登入與啟用由使用者自行決定。不要為了測試強制結束正在使用的輸入法。
 Kimpanel 會接管使用者的 Fcitx 面板，不只此新酷音模組；不遷移私人詞庫。停用命令：
   gnome-extensions disable kimpanel@kde.org

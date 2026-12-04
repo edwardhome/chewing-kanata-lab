@@ -99,6 +99,17 @@ int main(int argc, char **argv) {
     auto clear=[&]{ic.reset();ic.commits.clear();ChewingConfig defaults;RawConfig cfg;defaults.save(cfg);addon->setConfig(cfg);chewing_set_ChiEngMode(engine->context(),CHINESE_MODE);chewing_set_ShapeMode(engine->context(),HALFSHAPE_MODE);};
     auto tap=[&](uint32_t duration=25){send(FcitxKey_Shift_L,false,KeyStates{},duration);send(FcitxKey_Shift_L,true,KeyStates{KeyState::Shift});};
     int count=0;auto pass=[&](const std::string&s){std::cout<<"PASS "<<++count<<" "<<s<<std::endl;};
+    assert(*engine->config().PageSize==9 && !*engine->config().ChoiceBackward);
+    assert(*engine->config().AutoShiftCursor && !*engine->config().SpaceAsSelection);
+    assert(chewing_get_candPerPage(engine->context())==9);
+    assert(chewing_get_phraseChoiceRearward(engine->context())==0);
+    assert(chewing_get_autoShiftCur(engine->context())==1 && chewing_get_spaceAsSelection(engine->context())==0);
+    pass("fresh settings match Windows page9 forward choice auto cursor and space behavior");
+    RawConfig saved; saved["PageSize"]="10";saved["ChoiceBackward"]="True";
+    saved["AutoShiftCursor"]="False";saved["SpaceAsSelection"]="True";addon->setConfig(saved);
+    assert(*engine->config().PageSize==10 && *engine->config().ChoiceBackward);
+    assert(!*engine->config().AutoShiftCursor && *engine->config().SpaceAsSelection);
+    pass("explicit existing settings override new-install defaults");
     clear();set("DefaultEnglish","True");assert(mode()==SYMBOL_MODE);
     text("a");assert(ic.commits==std::vector<std::string>{"a"});
     assert(instance.inputMethod(&ic)=="ai-chewing");pass("DefaultEnglish uses internal English, retaining addon");

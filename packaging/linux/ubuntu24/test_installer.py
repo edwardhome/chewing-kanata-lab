@@ -42,6 +42,7 @@ class InstallerTests(unittest.TestCase):
                         XDG_CONFIG_HOME=str(self.config))
         self.addon = self.data / 'fcitx5/addon/ai-chewing.conf'
         self.entry = self.data / 'fcitx5/inputmethod/ai-chewing.conf'
+        self.launcher = self.data / 'applications/ai-chewing-settings.desktop'
         self.base = self.data / 'ai-chewing/previews' / VERSION
         self.dictionary = self.data / 'ai-chewing/userphrase.sqlite'
         self.native_dictionary = self.data / 'ai-chewing/userphrase.dat'
@@ -49,9 +50,9 @@ class InstallerTests(unittest.TestCase):
         self.dictionary.write_bytes(SENTINEL)
         self.native_dictionary.write_bytes(SENTINEL)
 
-    def run_installer(self, mode, success=True):
+    def run_installer(self, mode, success=True, python_flags=()):
         result = subprocess.run(
-            [sys.executable, str(self.bundle / 'install-preview.py'), mode],
+            [sys.executable, *python_flags, str(self.bundle / 'install-preview.py'), mode],
             env=self.env, capture_output=True, text=True,
         )
         output = result.stdout + result.stderr
@@ -64,7 +65,7 @@ class InstallerTests(unittest.TestCase):
         return result
 
     def assert_no_registration(self):
-        for path in (self.addon, self.entry):
+        for path in (self.addon, self.entry, self.launcher):
             self.assertFalse(path.exists() or path.is_symlink(), str(path))
 
     def manifest_lines(self):
@@ -72,6 +73,91 @@ class InstallerTests(unittest.TestCase):
 
     def write_manifest(self, lines):
         (self.bundle / 'SHA256SUMS').write_text('\n'.join(lines) + '\n')
+
+    def home_snapshot(self):
+        return {str(p.relative_to(self.home)): ('link', os.readlink(p)) if p.is_symlink()
+                else ('file', p.read_bytes()) if p.is_file() else ('directory',)
+                for p in self.home.rglob('*')}
+
+    def test_check_is_read_only(self):
+        before = self.home_snapshot()
+        result = self.run_installer('check')
+        self.assertIn('No installed files were changed', result.stdout)
+        self.assertEqual(self.home_snapshot(), before)
+        self.assert_no_registration()
+        self.assertFalse(self.base.exists())
+
+    def test_check_preserves_existing_installation(self):
+        self.run_installer('install')
+        before = self.home_snapshot()
+        self.run_installer('check')
+        self.assertEqual(self.home_snapshot(), before)
+
+    def test_check_rejects_corruption_without_writes(self):
+        with (self.bundle / 'libai-chewing.so').open('ab') as out:
+            out.write(b'synthetic corruption')
+        before = self.home_snapshot()
+        self.run_installer('check', success=False)
+        self.assertEqual(self.home_snapshot(), before)
+        self.assertFalse(self.base.exists())
+
+    def test_check_missing_gtk_is_actionable_and_read_only(self):
+        before = self.home_snapshot()
+        result = self.run_installer('check', success=False, python_flags=('-S',))
+        self.assertIn('python3-gi', result.stdout + result.stderr)
+        self.assertIn('gir1.2-gtk-3.0', result.stdout + result.stderr)
+        self.assertEqual(self.home_snapshot(), before)
+
+    def test_required_resources_cannot_be_omitted_even_with_matching_manifest(self):
+        # Independent package contract: omitting a file and its checksum must fail.
+        names = (
+            'engineering-terms.json', 'check_update.py', 'ai_chewing_settings.py',
+            'settings_store.py', 'f-layer-defaults.json', 'app_rules.py',
+            'app-rules.default.json', 'runtime_capabilities.py', 'managed_lexicon_ui.py',
+            'ai_chewing_lexicon.py', 'keybindings.py', 'keybindings_ui.py',
+            'engineering_exchange.py', 'desktop_actions.py', 'SHORTCUTS.txt', 'XKEYBOARD-CONFIG-COPYRIGHT.txt',
+            'common-english/words.tsv', 'common-english/manifest.json',
+            'common-english/README.md', 'common-english/SCOWL-Copyright.txt',
+            'common-english/wordfreq-LICENSE.txt', 'common-english/wordfreq-NOTICE.md',
+            'common-english/CC-BY-SA-4.0.txt',
+        )
+        original_manifest = self.manifest_lines()
+        before = self.home_snapshot()
+        for name in names:
+            with self.subTest(resource=name):
+                resource = self.bundle / 'resources' / name
+                content = resource.read_bytes()
+                resource.unlink()
+                self.write_manifest([line for line in original_manifest
+                                     if not line.endswith('  resources/' + name)])
+                try:
+                    for mode in ('check', 'install'):
+                        result = self.run_installer(mode, success=False)
+                        self.assertIn('Incomplete feature resources', result.stdout + result.stderr)
+                        self.assertEqual(self.home_snapshot(), before)
+                        self.assertFalse(self.base.exists())
+                finally:
+                    resource.write_bytes(content)
+                    self.write_manifest(original_manifest)
+
+    def test_settings_launcher_install_and_remove(self):
+        self.run_installer('install')
+        self.assertTrue(self.launcher.is_file())
+        contents = self.launcher.read_text()
+        self.assertIn('Name=AI新酷音設定', contents)
+        self.assertIn('ai_chewing_settings.py', contents)
+        self.assertIn('Terminal=false', contents)
+        self.run_installer('remove')
+        self.assertFalse(self.launcher.exists())
+
+    def test_unmanaged_settings_launcher_preserved(self):
+        self.launcher.parent.mkdir(parents=True)
+        self.launcher.write_text('unmanaged launcher')
+        self.run_installer('install', success=False)
+        self.assertFalse(self.addon.exists())
+        self.assertEqual(self.launcher.read_text(), 'unmanaged launcher')
+        self.run_installer('remove', success=False)
+        self.assertEqual(self.launcher.read_text(), 'unmanaged launcher')
 
     def test_isolated_install(self):
         self.run_installer('install')

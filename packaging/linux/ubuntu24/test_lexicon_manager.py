@@ -157,4 +157,72 @@ class ManagerTests(unittest.TestCase):
         self.assertEqual(set(r[0] for r in db.execute("SELECT name FROM sqlite_schema WHERE type='table'")), set(lex.TABLES))
         self.assertEqual((self.root / "active.json").read_bytes(), before); db.close()
 
+
+    def test_27_stale_gui_edit_preserves_newer_annotation(self):
+        self.add()
+        loaded_revision = self.store.status()["revision"]
+        identity = self.store.load()["document"]["entries"][0]["entry_id"]
+        other = lex.ManagedLexiconStore(self.root)
+        other.approve(other.preview_edit(term(annotation="另一視窗的新註解"), old_id=identity)["token"])
+        before = (self.root / "active.json").read_bytes()
+        with self.assertRaises(lex.LexiconError):
+            self.store.preview_edit(term(), old_id=identity, expected_revision=loaded_revision)
+        self.assertEqual((self.root / "active.json").read_bytes(), before)
+        self.assertEqual(self.store.load()["document"]["entries"][0]["annotation"], "另一視窗的新註解")
+        fresh = self.store.status()["revision"]
+        preview = self.store.preview_edit(term(annotation="重新載入後的修改"), old_id=identity, expected_revision=fresh)
+        self.store.approve(preview["token"])
+        self.assertEqual(self.store.load()["document"]["entries"][0]["annotation"], "重新載入後的修改")
+
+    def test_28_stale_gui_delete_preserves_newer_entry(self):
+        self.add()
+        loaded_revision = self.store.status()["revision"]
+        identity = self.store.load()["document"]["entries"][0]["entry_id"]
+        other = lex.ManagedLexiconStore(self.root)
+        other.approve(other.preview_edit(term(annotation="較新內容"), old_id=identity)["token"])
+        before = (self.root / "active.json").read_bytes()
+        with self.assertRaises(lex.LexiconError):
+            self.store.preview_edit(delete_ids=[identity], expected_revision=loaded_revision)
+        self.assertEqual((self.root / "active.json").read_bytes(), before)
+        self.assertEqual(self.store.status()["count"], 1)
+
+    def test_29_empty_gui_revision_is_checked_not_omitted(self):
+        preview = self.store.preview_edit(term(), expected_revision=None)
+        self.assertFalse(self.root.exists())
+        other = lex.ManagedLexiconStore(self.root)
+        other.approve(other.preview_edit(term("other", "Other"))["token"])
+        with self.assertRaises(lex.LexiconError):
+            self.store.preview_edit(term(), expected_revision=None)
+        with self.assertRaises(lex.LexiconError):
+            self.store.approve(preview["token"])
+
+    def test_30_gui_revision_check_uses_writer_lock(self):
+        self.add()
+        revision = self.store.status()["revision"]
+        with self.store._lock():
+            with self.assertRaises(lex.LexiconError):
+                lex.ManagedLexiconStore(self.root).preview_edit(term("other", "Other"), expected_revision=revision)
+
+
+    def test_31_snapshot_never_pairs_old_form_with_new_revision(self):
+        first = self.add()
+        identity = self.store.load()["document"]["entries"][0]["entry_id"]
+        original_reader = self.store._state
+        calls = []
+        def concurrent_read():
+            calls.append(True)
+            state = original_reader()
+            other = lex.ManagedLexiconStore(self.root)
+            other.approve(other.preview_edit(term(annotation="新視窗"), old_id=identity)["token"])
+            return state
+        self.store._state = concurrent_read
+        value, status = self.store.load_snapshot()
+        self.store._state = original_reader
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(value["document"]["entries"][0]["annotation"], "合成測試")
+        self.assertEqual(status["revision"], first["revision"])
+        with self.assertRaises(lex.LexiconError):
+            self.store.preview_edit(term(), old_id=identity, expected_revision=status["revision"])
+        self.assertEqual(self.store.load()["document"]["entries"][0]["annotation"], "新視窗")
+
 if __name__ == "__main__": unittest.main()

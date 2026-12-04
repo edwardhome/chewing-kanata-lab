@@ -1,0 +1,242 @@
+[
+  {
+    "key": 27,
+    "label": "Esc",
+    "output": "`"
+  },
+  {
+    "key": 192,
+    "label": "`",
+    "output": "`"
+  },
+  {
+    "key": 49,
+    "label": "1",
+    "output": "!"
+  },
+  {
+    "key": 50,
+    "label": "2",
+    "output": "@"
+  },
+  {
+    "key": 51,
+    "label": "3",
+    "output": "#"
+  },
+  {
+    "key": 52,
+    "label": "4",
+    "output": "$"
+  },
+  {
+    "key": 53,
+    "label": "5",
+    "output": "%"
+  },
+  {
+    "key": 54,
+    "label": "6",
+    "output": "^"
+  },
+  {
+    "key": 55,
+    "label": "7",
+    "output": "&"
+  },
+  {
+    "key": 56,
+    "label": "8",
+    "output": "~"
+  },
+  {
+    "key": 57,
+    "label": "9",
+    "output": "("
+  },
+  {
+    "key": 48,
+    "label": "0",
+    "output": ")"
+  },
+  {
+    "key": 189,
+    "label": "-",
+    "output": "_"
+  },
+  {
+    "key": 187,
+    "label": "=",
+    "output": "'"
+  },
+  {
+    "key": 81,
+    "label": "Q",
+    "output": "/"
+  },
+  {
+    "key": 87,
+    "label": "W",
+    "output": "*"
+  },
+  {
+    "key": 69,
+    "label": "E",
+    "output": "-"
+  },
+  {
+    "key": 82,
+    "label": "R",
+    "output": "+"
+  },
+  {
+    "key": 89,
+    "label": "Y",
+    "output": "7"
+  },
+  {
+    "key": 85,
+    "label": "U",
+    "output": "8"
+  },
+  {
+    "key": 73,
+    "label": "I",
+    "output": "9"
+  },
+  {
+    "key": 79,
+    "label": "O",
+    "output": "{"
+  },
+  {
+    "key": 80,
+    "label": "P",
+    "output": "}"
+  },
+  {
+    "key": 219,
+    "label": "[",
+    "output": "["
+  },
+  {
+    "key": 221,
+    "label": "]",
+    "output": "]"
+  },
+  {
+    "key": 220,
+    "label": "\\",
+    "output": "\\"
+  },
+  {
+    "key": 65,
+    "label": "A",
+    "output": "<"
+  },
+  {
+    "key": 83,
+    "label": "S",
+    "output": ">"
+  },
+  {
+    "key": 68,
+    "label": "D",
+    "output": "="
+  },
+  {
+    "key": 71,
+    "label": "G",
+    "output": ">"
+  },
+  {
+    "key": 72,
+    "label": "H",
+    "output": "4"
+  },
+  {
+    "key": 74,
+    "label": "J",
+    "output": "5"
+  },
+  {
+    "key": 75,
+    "label": "K",
+    "output": "6"
+  },
+  {
+    "key": 76,
+    "label": "L",
+    "output": ":"
+  },
+  {
+    "key": 186,
+    "label": ";",
+    "output": ";"
+  },
+  {
+    "key": 222,
+    "label": "'",
+    "output": "\""
+  },
+  {
+    "key": 90,
+    "label": "Z",
+    "output": "'"
+  },
+  {
+    "key": 88,
+    "label": "X",
+    "output": "|"
+  },
+  {
+    "key": 66,
+    "label": "B",
+    "output": "°"
+  },
+  {
+    "key": 78,
+    "label": "N",
+    "output": "1"
+  },
+  {
+    "key": 77,
+    "label": "M",
+    "output": "2"
+  },
+  {
+    "key": 188,
+    "label": ",",
+    "output": "3"
+  },
+  {
+    "key": 190,
+    "label": ".",
+    "output": "."
+  },
+  {
+    "key": 191,
+    "label": "/",
+    "output": "?"
+  },
+  {
+    "key": 32,
+    "label": "Space",
+    "output": "0"
+  },
+  {
+    "key": 84,
+    "label": "T",
+    "output": ""
+  },
+  {
+    "key": 67,
+    "label": "C",
+    "output": ""
+  },
+  {
+    "key": 86,
+    "label": "V",
+    "output": ""
+  }
+]

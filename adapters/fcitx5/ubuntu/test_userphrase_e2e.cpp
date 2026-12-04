@@ -153,6 +153,8 @@ int main(int argc, char **argv) {
         char *fargv[] = {arg0, arg1};
         Instance instance(2, fargv);
         ChewingEngine engine(&instance);
+        // This persistence fixture opens a whole phrase from its trailing cursor.
+        chewing_set_phraseChoiceRearward(engine.context(), 1);
         chewing_set_autoLearn(engine.context(), AUTOLEARN_DISABLED); // Disable auto-learn so only Ctrl+N can save
         InputMethodEntry entry("ai-chewing", "AI Chewing", "zh_TW", "ai-chewing");
         UserphraseTestIC ic(instance.inputContextManager());
@@ -172,6 +174,8 @@ int main(int argc, char **argv) {
         char *fargv[] = {arg0, arg1};
         Instance instance(2, fargv);
         ChewingEngine engine(&instance);
+        // This persistence fixture opens a whole phrase from its trailing cursor.
+        chewing_set_phraseChoiceRearward(engine.context(), 1);
         chewing_set_autoLearn(engine.context(), AUTOLEARN_DISABLED); // Disable auto-learn so only Ctrl+N can save
         InputMethodEntry entry("ai-chewing", "AI Chewing", "zh_TW", "ai-chewing");
         UserphraseTestIC ic(instance.inputContextManager());
@@ -191,6 +195,8 @@ int main(int argc, char **argv) {
         char *fargv[] = {arg0, arg1};
         Instance instance(2, fargv);
         ChewingEngine engine(&instance);
+        // This persistence fixture opens a whole phrase from its trailing cursor.
+        chewing_set_phraseChoiceRearward(engine.context(), 1);
         chewing_set_autoLearn(engine.context(), AUTOLEARN_DISABLED); // Disable auto-learn so only Ctrl+N can save
         InputMethodEntry entry("ai-chewing", "AI Chewing", "zh_TW", "ai-chewing");
         UserphraseTestIC ic(instance.inputContextManager());
@@ -222,6 +228,8 @@ int main(int argc, char **argv) {
         char *fargv[] = {arg0, arg1};
         Instance instance(2, fargv);
         ChewingEngine engine(&instance);
+        // This persistence fixture opens a whole phrase from its trailing cursor.
+        chewing_set_phraseChoiceRearward(engine.context(), 1);
         chewing_set_autoLearn(engine.context(), AUTOLEARN_DISABLED); // Disable auto-learn so only Ctrl+N can save
         InputMethodEntry entry("ai-chewing", "AI Chewing", "zh_TW", "ai-chewing");
         UserphraseTestIC ic(instance.inputContextManager());

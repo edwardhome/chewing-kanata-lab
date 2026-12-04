@@ -70,7 +70,7 @@ def load_document(path=None):
     return validate_document(json.loads(data))
 
 
-def save_document(document, path=None):
+def _save_document(document, path=None):
     validate_document(document)
     data = (json.dumps(document, ensure_ascii=False, indent=2) + '\n').encode()
     if len(data) > 65536:
@@ -96,3 +96,11 @@ def save_document(document, path=None):
         if os.path.exists(name):
             os.unlink(name)
     return backup
+
+
+
+def save_document(document, path=None):
+    from settings_store import configuration_lock
+    target = Path(path) if path is not None else config_path()
+    with configuration_lock(target.parent):
+        return _save_document(document, target)

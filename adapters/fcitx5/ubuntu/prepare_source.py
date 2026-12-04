@@ -1207,3 +1207,12 @@ void ChewingEngine::resetDoubleShift() {''')
 
 from patch_native_selection import apply_native_selection
 apply_native_selection(p)
+
+# Windows 1.5 new-install defaults. Existing saved Fcitx settings still load normally.
+replace('src/eim.h', '_("Page Size"), 10,', '_("Page Size"), 9,')
+replace('src/eim.h', '_("Backward phrase choice"), true};', '_("Backward phrase choice"), false};')
+replace('src/eim.h', '_("Automatically shift cursor"), false};', '_("Automatically shift cursor"), true};')
+replace('src/eim.h', '_("Space as selection key"), true};', '_("Space as selection key"), false};')
+
+from patch_recovery import apply as apply_recovery
+apply_recovery(replace)

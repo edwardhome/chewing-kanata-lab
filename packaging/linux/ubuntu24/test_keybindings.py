@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+import sys
+sys.path.insert(0, str(Path(__file__).parent / "resources"))
 spec=importlib.util.spec_from_file_location('keybindings',Path(__file__).parent/'resources/keybindings.py')
 k=importlib.util.module_from_spec(spec);spec.loader.exec_module(k)
 class Tests(unittest.TestCase):
