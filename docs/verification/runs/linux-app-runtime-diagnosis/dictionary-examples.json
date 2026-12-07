@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "terms": [
+    {
+      "input": "alpha",
+      "output": "α",
+      "annotation": "希臘小寫 alpha",
+      "zh_aliases": []
+    },
+    {
+      "input": "beta",
+      "output": "β",
+      "annotation": "希臘小寫 beta",
+      "zh_aliases": []
+    },
+    {
+      "input": "cfd",
+      "output": "Computational Fluid Dynamics",
+      "annotation": "計算流體力學",
+      "zh_aliases": []
+    }
+  ]
+}

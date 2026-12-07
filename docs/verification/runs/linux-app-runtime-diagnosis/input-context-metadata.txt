@@ -1,0 +1,5 @@
+Group [x11::0] has 0 InputContext(s)
+Group [wayland:] has 1 InputContext(s)
+  IC [e3910040a99642caa18d7036e15d0a3b] program:gnome-shell frontend:ibus cap:12 focus:1
+Group [x11:unix:/tmp/.X11-unix/X1] has 0 InputContext(s)
+Input Context without group
