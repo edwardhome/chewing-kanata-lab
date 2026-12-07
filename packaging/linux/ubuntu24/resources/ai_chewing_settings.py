@@ -125,6 +125,8 @@ class Preferences(Gtk.Window):
         self.managed_page = ManagedLexiconPage(self, label, button)
         self.add_desktop_page()
         self.add_other_page()
+        from letter_variants_ui import LetterVariantsPage
+        self.letter_variants_page = LetterVariantsPage(self, label, button)
         self.status = label('變更後請按「套用」。私人詞庫不會因切換注音鍵盤而移除。')
         self.outer.pack_start(self.status, False, False, 0)
         actions = Gtk.Box(spacing=8)
@@ -138,7 +140,8 @@ class Preferences(Gtk.Window):
         native = any(getter() != str(self.initial_values.get(key, '')) for key, (getter, _) in self.fields.items())
         engineering = getattr(self, 'engineering_loaded', False) and self.engineering_document != self.initial_engineering
         shortcuts = hasattr(self, 'keybindings_page') and self.keybindings_page.document != self.keybindings_page.initial
-        return native or self.mappings != self.initial_mappings or self.rules != self.initial_rules or engineering or shortcuts or self.simplified_dirty()
+        letters = hasattr(self, 'letter_variants_page') and self.letter_variants_page.dirty()
+        return native or self.mappings != self.initial_mappings or self.rules != self.initial_rules or engineering or shortcuts or self.simplified_dirty() or letters
 
     def confirm_discard(self):
         dialog = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.QUESTION,
@@ -428,6 +431,7 @@ class Preferences(Gtk.Window):
 
     def add_engineering_page(self):
         box = self.page('工程詞彙')
+        box.pack_start(button('管理單字母候選（A–Z）', lambda: self.notebook.set_current_page(self.letter_variants_page.page_index)), False, False, 0)
         box.pack_start(label('新增自己的工程詞、縮寫與符號。內建詞表保留，原始輸入始終是第一候選。'), False, False, 0)
         box.pack_start(label('中文別名僅供跨平台交換與維護，不注入原生中文候選。最多 500 筆，交換檔最多 256 KiB。'), False, False, 0)
         box.pack_start(button('載入自訂工程詞彙', lambda: self.guard(self.load_engineering)), False, False, 0)
@@ -697,7 +701,7 @@ class Preferences(Gtk.Window):
 
     def add_other_page(self):
         box = self.page('其他與更新')
-        box.pack_start(label('AI新酷音 Ubuntu 1.5.2-dev.ubuntu.1。英文補全離線運作；只有你按下檢查更新時才連線查詢 GitHub 發布資訊。'), False, False, 0)
+        box.pack_start(label('AI新酷音 Ubuntu 1.6.0-dev.ubuntu.1。英文補全離線運作；只有你按下檢查更新時才連線查詢 GitHub 發布資訊。'), False, False, 0)
         self.update_button = button('檢查 Ubuntu 更新', self.check_updates)
         box.pack_start(self.update_button, False, False, 0)
         self.update_status = label('尚未檢查更新')

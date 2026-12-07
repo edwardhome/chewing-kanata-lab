@@ -31,7 +31,8 @@ void appendUtf8(std::string &out, uint32_t cp) {
 
 class Parser {
 public:
-    explicit Parser(const std::string &src) : s_(src) {}
+    explicit Parser(const std::string &src, bool rejectDuplicateKeys)
+        : s_(src), rejectDuplicateKeys_(rejectDuplicateKeys) {}
 
     std::optional<JsonValue> parseRoot() {
         skipWs();
@@ -45,6 +46,7 @@ public:
 private:
     const std::string &s_;
     size_t pos_ = 0;
+    const bool rejectDuplicateKeys_;
 
     void skipWs() {
         while (pos_ < s_.size() &&
@@ -216,6 +218,7 @@ private:
             if (!consume(':')) return std::nullopt;
             auto val = parseValue(depth);
             if (!val) return std::nullopt;
+            if (rejectDuplicateKeys_ && obj.count(*key)) return std::nullopt;
             obj[std::move(*key)] = std::move(*val);
             if (consume('}')) return JsonValue{std::move(obj)};
             if (!consume(',')) return std::nullopt;
@@ -282,11 +285,12 @@ void dumpVal(std::ostringstream &os, const JsonValue &v) {
 
 } // namespace
 
-std::optional<JsonValue> parseJson(const std::string &input, size_t maxBytes) {
+std::optional<JsonValue> parseJson(const std::string &input, size_t maxBytes,
+                                   bool rejectDuplicateKeys) {
     if (input.size() > maxBytes) {
         return std::nullopt;
     }
-    Parser p(input);
+    Parser p(input, rejectDuplicateKeys);
     return p.parseRoot();
 }
 

@@ -57,6 +57,11 @@ public:
     void clearCommonEnglish() { commonEnglish_.clear(); }
     size_t commonEnglishCount() const { return commonEnglish_.size(); }
 
+    // A complete user table replaces the packaged defaults; malformed tables
+    // disable this feature only, without changing any user file.
+    bool loadLetterVariants(const std::string &defaultPath, const std::string &userPath);
+    bool loadLetterVariantsFromJson(const std::string &json);
+    std::optional<std::vector<std::string>> singleLetterVariants(const std::string &raw) const;
     std::vector<std::string> completions(const std::string &prefix, size_t maxResults = 8) const;
     std::optional<std::string> annotationFor(const std::string &output) const;
     std::string exportUserTermsJson() const;
@@ -68,6 +73,8 @@ private:
     bool loadManagedSnapshot(const std::string &path);
     bool englishAndEngineeringEnabled_ = true;
     CommonEnglishLexicon commonEnglish_;
+    bool letterVariantsEnabled_ = false;
+    std::array<std::vector<std::string>, 26> letterVariants_;
     std::vector<EngineeringTerm> systemTerms_;
     std::vector<EngineeringTerm> userTerms_;
     std::vector<EngineeringTerm> managedTerms_;

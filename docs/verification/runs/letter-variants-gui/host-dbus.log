@@ -1,0 +1,11 @@
+PASS real D-Bus GTK page loads bundled letter defaults
+PASS opening the page does not create a user file
+PASS real GTK candidate dialog updates ordered A draft
+PASS editing A and L remains unsaved until dedicated Save
+PASS dedicated Save persists exact 26-key document and reload succeeds
+PASS successful Save accepts its file revision
+PASS letter Save preserves native options and schema
+PASS global Apply leaves a pending letter draft and its saved bytes unchanged
+PASS new real D-Bus GUI restores saved A/L order
+SHARED_FIXTURE /home/defu/Documents/project/ckai-ubuntu24-build/work/linux-letter-gui-verify/dbus-host/gui-saved-letter-variants.json
+PASS 9 private D-Bus/GTK letter Save checks

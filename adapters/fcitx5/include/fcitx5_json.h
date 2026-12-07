@@ -48,7 +48,8 @@ struct JsonValue {
     }
 };
 
-std::optional<JsonValue> parseJson(const std::string &input, size_t maxBytes = 2 * 1024 * 1024);
+std::optional<JsonValue> parseJson(const std::string &input, size_t maxBytes = 2 * 1024 * 1024,
+                                   bool rejectDuplicateKeys = false);
 std::string dumpJson(const JsonValue &val);
 
 } // namespace chewing_kanata

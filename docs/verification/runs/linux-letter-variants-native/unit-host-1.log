@@ -1,0 +1,100 @@
+PASS 1 raw-first ordered table for ASCII a
+PASS 2 raw-first ordered table for ASCII A
+PASS 3 raw-first ordered table for ASCII b
+PASS 4 raw-first ordered table for ASCII B
+PASS 5 raw-first ordered table for ASCII c
+PASS 6 raw-first ordered table for ASCII C
+PASS 7 raw-first ordered table for ASCII d
+PASS 8 raw-first ordered table for ASCII D
+PASS 9 raw-first ordered table for ASCII e
+PASS 10 raw-first ordered table for ASCII E
+PASS 11 raw-first ordered table for ASCII f
+PASS 12 raw-first ordered table for ASCII F
+PASS 13 raw-first ordered table for ASCII g
+PASS 14 raw-first ordered table for ASCII G
+PASS 15 raw-first ordered table for ASCII h
+PASS 16 raw-first ordered table for ASCII H
+PASS 17 raw-first ordered table for ASCII i
+PASS 18 raw-first ordered table for ASCII I
+PASS 19 raw-first ordered table for ASCII j
+PASS 20 raw-first ordered table for ASCII J
+PASS 21 raw-first ordered table for ASCII k
+PASS 22 raw-first ordered table for ASCII K
+PASS 23 raw-first ordered table for ASCII l
+PASS 24 raw-first ordered table for ASCII L
+PASS 25 raw-first ordered table for ASCII m
+PASS 26 raw-first ordered table for ASCII M
+PASS 27 raw-first ordered table for ASCII n
+PASS 28 raw-first ordered table for ASCII N
+PASS 29 raw-first ordered table for ASCII o
+PASS 30 raw-first ordered table for ASCII O
+PASS 31 raw-first ordered table for ASCII p
+PASS 32 raw-first ordered table for ASCII P
+PASS 33 raw-first ordered table for ASCII q
+PASS 34 raw-first ordered table for ASCII Q
+PASS 35 raw-first ordered table for ASCII r
+PASS 36 raw-first ordered table for ASCII R
+PASS 37 raw-first ordered table for ASCII s
+PASS 38 raw-first ordered table for ASCII S
+PASS 39 raw-first ordered table for ASCII t
+PASS 40 raw-first ordered table for ASCII T
+PASS 41 raw-first ordered table for ASCII u
+PASS 42 raw-first ordered table for ASCII U
+PASS 43 raw-first ordered table for ASCII v
+PASS 44 raw-first ordered table for ASCII V
+PASS 45 raw-first ordered table for ASCII w
+PASS 46 raw-first ordered table for ASCII W
+PASS 47 raw-first ordered table for ASCII x
+PASS 48 raw-first ordered table for ASCII X
+PASS 49 raw-first ordered table for ASCII y
+PASS 50 raw-first ordered table for ASCII Y
+PASS 51 raw-first ordered table for ASCII z
+PASS 52 raw-first ordered table for ASCII Z
+PASS 53 editing and F symbol insertion use original text, not selected alternative
+PASS 54 64 configured alternatives are retained beyond legacy eight-result limit
+PASS 55 65 configured alternatives rejected without stale table
+PASS 56 invalid Unicode/space/length alternative 1
+PASS 57 invalid Unicode/space/length alternative 2
+PASS 58 invalid Unicode/space/length alternative 3
+PASS 59 invalid Unicode/space/length alternative 4
+PASS 60 invalid Unicode/space/length alternative 5
+PASS 61 invalid Unicode/space/length alternative 6
+PASS 62 invalid Unicode/space/length alternative 7
+PASS 63 invalid Unicode/space/length alternative 8
+PASS 64 invalid Unicode/space/length alternative 9
+PASS 65 invalid Unicode/space/length alternative 10
+PASS 66 invalid Unicode/space/length alternative 11
+PASS 67 invalid Unicode/space/length alternative 12
+PASS 68 invalid Unicode/space/length alternative 13
+PASS 69 invalid Unicode/space/length alternative 14
+PASS 70 invalid Unicode/space/length alternative 15
+PASS 71 invalid Unicode/space/length alternative 16
+PASS 72 invalid Unicode/space/length alternative 17
+PASS 73 invalid Unicode/space/length alternative 18
+PASS 74 invalid Unicode/space/length alternative 19
+PASS 75 invalid Unicode/space/length alternative 20
+PASS 76 invalid Unicode/space/length alternative 21
+PASS 77 invalid Unicode/space/length alternative 22
+PASS 78 invalid Unicode/space/length alternative 23
+PASS 79 invalid Unicode/space/length alternative 24
+PASS 80 invalid Unicode/space/length alternative 25
+PASS 81 invalid Unicode/space/length alternative 26
+PASS 82 eight Unicode scalars and 32-byte limit accept complete multibyte values
+PASS 83 strict document schema rejects invalid case 1
+PASS 84 strict document schema rejects invalid case 2
+PASS 85 strict document schema rejects invalid case 3
+PASS 86 strict document schema rejects invalid case 4
+PASS 87 strict document schema rejects invalid case 5
+PASS 88 strict document schema rejects invalid case 6
+PASS 89 strict document schema rejects invalid case 7
+PASS 90 strict document schema rejects invalid case 8
+PASS 91 strict document schema rejects invalid case 9
+PASS 92 strict document schema rejects invalid case 10
+PASS 93 per-feature and global disable or empty row preserve only original letter
+PASS 94 strict duplicate-key parsing is opt-in and bounded
+PASS 95 absent user file loads packaged table
+PASS 96 complete user table takes precedence
+PASS 97 invalid user file disables without fallback or file edits
+PASS 98 existing and dangling symlinks are not followed or replaced
+PASS 99 directory or missing packaged table disables only alternatives
+TOTAL 99 letter variant unit cases

@@ -125,6 +125,7 @@ class InstallerTests(unittest.TestCase):
             'app-rules.default.json', 'runtime_capabilities.py', 'managed_lexicon_ui.py',
             'ai_chewing_lexicon.py', 'keybindings.py', 'keybindings_ui.py',
             'engineering_exchange.py', 'desktop_actions.py', 'SHORTCUTS.txt', 'XKEYBOARD-CONFIG-COPYRIGHT.txt',
+            'letter_variants.py', 'letter_variants_ui.py', 'letter-variants.default.json', 'LETTER_VARIANTS.txt',
             'common-english/words.tsv', 'common-english/manifest.json',
             'common-english/README.md', 'common-english/SCOWL-Copyright.txt',
             'common-english/wordfreq-LICENSE.txt', 'common-english/wordfreq-NOTICE.md',
@@ -327,6 +328,7 @@ class InstallerTests(unittest.TestCase):
     def install_previous(self, version='1.5.0'):
         environment_key = {'1.5.0': 'AI_CHEWING_TEST_PREVIOUS_BUNDLE',
                            '1.5.1': 'AI_CHEWING_TEST_PREVIOUS_151_BUNDLE',
+                           '1.5.2-dev.ubuntu.1': 'AI_CHEWING_TEST_PREVIOUS_152_BUNDLE',
                            '1.4.0-dev.ubuntu.3': 'AI_CHEWING_TEST_PREVIOUS_DEV3_BUNDLE',
                            '1.4.0-dev.ubuntu.4': 'AI_CHEWING_TEST_PREVIOUS_DEV4_BUNDLE'}.get(version)
         supplied = os.environ.get(environment_key) if environment_key else None
@@ -488,6 +490,19 @@ class InstallerTests(unittest.TestCase):
         self.install_previous('1.5.1')
         self.run_installer('install')
         self.assertIn(VERSION, self.addon.read_text())
+
+    def test_accepted_152_preview_preserves_letter_settings_during_upgrade(self):
+        self.install_previous('1.5.2-dev.ubuntu.1')
+        path = self.config / 'ai-chewing/letter-variants.json'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        contents = b'preserved synthetic user letter configuration'
+        path.write_bytes(contents)
+        self.run_installer('install')
+        self.assertIn(VERSION, self.addon.read_text())
+        self.assertEqual(path.read_bytes(), contents)
+        backups = self.data / 'ai-chewing/registration-backups'
+        self.assertTrue(any(json.loads(p.read_text())['previous_version'] == '1.5.2-dev.ubuntu.1'
+                            for p in backups.glob('*/transaction.json')))
 
     def test_legacy_development_release_3_upgrades(self):
         self.install_previous('1.4.0-dev.ubuntu.3')

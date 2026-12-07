@@ -1,0 +1,44 @@
+{
+  "verified_at": "2026-12-07T13:30:14+08:00",
+  "branch": "feature/linux-letter-variants",
+  "baseline": "8ad77ecd94530ce07f86b0c2a221cba1a7586e8f",
+  "native_product_changed_after_build": false,
+  "sha256": {
+    "unit-noble-2.log": "7b31d98de864605e6baff35d84e5313b7ced2a27bb8134901e5cb827615b9d9d",
+    "unit-host-1.log": "7b31d98de864605e6baff35d84e5313b7ced2a27bb8134901e5cb827615b9d9d",
+    "pipeline-noble-1.log": "9effa8cbb84ead00c897328d611b28002a6d808fc0df35353295414cd6cbd565",
+    "pipeline-noble-gui-v2.log": "cd7ec19cf7f2b02b3db2dc20d6436ad7df3ecc5afd1121b3365647803edc63cb",
+    "pipeline-host-gui-v2.log": "523e6248c02f22bd1ef34325888c06a2f2ff0eeee10a62344b72a99cbc4897ef",
+    "negative-152.log": "6289b6057e10424e37ae87b8cf1d8e976492369c46e7974c1e2f7d9a07c4037f",
+    "gui-saved-letter-variants.json": "b21bc4237c13ae90ec9552be47a5aa352668fa689c9f202786538be02707bece",
+    "gui-loaded-noble.json": "b21bc4237c13ae90ec9552be47a5aa352668fa689c9f202786538be02707bece",
+    "gui-loaded-host.json": "b21bc4237c13ae90ec9552be47a5aa352668fa689c9f202786538be02707bece",
+    "module-new": "ede3cddbc9ed900668172763c794425ca709c87c8d6bada0bf36a1225d11e42f",
+    "module-negative-1.5.2": "db31d79ec0492ddc38dce2b1373c636b5d57b59f571def2fbb9f2ca44c306434",
+    "pipeline-binary": "e7f272973c2e5aa49986d411b3a7e8e34f16ac3a234e1926d1e87846e2a07aad",
+    "pipeline-source": "412e409b4bb68ecc70058e79543bd410570abdf1b5da300a0192edb17d4c1a2d",
+    "unit-source": "5404a63cb58cc01c1cc9637799f46d4ca6e7f9affc235e8fa0bbe36365e1d6df"
+  },
+  "counts": {
+    "noble_unit": 99,
+    "host_unit": 99,
+    "noble_pipeline_standard": 75,
+    "noble_pipeline_gui_bytes": 77,
+    "host_pipeline_gui_bytes": 77
+  },
+  "negative_control": {
+    "expected_failure": true,
+    "exit_code": 134,
+    "failed_case": 2,
+    "assertion": "view()==\"a\" && commits().empty()"
+  },
+  "environments": {
+    "noble": "Ubuntu 24.04 PRoot, UID 1000, private HOME and input context",
+    "host": "Ubuntu 26.04, private HOME and input context"
+  },
+  "not_run": [
+    "live desktop installation or restart",
+    "physical keyboard acceptance",
+    "Wayland/X11 caret geometry"
+  ]
+}

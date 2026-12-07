@@ -9,7 +9,7 @@ import shutil
 import sys
 sys.dont_write_bytecode = True
 
-VERSION = '1.5.2-dev.ubuntu.1'
+VERSION = '1.6.0-dev.ubuntu.1'
 REQUIRED_FILES = {
     'libai-chewing.so', 'ai-chewing.conf', 'install-preview.py',
     'UPSTREAM-COPYING', 'corresponding-source.tar.gz', 'README.txt',
@@ -43,6 +43,8 @@ def verify_bundle(src):
             'resources/managed_lexicon_ui.py', 'resources/ai_chewing_lexicon.py',
             'resources/keybindings.py', 'resources/keybindings_ui.py',
             'resources/engineering_exchange.py', 'resources/desktop_actions.py', 'resources/SHORTCUTS.txt',
+            'resources/letter_variants.py', 'resources/letter_variants_ui.py',
+            'resources/letter-variants.default.json', 'resources/LETTER_VARIANTS.txt',
             'resources/XKEYBOARD-CONFIG-COPYRIGHT.txt',
             'resources/common-english/words.tsv', 'resources/common-english/manifest.json',
             'resources/common-english/README.md', 'resources/common-english/SCOWL-Copyright.txt',

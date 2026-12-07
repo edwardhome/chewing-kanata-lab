@@ -1,0 +1,9 @@
+I2026-12-07 05:23:53.377078 instance.cpp:1346] Override Enabled Addons: {keyboard, ai-chewing}
+I2026-12-07 05:23:53.377345 instance.cpp:1347] Override Disabled Addons: {all}
+I2026-12-07 05:23:53.380342 addonmanager.cpp:195] Loaded addon keyboard
+I2026-12-07 05:23:53.380958 inputmethodmanager.cpp:190] Found 1 input method(s) in addon keyboard
+I2026-12-07 05:23:53.389184 addonmanager.cpp:195] Loaded addon ai-chewing
+PASS 1 packaged default leaves original uppercase until explicit selection
+test-letter-variants: /work/linux-letter-variants/adapters/fcitx5/ubuntu/test_letter_variants_pipeline.cpp:135: int main(int, char**): Assertion `view()=="a" && commits().empty()' failed.
+timeout: the monitored command dumped core
+timeout: warning: disabling core dumps failed: Function not implemented

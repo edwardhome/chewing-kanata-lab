@@ -1222,3 +1222,6 @@ apply_ascii_f_hold(replace)
 
 from patch_app_settings_entry import apply as apply_app_settings_entry
 apply_app_settings_entry(replace)
+
+from patch_letter_variants import apply as apply_letter_variants
+apply_letter_variants(replace)

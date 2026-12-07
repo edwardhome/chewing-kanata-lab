@@ -1,0 +1,4 @@
+PASS: locally approved managed engineering alias is explicitly selectable
+PASS: managed disable reloads on focus without restart
+PASS: invalid reload preserves last good managed runtime index
+PASS: 3 managed engineering addon E2E cases

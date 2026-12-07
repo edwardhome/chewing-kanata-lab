@@ -1,0 +1,34 @@
+test_64_candidate_limit_prevents_opening_extra_dialog (__main__.LetterVariantsUITests.test_64_candidate_limit_prevents_opening_extra_dialog) ... ok
+test_add_edit_move_remove_draft_without_disk_writes (__main__.LetterVariantsUITests.test_add_edit_move_remove_draft_without_disk_writes) ... ok
+test_candidate_dialog_cancel_preserves_draft (__main__.LetterVariantsUITests.test_candidate_dialog_cancel_preserves_draft) ... ok
+test_dirty_letter_draft_prevents_close_without_confirmation (__main__.LetterVariantsUITests.test_dirty_letter_draft_prevents_close_without_confirmation) ... 
+(test_letter_variants_ui.py:334968): Gtk-WARNING **: 05:23:57.129: Could not load a pixbuf from /org/gtk/libgtk/theme/Adwaita/assets/check-symbolic.svg.
+This may indicate that pixbuf loaders or the mime database could not be found.
+ok
+test_enabled_is_draft_until_dedicated_save (__main__.LetterVariantsUITests.test_enabled_is_draft_until_dedicated_save) ... ok
+test_engineering_shortcut_opens_letter_page (__main__.LetterVariantsUITests.test_engineering_shortcut_opens_letter_page) ... ok
+test_export_preview_preserves_destination_until_confirm (__main__.LetterVariantsUITests.test_export_preview_preserves_destination_until_confirm) ... ok
+test_first_last_move_boundaries_and_empty_letter (__main__.LetterVariantsUITests.test_first_last_move_boundaries_and_empty_letter) ... ok
+test_global_apply_does_not_save_letter_draft (__main__.LetterVariantsUITests.test_global_apply_does_not_save_letter_draft) ... ok
+test_import_preview_cancel_and_confirm_are_not_save (__main__.LetterVariantsUITests.test_import_preview_cancel_and_confirm_are_not_save) ... ok
+test_invalid_and_duplicate_candidate_leave_draft_unchanged (__main__.LetterVariantsUITests.test_invalid_and_duplicate_candidate_leave_draft_unchanged) ... ok
+test_invalid_file_is_page_error_and_global_settings_still_work (__main__.LetterVariantsUITests.test_invalid_file_is_page_error_and_global_settings_still_work) ... ok
+test_invalid_file_repair_requires_reset_confirm_and_save (__main__.LetterVariantsUITests.test_invalid_file_repair_requires_reset_confirm_and_save) ... ok
+test_invalid_import_preserves_draft (__main__.LetterVariantsUITests.test_invalid_import_preserves_draft) ... ok
+test_original_row_is_not_editable_removable_or_movable (__main__.LetterVariantsUITests.test_original_row_is_not_editable_removable_or_movable) ... ok
+test_page_app_index_and_all_26_letter_choices (__main__.LetterVariantsUITests.test_page_app_index_and_all_26_letter_choices) ... ok
+test_private_screenshot_controls_and_unicode_are_visible (__main__.LetterVariantsUITests.test_private_screenshot_controls_and_unicode_are_visible) ... ok
+test_reload_cancel_retains_draft_then_confirm_restores_file (__main__.LetterVariantsUITests.test_reload_cancel_retains_draft_then_confirm_restores_file) ... ok
+test_reload_failure_reports_saved_file_and_clean_revision (__main__.LetterVariantsUITests.test_reload_failure_reports_saved_file_and_clean_revision) ... ok
+test_reset_all_restores_default_draft_only (__main__.LetterVariantsUITests.test_reset_all_restores_default_draft_only) ... ok
+test_reset_one_letter_preserves_other_letters_and_enabled (__main__.LetterVariantsUITests.test_reset_one_letter_preserves_other_letters_and_enabled) ... ok
+test_save_conflict_preserves_external_file_and_draft (__main__.LetterVariantsUITests.test_save_conflict_preserves_external_file_and_draft) ... ok
+test_save_persists_order_and_reopening_restores_it (__main__.LetterVariantsUITests.test_save_persists_order_and_reopening_restores_it) ... ok
+test_switch_letter_retains_each_independent_order (__main__.LetterVariantsUITests.test_switch_letter_retains_each_independent_order) ... ok
+test_symlink_error_blocks_reset_and_save_without_app_crash (__main__.LetterVariantsUITests.test_symlink_error_blocks_reset_and_save_without_app_crash) ... ok
+test_unicode_names_distinguish_similar_shapes (__main__.LetterVariantsUITests.test_unicode_names_distinguish_similar_shapes) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 2.143s
+
+OK

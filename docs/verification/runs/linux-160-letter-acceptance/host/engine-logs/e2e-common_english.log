@@ -1,0 +1,8 @@
+PASS: original remains first and Enter never auto-expands
+PASS: explicit Tab candidate plus Enter commits common word
+PASS: edit resets selection and Escape cancels without commit
+PASS: focus visit does not replay common completion
+PASS: direct English stays direct with no new composition
+PASS: disabled lexicon reload clears common-English candidates
+PASS: engineering toggle is effective and empty/deleted user files clear stale candidates
+PASS: 7 common-English addon E2E cases

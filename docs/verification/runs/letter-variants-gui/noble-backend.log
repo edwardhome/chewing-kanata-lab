@@ -1,0 +1,31 @@
+test_all_unicode_whitespace_rejected (__main__.LetterVariantsTests.test_all_unicode_whitespace_rejected) ... ok
+test_bundled_defaults_have_all_letters_and_expected_candidates (__main__.LetterVariantsTests.test_bundled_defaults_have_all_letters_and_expected_candidates) ... ok
+test_candidate_length_scalar_and_utf8_limits (__main__.LetterVariantsTests.test_candidate_length_scalar_and_utf8_limits) ... ok
+test_concurrent_edit_is_preserved (__main__.LetterVariantsTests.test_concurrent_edit_is_preserved) ... ok
+test_control_surrogate_bidi_and_zero_width_rejected (__main__.LetterVariantsTests.test_control_surrogate_bidi_and_zero_width_rejected) ... ok
+test_disabled_table_keeps_only_original (__main__.LetterVariantsTests.test_disabled_table_keeps_only_original) ... ok
+test_duplicate_candidates_rejected_but_case_distinct_allowed (__main__.LetterVariantsTests.test_duplicate_candidates_rejected_but_case_distinct_allowed) ... ok
+test_duplicate_json_keys_rejected (__main__.LetterVariantsTests.test_duplicate_json_keys_rejected) ... ok
+test_exact_26_lowercase_keys (__main__.LetterVariantsTests.test_exact_26_lowercase_keys) ... ok
+test_exact_top_level_fields (__main__.LetterVariantsTests.test_exact_top_level_fields) ... ok
+test_explicit_empty_and_disabled_override_defaults (__main__.LetterVariantsTests.test_explicit_empty_and_disabled_override_defaults) ... ok
+test_explicit_repair_keeps_invalid_original_backup (__main__.LetterVariantsTests.test_explicit_repair_keeps_invalid_original_backup) ... ok
+test_invalid_utf8_nonfinite_and_malformed_json (__main__.LetterVariantsTests.test_invalid_utf8_nonfinite_and_malformed_json) ... ok
+test_invalid_write_creates_no_file_or_backup (__main__.LetterVariantsTests.test_invalid_write_creates_no_file_or_backup) ... ok
+test_malformed_file_returns_error_without_overwrite (__main__.LetterVariantsTests.test_malformed_file_returns_error_without_overwrite) ... ok
+test_missing_file_loads_defaults_without_writing (__main__.LetterVariantsTests.test_missing_file_loads_defaults_without_writing) ... ok
+test_original_is_first_and_deduplicated_for_both_cases (__main__.LetterVariantsTests.test_original_is_first_and_deduplicated_for_both_cases) ... ok
+test_oversized_input_and_encoded_output_rejected (__main__.LetterVariantsTests.test_oversized_input_and_encoded_output_rejected) ... ok
+test_replace_does_not_mutate_source_and_preserves_other_letters (__main__.LetterVariantsTests.test_replace_does_not_mutate_source_and_preserves_other_letters) ... ok
+test_roundtrip_preserves_exact_order_case_and_unicode (__main__.LetterVariantsTests.test_roundtrip_preserves_exact_order_case_and_unicode) ... ok
+test_save_preserves_exact_prior_bytes (__main__.LetterVariantsTests.test_save_preserves_exact_prior_bytes) ... ok
+test_symlink_and_directory_are_not_replaced (__main__.LetterVariantsTests.test_symlink_and_directory_are_not_replaced) ... ok
+test_unicode_descriptions_distinguish_lookalikes (__main__.LetterVariantsTests.test_unicode_descriptions_distinguish_lookalikes) ... ok
+test_version_and_enabled_types_are_exact (__main__.LetterVariantsTests.test_version_and_enabled_types_are_exact) ... ok
+test_wrong_candidate_array_and_item_types (__main__.LetterVariantsTests.test_wrong_candidate_array_and_item_types) ... ok
+test_zero_to_64_candidates_and_no_65th (__main__.LetterVariantsTests.test_zero_to_64_candidates_and_no_65th) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.017s
+
+OK

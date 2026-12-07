@@ -1,0 +1,31 @@
+I2026-12-07 13:27:18.506169 instance.cpp:1420] Override Enabled Addons: {chttrans, keyboard, ai-chewing}
+I2026-12-07 13:27:18.508357 instance.cpp:1421] Override Disabled Addons: {all}
+I2026-12-07 13:27:18.509047 addonmanager.cpp:204] Loaded addon keyboard
+I2026-12-07 13:27:18.509276 inputmethodmanager.cpp:210] Found 1 input method(s) in addon keyboard
+I2026-12-07 13:27:18.517567 addonmanager.cpp:204] Loaded addon ai-chewing
+I2026-12-07 13:27:18.517844 addonmanager.cpp:204] Loaded addon chttrans
+PASS 1 custom text dispatches exact string
+PASS 2 text shortcut commits completed original before appended text
+PASS 3 unfinished phonetic reading blocks text shortcut without discarding original
+PASS 4 sensitive context bypasses shortcuts
+PASS 5 modifier matching is exact
+PASS 6 key release does not duplicate shortcut
+PASS 7 custom keyboard shortcut toggles Hsu and standard
+PASS 8 default Ctrl F12 invokes real chttrans addon twice
+PASS 9 all six physical layouts ignore misleading keysym
+PASS 10 zero keycode safely keeps original keysym
+PASS 11 unknown frontend does not assume XKB physical code
+PASS 12 physical F tap restores mapped English character exactly once
+PASS 13 Shift F retains explicit uppercase F priority
+PASS 14 English simulation does not remap Chinese phonetics
+PASS 15 Ctrl Delete forgets exact phrase-reading pair; preserves homograph, phonetics and composition length
+PASS 16 Ctrl Delete without candidate cannot remove user data
+PASS 17 forget maps candidate span at nonzero native cursor
+PASS 18 forward choice removes exact selected reading without rearward adjustment
+PASS 19 mixed symbol buffer safely rejects ambiguous phone index with visible error
+PASS 20 framework reset discards open native candidates and all old composition
+PASS 21 simulated English retains F layer and does not replay mapped tap after use
+TOTAL 21 shortcut/layout pipeline cases
+I2026-12-07 13:27:18.858234 addonmanager.cpp:306] Unloading addon chttrans
+I2026-12-07 13:27:18.858257 addonmanager.cpp:306] Unloading addon ai-chewing
+I2026-12-07 13:27:18.863000 addonmanager.cpp:306] Unloading addon keyboard

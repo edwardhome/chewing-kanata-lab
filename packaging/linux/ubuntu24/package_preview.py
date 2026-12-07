@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 from prepare_resources import copy_resources
 import tarfile
 
-VERSION = '1.5.2-dev.ubuntu.1'
+VERSION = '1.6.0-dev.ubuntu.1'
 repo = Path(__file__).resolve().parents[3]
 if len(sys.argv) != 4:
     raise SystemExit('Usage: package_preview.sh <build-dir> <generated-source-dir> <new-output-dir>')

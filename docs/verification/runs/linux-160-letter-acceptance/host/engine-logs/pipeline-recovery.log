@@ -1,0 +1,27 @@
+I2026-12-07 13:27:18.869333 instance.cpp:1420] Override Enabled Addons: {keyboard, ai-chewing}
+I2026-12-07 13:27:18.871019 instance.cpp:1421] Override Disabled Addons: {all}
+I2026-12-07 13:27:18.871721 addonmanager.cpp:204] Loaded addon keyboard
+I2026-12-07 13:27:18.871952 inputmethodmanager.cpp:210] Found 1 input method(s) in addon keyboard
+I2026-12-07 13:27:18.880563 addonmanager.cpp:204] Loaded addon ai-chewing
+PASS 1 fresh explicit request restores internal Chinese on next safe key
+PASS 2 successful request is consumed exactly once
+PASS 3 a new request identity may restore again
+PASS 4 expired token stays consumed even if its timestamp is rewritten
+PASS 5 future request is rejected
+PASS 6 unfocused request waits for focused context
+PASS 7 sensitive context defers without consuming request
+PASS 8 held Ctrl defers until modifiers are released
+PASS 9 modifier key itself cannot prematurely consume recovery
+PASS 10 held F and owned release defer recovery
+PASS 11 Chinese composition is preserved and request remains pending
+PASS 12 incomplete Bopomofo reading is never discarded
+PASS 13 ASCII marked text is preserved and request stays pending
+PASS 14 Caps-locked English defers until the observed LED selects Chinese
+PASS 15 recovery retains layout, shape, same dictionary handle and synthetic learned phrase
+PASS 16 terminal APP English default cannot undo recovery within the same visit
+PASS 17 a genuinely new terminal visit still uses its configured default
+PASS 18 malformed and oversized requests fail closed
+PASS 19 linked request files are preserved and ignored
+TOTAL 19 recovery cases
+I2026-12-07 13:27:19.082690 addonmanager.cpp:306] Unloading addon ai-chewing
+I2026-12-07 13:27:19.087334 addonmanager.cpp:306] Unloading addon keyboard

@@ -1,0 +1,18 @@
+{
+  "sha256": "b21bc4237c13ae90ec9552be47a5aa352668fa689c9f202786538be02707bece",
+  "source": "/home/defu/Documents/project/ckai-ubuntu24-build/work/linux-letter-gui-verify/dbus-host/home/config/ai-chewing/letter-variants.json",
+  "enabled": true,
+  "A": [
+    "A",
+    "Å",
+    "α",
+    "a",
+    "Æx"
+  ],
+  "L": [
+    "L",
+    "Λ",
+    "λ",
+    "l"
+  ]
+}

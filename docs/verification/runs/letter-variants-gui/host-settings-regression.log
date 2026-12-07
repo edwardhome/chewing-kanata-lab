@@ -1,0 +1,109 @@
+test_app_alias_conflict_is_visible_without_implicit_rewrite (__main__.SettingsUITests.test_app_alias_conflict_is_visible_without_implicit_rewrite) ... ok
+test_app_binary_edit_saves_desktop_alias_together (__main__.SettingsUITests.test_app_binary_edit_saves_desktop_alias_together) ... ok
+test_app_page_toggle_shares_native_setting (__main__.SettingsUITests.test_app_page_toggle_shares_native_setting) ... ok
+test_app_picker_cancel_preserves_document_and_excludes_services (__main__.SettingsUITests.test_app_picker_cancel_preserves_document_and_excludes_services) ... ok
+test_app_remove_removes_whole_identity_group (__main__.SettingsUITests.test_app_remove_removes_whole_identity_group) ... ok
+test_app_toggle_respects_caps_priority (__main__.SettingsUITests.test_app_toggle_respects_caps_priority) ... ok
+test_backend_normalization_is_read_back (__main__.SettingsUITests.test_backend_normalization_is_read_back) ... ok
+test_default_app_list_and_add (__main__.SettingsUITests.test_default_app_list_and_add) ... ok
+test_engineering_batch_text_edit_requires_preview_before_replacement (__main__.SettingsUITests.test_engineering_batch_text_edit_requires_preview_before_replacement) ... ok
+test_engineering_dialog_add_edit_and_alias_persistence (__main__.SettingsUITests.test_engineering_dialog_add_edit_and_alias_persistence) ... ok
+test_engineering_explicit_load_and_save (__main__.SettingsUITests.test_engineering_explicit_load_and_save) ... ok
+test_engineering_export_three_formats_preserves_unsaved_state (__main__.SettingsUITests.test_engineering_export_three_formats_preserves_unsaved_state) ... ok
+test_engineering_import_conflict_keeps_local_explicitly (__main__.SettingsUITests.test_engineering_import_conflict_keeps_local_explicitly) ... ok
+test_engineering_import_preview_cancel_accept_then_save (__main__.SettingsUITests.test_engineering_import_preview_cancel_accept_then_save) ... ok
+test_engineering_invalid_alias_and_cancel_preserve_draft (__main__.SettingsUITests.test_engineering_invalid_alias_and_cancel_preserve_draft) ... ok
+test_engineering_legacy_metadata_backup_and_edit_preserved (__main__.SettingsUITests.test_engineering_legacy_metadata_backup_and_edit_preserved) ... ok
+test_engineering_preview_displays_rows_and_conflicts (__main__.SettingsUITests.test_engineering_preview_displays_rows_and_conflicts) ... ok
+test_engineering_reload_cancel_and_external_revision_protect_data (__main__.SettingsUITests.test_engineering_reload_cancel_and_external_revision_protect_data) ... ok
+test_engineering_template_download_and_invalid_import_no_mutation (__main__.SettingsUITests.test_engineering_template_download_and_invalid_import_no_mutation) ... ok
+test_f_edit_save_and_default_restore (__main__.SettingsUITests.test_f_edit_save_and_default_restore) ... ok
+test_f_invalid_output_prevents_apply (__main__.SettingsUITests.test_f_invalid_output_prevents_apply) ... ok
+test_failed_native_save_rolls_back_all_files (__main__.SettingsUITests.test_failed_native_save_rolls_back_all_files) ... ok
+test_files_picker_search_and_save (__main__.SettingsUITests.test_files_picker_search_and_save) ... ok
+test_invalid_engineering_reload_does_not_advance_revision (__main__.SettingsUITests.test_invalid_engineering_reload_does_not_advance_revision) ... ok
+test_managed_full_preview_relation_count_cancel_discards (__main__.SettingsUITests.test_managed_full_preview_relation_count_cancel_discards) ... ok
+test_managed_import_selection_and_replace_reaches_preview (__main__.SettingsUITests.test_managed_import_selection_and_replace_reaches_preview) ... /usr/lib/python3.14/pathlib/__init__.py:204: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7ec6c086ef20>
+  self._str_normcase_cached = str(self)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.14/pathlib/__init__.py:204: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7ec6c086f2e0>
+  self._str_normcase_cached = str(self)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.14/pathlib/__init__.py:204: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7ec6c086f1f0>
+  self._str_normcase_cached = str(self)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.14/pathlib/__init__.py:204: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7ec6c086f6a0>
+  self._str_normcase_cached = str(self)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_managed_page_uses_independent_store (__main__.SettingsUITests.test_managed_page_uses_independent_store) ... /usr/lib/python3.14/configparser.py:577: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7ec6c086e5c0>
+  return super().__new__(cls, val)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.14/configparser.py:577: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7ec6c086c130>
+  return super().__new__(cls, val)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.14/configparser.py:577: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7ec6c086e890>
+  return super().__new__(cls, val)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.14/configparser.py:577: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7ec6c086c400>
+  return super().__new__(cls, val)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.14/configparser.py:577: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7ec6c086c310>
+  return super().__new__(cls, val)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_managed_replace_confirmation_removes_unselected_and_keeps_backup (__main__.SettingsUITests.test_managed_replace_confirmation_removes_unselected_and_keeps_backup) ... ok
+test_managed_selection_dialog_returns_checked_rows_and_replace (__main__.SettingsUITests.test_managed_selection_dialog_returns_checked_rows_and_replace) ... /usr/lib/python3.14/configparser.py:577: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7ec6c086c6d0>
+  return super().__new__(cls, val)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.14/configparser.py:577: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7ec6c086c7c0>
+  return super().__new__(cls, val)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.14/configparser.py:577: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7ec6c086cc70>
+  return super().__new__(cls, val)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.14/configparser.py:577: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7ec6c086c5e0>
+  return super().__new__(cls, val)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_managed_stale_delete_keeps_newer_annotation (__main__.SettingsUITests.test_managed_stale_delete_keeps_newer_annotation) ... /usr/lib/python3.14/configparser.py:577: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7ec6c086d7b0>
+  return super().__new__(cls, val)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.14/configparser.py:577: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7ec6c086d4e0>
+  return super().__new__(cls, val)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_managed_type_filter_pagination_and_relation_summary (__main__.SettingsUITests.test_managed_type_filter_pagination_and_relation_summary) ... ok
+test_native_concurrent_change_prevents_writes (__main__.SettingsUITests.test_native_concurrent_change_prevents_writes) ... /usr/lib/python3.14/configparser.py:577: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7ec6c086d120>
+  return super().__new__(cls, val)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.14/configparser.py:577: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7ec6c086d210>
+  return super().__new__(cls, val)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_native_form_and_keyboard (__main__.SettingsUITests.test_native_form_and_keyboard) ... ok
+test_recovery_is_request_not_completion_or_reload (__main__.SettingsUITests.test_recovery_is_request_not_completion_or_reload) ... ok
+test_render_keyboard (__main__.SettingsUITests.test_render_keyboard) ... /usr/lib/python3/dist-packages/gi/events.py:803: DeprecationWarning: 'asyncio.AbstractEventLoopPolicy' is deprecated and slated for removal in Python 3.16
+  AbstractEventLoopPolicy = getattr(asyncio, "AbstractEventLoopPolicy", object)
+/usr/lib/python3/dist-packages/gi/events.py:890: DeprecationWarning: 'asyncio.get_event_loop_policy' is deprecated and slated for removal in Python 3.16
+  if not isinstance(_get_event_loop_policy(), GLibEventLoopPolicy):
+/usr/lib/python3/dist-packages/gi/events.py:890: DeprecationWarning: 'asyncio.get_event_loop_policy' is deprecated and slated for removal in Python 3.16
+  if not isinstance(_get_event_loop_policy(), GLibEventLoopPolicy):
+/usr/lib/python3/dist-packages/gi/events.py:890: DeprecationWarning: 'asyncio.get_event_loop_policy' is deprecated and slated for removal in Python 3.16
+  if not isinstance(_get_event_loop_policy(), GLibEventLoopPolicy):
+ok
+test_simplified_explicit_load_dirty_and_independent_apply (__main__.SettingsUITests.test_simplified_explicit_load_dirty_and_independent_apply) ... /usr/lib/python3.14/configparser.py:577: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7ec6d82fea70>
+  return super().__new__(cls, val)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.14/configparser.py:577: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7ec6d82ff880>
+  return super().__new__(cls, val)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_simplified_external_conflict_preserves_draft (__main__.SettingsUITests.test_simplified_external_conflict_preserves_draft) ... ok
+test_terminal_picker_search_and_confirm (__main__.SettingsUITests.test_terminal_picker_search_and_confirm) ... ok
+test_update_status_and_official_download_link (__main__.SettingsUITests.test_update_status_and_official_download_link) ... ok
+
+----------------------------------------------------------------------
+Ran 39 tests in 2.593s
+
+OK

@@ -1,0 +1,10 @@
+{
+  "verified_at": "2026-12-07T13:28:24+08:00",
+  "version": "1.6.0-dev.ubuntu.1",
+  "base": "8ad77ec",
+  "upstream": "918156ad0157da66a8fd1afff5fbcad40e38a85b",
+  "module_sha256": "ede3cddbc9ed900668172763c794425ca709c87c8d6bada0bf36a1225d11e42f",
+  "letters": 26,
+  "configured_candidates": 283,
+  "engine_suites_per_environment": 34
+}

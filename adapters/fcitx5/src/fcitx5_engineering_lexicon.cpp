@@ -38,7 +38,7 @@ bool startsWithCaseInsensitive(const std::string &haystack, const std::string &n
 }
 
 // Count complete printable Unicode scalars; layer insertion must not corrupt UTF-8.
-std::optional<size_t> printableScalarCount(const std::string &text) {
+std::optional<size_t> printableScalarCount(const std::string &text, bool letterVariant = false) {
     size_t count = 0;
     for (size_t i = 0; i < text.size();) {
         const auto lead = static_cast<unsigned char>(text[i]);
@@ -57,6 +57,14 @@ std::optional<size_t> printableScalarCount(const std::string &text) {
         }
         if (code < minimum || code > 0x10FFFF || (code >= 0xD800 && code <= 0xDFFF) ||
             code < 0x20 || (code >= 0x7F && code <= 0x9F)) return std::nullopt;
+        if (letterVariant &&
+            (code == 0x20 || code == 0xA0 || code == 0x1680 ||
+             (code >= 0x2000 && code <= 0x200F) ||
+             (code >= 0x2028 && code <= 0x202F) || code == 0x205F ||
+             (code >= 0x2060 && code <= 0x206F) || code == 0x3000 ||
+             code == 0xAD || code == 0x61C || code == 0xFEFF)) {
+            return std::nullopt;
+        }
         i += width; ++count;
     }
     return count;
@@ -338,6 +346,75 @@ void EngineeringLexicon::clearUserTerms() {
     userTerms_.clear();
 }
 
+bool EngineeringLexicon::loadLetterVariantsFromJson(const std::string &json) {
+    letterVariantsEnabled_ = false;
+    for (auto &row : letterVariants_) row.clear();
+    const auto root = parseJson(json, 65536, true);
+    if (!root || !root->isObject() || root->asObject()->size() != 3) return false;
+    const auto *version = root->get("version");
+    const auto *enabled = root->get("enabled");
+    const auto *letters = root->get("letters");
+    if (!version || !version->isInt() || version->asInt() != 1 ||
+        !enabled || !enabled->isBool() || !letters || !letters->isObject() ||
+        letters->asObject()->size() != 26) return false;
+    std::array<std::vector<std::string>, 26> table;
+    for (size_t index = 0; index < table.size(); ++index) {
+        const auto *values = letters->get(std::string(1, static_cast<char>('a' + index)));
+        if (!values || !values->isArray() || values->asArray()->size() > 64) return false;
+        std::unordered_set<std::string> seen;
+        for (const auto &value : *values->asArray()) {
+            if (!value.isString()) return false;
+            const auto &text = *value.asString();
+            if (text.empty() || text.size() > 32) return false;
+            const auto count = printableScalarCount(text, true);
+            if (!count || *count > 8 || !seen.insert(text).second) return false;
+            table[index].push_back(text);
+        }
+    }
+    letterVariants_ = std::move(table);
+    letterVariantsEnabled_ = *enabled->asBool();
+    return true;
+}
+
+bool EngineeringLexicon::loadLetterVariants(const std::string &defaultPath,
+                                            const std::string &userPath) {
+    letterVariantsEnabled_ = false;
+    for (auto &row : letterVariants_) row.clear();
+    std::error_code error;
+    auto status = std::filesystem::symlink_status(userPath, error);
+    // Only an absent user file permits packaged defaults. Preserve broken
+    // symlinks, directories, unreadable and invalid files by disabling variants.
+    const bool absent = status.type() == std::filesystem::file_type::not_found;
+    if (error && error != std::errc::no_such_file_or_directory) return false;
+    const auto path = absent ? defaultPath : userPath;
+    error.clear();
+    status = std::filesystem::symlink_status(path, error);
+    if (error || !std::filesystem::is_regular_file(status)) return false;
+    std::ifstream file(path, std::ios::binary | std::ios::ate);
+    if (!file || file.tellg() < 0 || file.tellg() > 65536) return false;
+    std::string json(static_cast<size_t>(file.tellg()), '\0');
+    file.seekg(0);
+    if (!file.read(json.data(), static_cast<std::streamsize>(json.size()))) return false;
+    return loadLetterVariantsFromJson(json);
+}
+
+std::optional<std::vector<std::string>> EngineeringLexicon::singleLetterVariants(
+    const std::string &raw) const {
+    if (raw.size() != 1 ||
+        !((raw[0] >= 'A' && raw[0] <= 'Z') || (raw[0] >= 'a' && raw[0] <= 'z'))) {
+        return std::nullopt;
+    }
+    if (!englishAndEngineeringEnabled_ || !letterVariantsEnabled_) {
+        return std::vector<std::string>{};
+    }
+    const auto lower = raw[0] >= 'A' && raw[0] <= 'Z' ? raw[0] + ('a' - 'A') : raw[0];
+    std::vector<std::string> result;
+    for (const auto &candidate : letterVariants_[lower - 'a']) {
+        if (candidate != raw) result.push_back(candidate);
+    }
+    return result;
+}
+
 std::vector<std::string> EngineeringLexicon::completions(const std::string &prefix,
                                                          size_t maxResults) const {
     if (prefix.empty() || maxResults == 0) {
@@ -469,7 +546,9 @@ void ASCIIComposition::rebuildCandidates(const EngineeringLexicon &lexicon) {
     }
     candidates_.push_back(raw_);
     if (cursor_ == raw_.size()) {
-        for (const auto &c : lexicon.completions(raw_)) {
+        const auto variants = lexicon.singleLetterVariants(raw_);
+        const auto choices = variants ? *variants : lexicon.completions(raw_);
+        for (const auto &c : choices) {
             if (std::find(candidates_.begin(), candidates_.end(), c) == candidates_.end()) {
                 candidates_.push_back(c);
             }
