@@ -1,0 +1,10 @@
+{
+  "version": "1.5.2-dev.ubuntu.1",
+  "source_commit": "3c6a0bdcd738306ac52aaefd71be68a1e7065cb9",
+  "archive": "/home/defu/Documents/project/releases/AI-Chewing/1.5.2-dev.ubuntu.1/AI-Chewing-Ubuntu24.04-amd64-1.5.2-dev.ubuntu.1.tar.gz",
+  "size": 715750,
+  "sha256": "b88a29141194b3f6cfc5f2f8781881ca018eb38546fddb80aaea7f56d559f5fd",
+  "manifest_files": 61,
+  "corresponding_source_files": 47,
+  "module_sha256": "db31d79ec0492ddc38dce2b1373c636b5d57b59f571def2fbb9f2ca44c306434"
+}

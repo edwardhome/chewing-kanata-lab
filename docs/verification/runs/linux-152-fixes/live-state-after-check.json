@@ -1,0 +1,30 @@
+{
+  ".local/share/fcitx5/addon/ai-chewing.conf": {
+    "exists": true,
+    "sha256": "7d3b24057b33dd80483c8ef7617ea23f4afea7dbffdf46f0babdc7e92fef3e7d"
+  },
+  ".local/share/fcitx5/inputmethod/ai-chewing.conf": {
+    "exists": true,
+    "sha256": "134880a89d660a12fe1ab6f1eb406a369c660731e4186f6a77f22ba35ab48baa"
+  },
+  ".local/share/applications/ai-chewing-settings.desktop": {
+    "exists": true,
+    "sha256": "ce79a3b34f9fe253244144b3ae75ab0a0ba9e27808c57fe0df7770d60a25c372"
+  },
+  ".config/fcitx5/profile": {
+    "exists": true,
+    "sha256": "cd146d017e9a17f07d5abb54c1251f25024cd52f797c565bf3a3aed4bc94a6de"
+  },
+  ".config/fcitx5/conf/ai-chewing.conf": {
+    "exists": true,
+    "sha256": "77975ff86b3c3d298e8227700f8f1715ff7118c729f206bf9b037230b4a40c07"
+  },
+  ".config/ai-chewing/app-rules.json": {
+    "exists": false,
+    "sha256": null
+  },
+  "fcitx_pid": 121718,
+  "loaded_ai_modules": [
+    "/home/defu/.local/share/ai-chewing/previews/1.5.0/libai-chewing.so"
+  ]
+}

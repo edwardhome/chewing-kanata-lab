@@ -1,0 +1,5 @@
+面板預計處理：保留既有相容 Kimpanel 並啟用。（此檢查未執行）
+目前註冊版本：1.5.0
+可直接升級 1.5.0 → 1.5.2-dev.ubuntu.1；舊版程式、設定與詞庫保留。
+Package and GTK dependencies verified. No installed files were changed.
+此檢查不代表目前已啟用；安裝並重新啟動 Fcitx5 後，請選擇 AI新酷音（Ubuntu）。

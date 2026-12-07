@@ -1,0 +1,57 @@
+test_absolute_loader_path (__main__.InstallerTests.test_absolute_loader_path) ... ok
+test_check_is_read_only (__main__.InstallerTests.test_check_is_read_only) ... ok
+test_check_missing_gtk_is_actionable_and_read_only (__main__.InstallerTests.test_check_missing_gtk_is_actionable_and_read_only) ... ok
+test_check_preserves_existing_installation (__main__.InstallerTests.test_check_preserves_existing_installation) ... ok
+test_check_previous_release_reports_upgrade_without_changes (__main__.InstallerTests.test_check_previous_release_reports_upgrade_without_changes) ... ok
+test_check_rejects_corruption_without_writes (__main__.InstallerTests.test_check_rejects_corruption_without_writes) ... ok
+test_dangling_registration_symlink_rejected (__main__.InstallerTests.test_dangling_registration_symlink_rejected) ... ok
+test_dangling_target_library_symlink_rejected (__main__.InstallerTests.test_dangling_target_library_symlink_rejected) ... ok
+test_duplicate_manifest_entry_rejected (__main__.InstallerTests.test_duplicate_manifest_entry_rejected) ... ok
+test_empty_manifest_rejected (__main__.InstallerTests.test_empty_manifest_rejected) ... ok
+test_existing_panel_preserved_by_install_and_remove (__main__.InstallerTests.test_existing_panel_preserved_by_install_and_remove) ... ok
+test_explicit_skip_panel (__main__.InstallerTests.test_explicit_skip_panel) ... ok
+test_feature_resources_installed_and_private_terms_preserved (__main__.InstallerTests.test_feature_resources_installed_and_private_terms_preserved) ... ok
+test_gnome46_selects_compatible_panel (__main__.InstallerTests.test_gnome46_selects_compatible_panel) ... ok
+test_gnome50_install_includes_panel (__main__.InstallerTests.test_gnome50_install_includes_panel) ... ok
+test_gnome_check_never_installs_panel (__main__.InstallerTests.test_gnome_check_never_installs_panel) ... ok
+test_identical_install_is_idempotent (__main__.InstallerTests.test_identical_install_is_idempotent) ... ok
+test_incompatible_panel_refused_before_ime_registration (__main__.InstallerTests.test_incompatible_panel_refused_before_ime_registration) ... ok
+test_isolated_install (__main__.InstallerTests.test_isolated_install) ... ok
+test_legacy_development_release_3_upgrades (__main__.InstallerTests.test_legacy_development_release_3_upgrades) ... ok
+test_legacy_development_release_4_upgrades (__main__.InstallerTests.test_legacy_development_release_4_upgrades) ... ok
+test_linked_resource_rejected (__main__.InstallerTests.test_linked_resource_rejected) ... ok
+test_missing_manifest_entry_rejected (__main__.InstallerTests.test_missing_manifest_entry_rejected) ... ok
+test_missing_previous_payload_is_preserved (__main__.InstallerTests.test_missing_previous_payload_is_preserved) ... ok
+test_missing_resource_manifest_entry_rejected (__main__.InstallerTests.test_missing_resource_manifest_entry_rejected) ... ok
+test_mixed_registration_versions_are_preserved (__main__.InstallerTests.test_mixed_registration_versions_are_preserved) ... ok
+test_modified_managed_registration_is_preserved (__main__.InstallerTests.test_modified_managed_registration_is_preserved) ... ok
+test_modified_previous_payload_is_preserved (__main__.InstallerTests.test_modified_previous_payload_is_preserved) ... ok
+test_newer_version_is_not_downgraded (__main__.InstallerTests.test_newer_version_is_not_downgraded) ... ok
+test_package_copy_failure_leaves_no_partial_version (__main__.InstallerTests.test_package_copy_failure_leaves_no_partial_version) ... ok
+test_panel_failure_during_upgrade_keeps_old_registration (__main__.InstallerTests.test_panel_failure_during_upgrade_keeps_old_registration) ... ok
+test_panel_failure_retry_retains_dictionary (__main__.InstallerTests.test_panel_failure_retry_retains_dictionary) ... ok
+test_panel_mode_preserves_existing_ime_registration (__main__.InstallerTests.test_panel_mode_preserves_existing_ime_registration) ... ok
+test_partial_known_registration_can_be_completed (__main__.InstallerTests.test_partial_known_registration_can_be_completed) ... ok
+test_previous_panel_release_151_upgrades (__main__.InstallerTests.test_previous_panel_release_151_upgrades) ... ok
+test_previous_release_upgrades_with_exact_backup_and_preserved_data (__main__.InstallerTests.test_previous_release_upgrades_with_exact_backup_and_preserved_data) ... ok
+test_remove_preflights_both_registrations (__main__.InstallerTests.test_remove_preflights_both_registrations) ... ok
+test_remove_preserves_dictionary_settings_and_binary (__main__.InstallerTests.test_remove_preserves_dictionary_settings_and_binary) ... ok
+test_required_resources_cannot_be_omitted_even_with_matching_manifest (__main__.InstallerTests.test_required_resources_cannot_be_omitted_even_with_matching_manifest) ... ok
+test_rollback_preserves_a_concurrent_external_change (__main__.InstallerTests.test_rollback_preserves_a_concurrent_external_change) ... ok
+test_same_numeric_stable_release_is_not_downgraded_to_preview (__main__.InstallerTests.test_same_numeric_stable_release_is_not_downgraded_to_preview) ... ok
+test_same_version_changed_payload_is_preserved (__main__.InstallerTests.test_same_version_changed_payload_is_preserved) ... ok
+test_settings_launcher_install_and_remove (__main__.InstallerTests.test_settings_launcher_install_and_remove) ... ok
+test_symlinked_registration_parent_is_preserved (__main__.InstallerTests.test_symlinked_registration_parent_is_preserved) ... ok
+test_tampered_digest_rejected (__main__.InstallerTests.test_tampered_digest_rejected) ... ok
+test_tampered_payload_rejected (__main__.InstallerTests.test_tampered_payload_rejected) ... ok
+test_tampered_resource_rejected (__main__.InstallerTests.test_tampered_resource_rejected) ... ok
+test_target_library_symlink_rejected (__main__.InstallerTests.test_target_library_symlink_rejected) ... ok
+test_unmanaged_registration_preserved (__main__.InstallerTests.test_unmanaged_registration_preserved) ... ok
+test_unmanaged_settings_launcher_preserved (__main__.InstallerTests.test_unmanaged_settings_launcher_preserved) ... ok
+test_upgrade_write_failure_rolls_back_previous_registration (__main__.InstallerTests.test_upgrade_write_failure_rolls_back_previous_registration) ... ok
+test_version_directory_symlink_rejected (__main__.InstallerTests.test_version_directory_symlink_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 52 tests in 11.527s
+
+OK
