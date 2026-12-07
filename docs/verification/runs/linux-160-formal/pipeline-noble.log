@@ -1,0 +1,85 @@
+I2026-12-07 05:39:20.804053 instance.cpp:1346] Override Enabled Addons: {keyboard, ai-chewing}
+I2026-12-07 05:39:20.804315 instance.cpp:1347] Override Disabled Addons: {all}
+I2026-12-07 05:39:20.807433 addonmanager.cpp:195] Loaded addon keyboard
+I2026-12-07 05:39:20.808049 inputmethodmanager.cpp:190] Found 1 input method(s) in addon keyboard
+I2026-12-07 05:39:20.817038 addonmanager.cpp:195] Loaded addon ai-chewing
+PASS 1 packaged default leaves original uppercase until explicit selection
+PASS 2 packaged A alternatives preserve ordered a Å α and require explicit acceptance
+PASS 3 packaged L alternatives expose uppercase and lowercase lambda
+PASS 4 real key pipeline maps A to its own shared row and retains raw first
+PASS 5 real key pipeline maps a to its own shared row and retains raw first
+PASS 6 real key pipeline maps B to its own shared row and retains raw first
+PASS 7 real key pipeline maps b to its own shared row and retains raw first
+PASS 8 real key pipeline maps C to its own shared row and retains raw first
+PASS 9 real key pipeline maps c to its own shared row and retains raw first
+PASS 10 real key pipeline maps D to its own shared row and retains raw first
+PASS 11 real key pipeline maps d to its own shared row and retains raw first
+PASS 12 real key pipeline maps E to its own shared row and retains raw first
+PASS 13 real key pipeline maps e to its own shared row and retains raw first
+PASS 14 real key pipeline maps F to its own shared row and retains raw first
+PASS 15 real key pipeline maps f to its own shared row and retains raw first
+PASS 16 real key pipeline maps G to its own shared row and retains raw first
+PASS 17 real key pipeline maps g to its own shared row and retains raw first
+PASS 18 real key pipeline maps H to its own shared row and retains raw first
+PASS 19 real key pipeline maps h to its own shared row and retains raw first
+PASS 20 real key pipeline maps I to its own shared row and retains raw first
+PASS 21 real key pipeline maps i to its own shared row and retains raw first
+PASS 22 real key pipeline maps J to its own shared row and retains raw first
+PASS 23 real key pipeline maps j to its own shared row and retains raw first
+PASS 24 real key pipeline maps K to its own shared row and retains raw first
+PASS 25 real key pipeline maps k to its own shared row and retains raw first
+PASS 26 real key pipeline maps L to its own shared row and retains raw first
+PASS 27 real key pipeline maps l to its own shared row and retains raw first
+PASS 28 real key pipeline maps M to its own shared row and retains raw first
+PASS 29 real key pipeline maps m to its own shared row and retains raw first
+PASS 30 real key pipeline maps N to its own shared row and retains raw first
+PASS 31 real key pipeline maps n to its own shared row and retains raw first
+PASS 32 real key pipeline maps O to its own shared row and retains raw first
+PASS 33 real key pipeline maps o to its own shared row and retains raw first
+PASS 34 real key pipeline maps P to its own shared row and retains raw first
+PASS 35 real key pipeline maps p to its own shared row and retains raw first
+PASS 36 real key pipeline maps Q to its own shared row and retains raw first
+PASS 37 real key pipeline maps q to its own shared row and retains raw first
+PASS 38 real key pipeline maps R to its own shared row and retains raw first
+PASS 39 real key pipeline maps r to its own shared row and retains raw first
+PASS 40 real key pipeline maps S to its own shared row and retains raw first
+PASS 41 real key pipeline maps s to its own shared row and retains raw first
+PASS 42 real key pipeline maps T to its own shared row and retains raw first
+PASS 43 real key pipeline maps t to its own shared row and retains raw first
+PASS 44 real key pipeline maps U to its own shared row and retains raw first
+PASS 45 real key pipeline maps u to its own shared row and retains raw first
+PASS 46 real key pipeline maps V to its own shared row and retains raw first
+PASS 47 real key pipeline maps v to its own shared row and retains raw first
+PASS 48 real key pipeline maps W to its own shared row and retains raw first
+PASS 49 real key pipeline maps w to its own shared row and retains raw first
+PASS 50 real key pipeline maps X to its own shared row and retains raw first
+PASS 51 real key pipeline maps x to its own shared row and retains raw first
+PASS 52 real key pipeline maps Y to its own shared row and retains raw first
+PASS 53 real key pipeline maps y to its own shared row and retains raw first
+PASS 54 real key pipeline maps Z to its own shared row and retains raw first
+PASS 55 real key pipeline maps z to its own shared row and retains raw first
+PASS 56 appending resets selected alternative to original; backspace rebuilds row; Escape cancels
+PASS 57 Backspace on selected multibyte alternative deletes the original letter
+PASS 58 reset discards alternative selection before next composition
+PASS 59 focus change never transfers selected alternative to another context
+PASS 60 all 64 alternatives are selectable and current five-item page follows selection
+PASS 61 table enabled false suppresses alternatives without old one-letter completions
+PASS 62 global engineering toggle suppresses letter alternatives
+PASS 63 empty user row offers only original without merging packaged table
+PASS 64 invalid existing user file disables variants without stale table, fallback, or writes
+PASS 65 invalid existing user file disables variants without stale table, fallback, or writes
+PASS 66 invalid existing user file disables variants without stale table, fallback, or writes
+PASS 67 invalid existing user file disables variants without stale table, fallback, or writes
+PASS 68 two-plus-letter engineering completion stays on existing lexicon path
+PASS 69 Shift F appends uppercase to original prefix instead of accepting letter preview
+PASS 70 Space retains original normally and accepts an explicitly selected alternative
+PASS 71 exact GUI-saved bytes load A alternatives in saved order and accept multicharacter candidate
+PASS 72 exact GUI-saved bytes load L alternatives without merging packaged defaults
+PASS 73 real initial-letter hold timer rebuilds shared table with lowercase raw first
+PASS 74 held F uses original uppercase prefix after Greek preview
+PASS 75 held F uses original lowercase prefix after letter preview
+PASS 76 unused held F restores f once after original letter
+PASS 77 reset cancels pending F gesture without replaying original or alternative
+TOTAL 77 letter variant pipeline cases
+I2026-12-07 05:39:22.186475 addonmanager.cpp:298] Unloading addon ai-chewing
+I2026-12-07 05:39:22.187444 addonmanager.cpp:298] Unloading addon keyboard

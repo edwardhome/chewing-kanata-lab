@@ -1,0 +1,26 @@
+{
+  "version": "1.6.0",
+  "tag": "ubuntu-v1.6.0",
+  "source_commit": "d2949b1e407f8717c6d4ad456cdc37cf0dc884f5",
+  "archive": "/home/defu/Documents/project/releases/AI-Chewing/1.6.0/AI-Chewing-Ubuntu24.04-amd64-1.6.0.tar.gz",
+  "sha256": "59d4cf8a9ae854571a29c70a9becc972d56bd1d6e538ceacfc2d44fa4374db05",
+  "size_bytes": 729912,
+  "module_sha256": "ede3cddbc9ed900668172763c794425ca709c87c8d6bada0bf36a1225d11e42f",
+  "manifest_files": 65,
+  "source_files": 47,
+  "changed_payload_paths": [
+    "install-preview.py",
+    "corresponding-source.tar.gz",
+    "SHA256SUMS",
+    "README.txt",
+    "resources/VERSION",
+    "resources/BUILD_COMMIT",
+    "resources/ai_chewing_settings.py",
+    "resources/check_update.py"
+  ],
+  "final_vs_first_changed_paths": [
+    "corresponding-source.tar.gz",
+    "SHA256SUMS",
+    "resources/BUILD_COMMIT"
+  ]
+}
