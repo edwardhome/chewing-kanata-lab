@@ -1,8 +1,8 @@
-# AI新酷音 Ubuntu 1.6.0-dev.ubuntu.1
+# AI新酷音 Ubuntu 1.6.0
 
-AI新酷音 Ubuntu AMD64 1.6.0-dev.ubuntu.1
+AI新酷音 Ubuntu AMD64 1.6.0
 
-本版為 1.6.0 字母候選測試包：在 Shift 英文組字中輸入單一 A–Z 字母時，可選大小寫、變音字母與希臘字母；可在設定頁自行新增、刪除、排序及匯入／匯出。原文保持第一項，選取後才替換。APP 自動切換保留既有設定與程式，GNOME 共用 gnome-shell 輸入路徑的辨識問題依使用者要求暫緩，本版沒有修好該問題。新功能尚待使用者實體鍵盤驗收。功能以 Windows 1.5.0 的功能與設定為對照。Ubuntu 26.04 提供目前引擎支援的完整打字選項；Ubuntu 24.04 使用系統舊版 libchewing，部分鍵盤、候選頻率排序和轉換引擎選項會停用。桌面外觀、繁簡轉換與游標定位交由 Fcitx5 的對應元件處理。
+本版為 1.6.0 正式版：在 Shift 英文組字中輸入單一 A–Z 字母時，可選大小寫、變音字母與希臘字母；可在設定頁自行新增、刪除、排序及匯入／匯出。原文保持第一項，選取後才替換。APP 自動切換保留既有設定與程式，GNOME 共用 gnome-shell 輸入路徑的辨識問題依使用者要求暫緩，本版沒有修好該問題。本版經使用者授權正式發布；自動化測試與實機驗證範圍分列於下方。功能以 Windows 1.5.0 的功能與設定為對照。Ubuntu 26.04 提供目前引擎支援的完整打字選項；Ubuntu 24.04 使用系統舊版 libchewing，部分鍵盤、候選頻率排序和轉換引擎選項會停用。桌面外觀、繁簡轉換與游標定位交由 Fcitx5 的對應元件處理。
 
 沿用的 GNOME 面板設定
 - 在 Ubuntu 24.04／GNOME 46，安裝器選用官方 Kimpanel 83；Ubuntu 26.04／GNOME 50 選用官方 Kimpanel 92。
@@ -15,14 +15,14 @@ AI新酷音 Ubuntu AMD64 1.6.0-dev.ubuntu.1
 - 移除 AI新酷音會保留共用 Kimpanel。要回復原候選面板：gnome-extensions disable kimpanel@kde.org。
 
 安裝位置與入口
-程式安裝到目前使用者的 ~/.local/share/ai-chewing/previews/1.6.0-dev.ubuntu.1/。
-previews 是版本檔案存放位置。本包為獨立測試版本，舊版檔案會保留。
+程式安裝到目前使用者的 ~/.local/share/ai-chewing/previews/1.6.0/。
+previews 是沿用的版本檔案存放目錄名稱，不代表本包是測試版。1.6.0 為正式版，舊版檔案會保留。
 安裝後在應用程式選單搜尋「AI新酷音設定」，即可調整注音鍵盤、圖形 F 分層、APP 規則、快捷鍵與詞庫。也可從 Fcitx5 的 AI新酷音設定頁按「開啟完整設定（APP／F 分層／詞庫）」。
 原生打字設定存在 ~/.config/fcitx5/conf/ai-chewing.conf；F／APP／快捷鍵附加設定存在 ~/.config/ai-chewing/；私人資料存在 ~/.local/share/ai-chewing/。若自行指定 XDG 路徑，使用該路徑。
 
 安裝（由使用者操作；不要用 sudo 執行安裝器）
 1. 在下載目錄驗證：sha256sum -c SHA256SUMS.txt
-2. 解壓縮 tar.gz，進入 AI-Chewing-Ubuntu24.04-amd64-1.6.0-dev.ubuntu.1 目錄。檔名表示 Noble 相容建置，同一份程式也測試於 Ubuntu 26.04。
+2. 解壓縮 tar.gz，進入 AI-Chewing-Ubuntu24.04-amd64-1.6.0 目錄。檔名表示 Noble 相容建置，同一份程式也測試於 Ubuntu 26.04。
 3. 安裝所需系統元件：
    sudo apt install fcitx5 fcitx5-config-qt fcitx5-frontend-gtk3 fcitx5-frontend-gtk4 fcitx5-frontend-qt5 fcitx5-module-chttrans libchewing3 libchewing3-data python3 python3-gi gir1.2-gtk-3.0 fonts-noto-cjk
 4. 先檢查新包：python3 install-preview.py check
@@ -61,7 +61,7 @@ Ubuntu 24.04 原生私人詞庫使用 userphrase.sqlite；26.04 使用 userphras
 自動化測試包含實際引擎與雙版本 libchewing、隔離設定頁、D-Bus 設定與安裝器。WorkstationY 的 Ubuntu 26.04／GNOME 50／Wayland／150% 縮放已由使用者確認：啟用 Kimpanel 92 後，原本程式的選字框正常，並實測 Å、SiO₂。這是指定桌面的實測，不代表所有應用、所有螢幕縮放與 GNOME 46 均實測通過；真實 Ollama 仍為 NOT_RUN。
 候選外觀在「Fcitx 候選外觀」調整；使用 GNOME Kimpanel 時由面板控制。沒有把 Windows TSF 的視窗色彩／像素設定假裝成 Linux 可用功能。
 選字框與切換提示位置由應用、Fcitx 前端及桌面面板共同回報。本版已把指定 GNOME 版本的 Kimpanel 設定納入安裝；其他環境仍應實際確認位置。請參考 resources/CARET_SETUP.txt。
-先前 1.5.2-dev.ubuntu.1 已由使用者確認設定入口與整體操作可用，APP 自動切換仍失效。這份 1.6.0 新字母候選與設定維護尚待實機驗收；舊版實測不代表本包所有功能均通過。
+先前 1.5.2-dev.ubuntu.1 已由使用者確認設定入口與整體操作可用，APP 自動切換仍失效。本版使用與 1.6.0-dev.ubuntu.1 相同的原生引擎及字母候選邏輯；使用者已授權正式發布，但未逐項回報新功能的實體鍵盤驗證，相關項目仍列 NOT_RUN。
 安裝後優先確認：單字母 A／L 候選、編輯排序後儲存與重新開啟、接續普通英文仍保留原文，以及既有標準注音「測試」、雙 Shift、英文 F 層與選字位置。GNOME 的 APP 自動切換為已知待修項目。
 
 來源與授權

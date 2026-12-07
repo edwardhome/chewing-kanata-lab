@@ -701,7 +701,7 @@ class Preferences(Gtk.Window):
 
     def add_other_page(self):
         box = self.page('其他與更新')
-        box.pack_start(label('AI新酷音 Ubuntu 1.6.0-dev.ubuntu.1。英文補全離線運作；只有你按下檢查更新時才連線查詢 GitHub 發布資訊。'), False, False, 0)
+        box.pack_start(label('AI新酷音 Ubuntu 1.6.0。英文補全離線運作；只有你按下檢查更新時才連線查詢 GitHub 發布資訊。'), False, False, 0)
         self.update_button = button('檢查 Ubuntu 更新', self.check_updates)
         box.pack_start(self.update_button, False, False, 0)
         self.update_status = label('尚未檢查更新')

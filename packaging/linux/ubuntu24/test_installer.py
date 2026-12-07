@@ -329,6 +329,7 @@ class InstallerTests(unittest.TestCase):
         environment_key = {'1.5.0': 'AI_CHEWING_TEST_PREVIOUS_BUNDLE',
                            '1.5.1': 'AI_CHEWING_TEST_PREVIOUS_151_BUNDLE',
                            '1.5.2-dev.ubuntu.1': 'AI_CHEWING_TEST_PREVIOUS_152_BUNDLE',
+                           '1.6.0-dev.ubuntu.1': 'AI_CHEWING_TEST_PREVIOUS_160_DEV_BUNDLE',
                            '1.4.0-dev.ubuntu.3': 'AI_CHEWING_TEST_PREVIOUS_DEV3_BUNDLE',
                            '1.4.0-dev.ubuntu.4': 'AI_CHEWING_TEST_PREVIOUS_DEV4_BUNDLE'}.get(version)
         supplied = os.environ.get(environment_key) if environment_key else None
@@ -502,6 +503,21 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(path.read_bytes(), contents)
         backups = self.data / 'ai-chewing/registration-backups'
         self.assertTrue(any(json.loads(p.read_text())['previous_version'] == '1.5.2-dev.ubuntu.1'
+                            for p in backups.glob('*/transaction.json')))
+
+    def test_160_candidate_upgrades_with_ordered_letter_table_preserved(self):
+        self.install_previous('1.6.0-dev.ubuntu.1')
+        path = self.config / 'ai-chewing/letter-variants.json'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        document = json.loads((self.bundle / 'resources/letter-variants.default.json').read_text())
+        document['letters']['a'] = ['α', 'Å', 'a']
+        contents = (json.dumps(document, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
+        path.write_bytes(contents)
+        self.run_installer('install')
+        self.assertIn(VERSION, self.addon.read_text())
+        self.assertEqual(path.read_bytes(), contents)
+        backups = self.data / 'ai-chewing/registration-backups'
+        self.assertTrue(any(json.loads(p.read_text())['previous_version'] == '1.6.0-dev.ubuntu.1'
                             for p in backups.glob('*/transaction.json')))
 
     def test_legacy_development_release_3_upgrades(self):

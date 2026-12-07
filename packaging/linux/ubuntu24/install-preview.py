@@ -9,7 +9,7 @@ import shutil
 import sys
 sys.dont_write_bytecode = True
 
-VERSION = '1.6.0-dev.ubuntu.1'
+VERSION = '1.6.0'
 REQUIRED_FILES = {
     'libai-chewing.so', 'ai-chewing.conf', 'install-preview.py',
     'UPSTREAM-COPYING', 'corresponding-source.tar.gz', 'README.txt',

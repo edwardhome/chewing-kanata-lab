@@ -11,7 +11,7 @@ Windows x64：下載並解壓正式版 ZIP，執行 `install_ime.bat`，由原�
 
 Windows 1.3.1 已由使用者完成實測，修正 F 長按未使用分層時的原字恢復；保留 APP 規則、Shift+F 與原生組字。下載 [Windows 1.3.1](https://github.com/edwardhome/chewing-kanata-lab/releases/tag/v1.3.1)。
 
-Ubuntu 24.04 AMD64 提供獨立的 [1.3.1-dev.ubuntu.1 預覽版](https://github.com/edwardhome/chewing-kanata-lab/releases/tag/v1.3.1-dev.ubuntu.1) 與[安裝說明](packaging/linux/ubuntu24/README.md)。目前提供原生 Fcitx5 注音前端及隔離詞庫；F 長按分層、APP 規則、工程詞彙與 Ollama 尚未移植，桌面實鍵驗收待使用者測試。版本號不代表與 Windows 功能對等。
+Ubuntu AMD64 提供 [1.6.0 正式版](https://github.com/edwardhome/chewing-kanata-lab/releases/tag/ubuntu-v1.6.0) 與[安裝／升級說明](docs/release/INSTALL_LINUX.md)。支援可自行維護的 A–Z 字母候選、英文／工程詞彙、雙 Shift、F 長按分層及圖形設定；使用 Noble 24.04 建置並於 Ubuntu 26.04 回歸。GNOME／Wayland 的 APP 自動切換為已知待修項目，設定功能保留；[功能與驗證範圍](packaging/linux/ubuntu24/README.md)。
 
 以下保留早期跨平台架構規劃；不代表所有研究項目都已實作或發布。
 
