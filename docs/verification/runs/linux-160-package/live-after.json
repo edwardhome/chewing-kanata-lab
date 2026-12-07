@@ -1,0 +1,20 @@
+{
+  "files": {
+    ".local/share/fcitx5/addon/ai-chewing.conf": "0cc34ca72487739c831307789f00b4d00937613cf338db3b03d80756224a7b65",
+    ".local/share/fcitx5/inputmethod/ai-chewing.conf": "4009653d272317a8d2637c02b5c9348045f62a364dc7b8caff23196a162d2ea6",
+    ".local/share/applications/ai-chewing-settings.desktop": "48929554e1e322d3da22fa0a1206da65de450f45a9d328b3b6b3b1915602cce2",
+    ".config/fcitx5/conf/ai-chewing.conf": "f26837623f03c58bdddef4342ab892a2e7f35a56528c8cee938d127976970d06",
+    ".config/ai-chewing/letter-variants.json": null
+  },
+  "fcitx_processes": [
+    {
+      "pid": 205265,
+      "modules": [
+        {
+          "path": "/home/defu/.local/share/ai-chewing/previews/1.5.2-dev.ubuntu.1/libai-chewing.so",
+          "sha256": "db31d79ec0492ddc38dce2b1373c636b5d57b59f571def2fbb9f2ca44c306434"
+        }
+      ]
+    }
+  ]
+}

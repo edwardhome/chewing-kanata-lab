@@ -1,0 +1,9 @@
+{
+  "archive": "/home/defu/Documents/project/releases/AI-Chewing/1.6.0-dev.ubuntu.1/AI-Chewing-Ubuntu24.04-amd64-1.6.0-dev.ubuntu.1.tar.gz",
+  "size_bytes": 729944,
+  "sha256": "72258765102190ad69483926600204af9511117d300d6dd22346ac07ab383558",
+  "manifest_files": 65,
+  "corresponding_source_files": 47,
+  "source_commit": "f4ca6da3b5e2b2d345d0a4dd389be40626134cb0",
+  "module_sha256": "ede3cddbc9ed900668172763c794425ca709c87c8d6bada0bf36a1225d11e42f"
+}
