@@ -42,7 +42,23 @@ Noble 為 24.04 非 root PRoot；不是原生 24.04 桌面。26.04 為 Workstati
 
 ## 發布狀態
 
-正式包與來源已完成。GitHub CLI 現有登入 HTTP 401；瀏覽器 host 無法操作，無可用已登入發布入口。
-GitHub source push 可使用 WorkstationY 既有 SSH key；tag／branch 推送與 Release 最終狀態以同目錄交付的 PUBLISH_STATUS.json 及 GitHub API 核對為準。
-不得把 source tag 已推送當成 Release／下載附件已發布。
-Windows 全站 Latest 目前為 v1.5.0；Linux Release 使用 make_latest=false。
+發布核對時間：2026-12-07T13:46:55+08:00
+
+已正式發布 [AI新酷音 Ubuntu 1.6.0](https://github.com/edwardhome/chewing-kanata-lab/releases/tag/ubuntu-v1.6.0)。
+GitHub Release ID 471862044，draft=false、prerelease=false，published_at=2026-12-07T05:45:43Z。
+ubuntu-v1.6.0 的 annotated tag object 為 4ab3b4358ed28688ad3c28c585888700e0817f24，
+解析後 commit 為 d2949b1e407f8717c6d4ad456cdc37cf0dc884f5，與包內 BUILD_COMMIT 完全一致。
+
+兩份附件均 uploaded：
+- AI-Chewing-Ubuntu24.04-amd64-1.6.0.tar.gz，729912 bytes，
+  SHA256 59d4cf8a9ae854571a29c70a9becc972d56bd1d6e538ceacfc2d44fa4374db05。
+- SHA256SUMS.txt，108 bytes，
+  SHA256 fc2e24d6c61d6cb941cd1b17055cd933f06766323fcbe3f39497729209dff201。
+
+發布後從 GitHub 重新下載兩份附件，比對原本上傳檔案逐 byte 相同，
+伺服器回報 digest 與本機 SHA256 相同，SHA256SUMS.txt 檢查通過。
+release/latest 仍為 Windows v1.5.0；Linux 發布使用 make_latest=false。
+API 核對結果與交付狀態保留在 linux-160-formal/ 的 JSON，未包含認證資訊。
+
+最初 GitHub CLI 登入 HTTP 401，使用者完成裝置登入後發布成功。
+沒有重建原生引擎、變更既有 tag、改動共享 main 或安裝／重啟使用者輸入法。

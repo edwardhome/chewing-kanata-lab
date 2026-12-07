@@ -1,0 +1,22 @@
+{
+  "version": "1.6.0",
+  "source_commit": "d2949b1e407f8717c6d4ad456cdc37cf0dc884f5",
+  "tag": "ubuntu-v1.6.0",
+  "branch": "release/linux-1.6.0",
+  "archive_sha256": "59d4cf8a9ae854571a29c70a9becc972d56bd1d6e538ceacfc2d44fa4374db05",
+  "release_published": true,
+  "source_pushed": true,
+  "blocker": null,
+  "verified_at": "2026-12-07T13:46:20+08:00",
+  "branch_commit": "c1cc804156a8fe9897e2251731a0fbc62dd25828",
+  "tag_object": "4ab3b4358ed28688ad3c28c585888700e0817f24",
+  "tag_commit": "d2949b1e407f8717c6d4ad456cdc37cf0dc884f5",
+  "next_step": null,
+  "release_url": "https://github.com/edwardhome/chewing-kanata-lab/releases/tag/ubuntu-v1.6.0",
+  "release_id": 471862044,
+  "draft": false,
+  "prerelease": false,
+  "assets_verified": true,
+  "downloaded_sha256": "59d4cf8a9ae854571a29c70a9becc972d56bd1d6e538ceacfc2d44fa4374db05",
+  "windows_latest_preserved": "v1.5.0"
+}
