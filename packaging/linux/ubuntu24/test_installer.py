@@ -415,7 +415,8 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(self.registration_snapshot(), before)
 
     def test_newer_version_is_not_downgraded(self):
-        self.install_previous('1.6.0')
+        major, minor, patch = map(int, re.match(r'(\d+)\.(\d+)\.(\d+)', VERSION).groups())
+        self.install_previous(f'{major}.{minor}.{patch + 1}')
         before = self.registration_snapshot()
         result = self.run_installer('install', success=False)
         self.assertIn('既有版本較新', result.stderr)
