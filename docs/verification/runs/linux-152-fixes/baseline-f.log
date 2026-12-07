@@ -1,0 +1,11 @@
+I2026-12-07 02:14:59.547884 instance.cpp:1346] Override Enabled Addons: {keyboard, ai-chewing}
+I2026-12-07 02:14:59.548145 instance.cpp:1347] Override Disabled Addons: {all}
+I2026-12-07 02:14:59.551313 addonmanager.cpp:195] Loaded addon keyboard
+I2026-12-07 02:14:59.551916 inputmethodmanager.cpp:190] Found 1 input method(s) in addon keyboard
+I2026-12-07 02:14:59.561156 addonmanager.cpp:195] Loaded addon ai-chewing
+PASS 1 short F remains English with reversible lowercase preview
+PASS 2 fast F combination before deadline is ordinary English
+PASS 3 Shift F retains uppercase priority in English composition
+test-ascii-f: /work/linux-151-fixes/adapters/fcitx5/ubuntu/test_ascii_f_pipeline.cpp:122: main(int, char**)::<lambda()>: Assertion `view()=="H"' failed.
+timeout: the monitored command dumped core
+timeout: warning: disabling core dumps failed: Function not implemented

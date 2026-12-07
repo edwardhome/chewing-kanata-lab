@@ -1,0 +1,2 @@
+After editing executable row to Chinese: {"org.gnome.ptyxis": "english", "ptyxis": "bopomofo"}
+REPRODUCED: desktop ID retains previous English mode

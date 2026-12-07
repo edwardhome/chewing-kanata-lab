@@ -85,6 +85,9 @@ int main(int argc, char **argv) {
     TestIC ic(instance.inputContextManager(),"org.gnome.Ptyxis");
     TestIC other(instance.inputContextManager(),"org.gnome.Nautilus");
     TestIC editor(instance.inputContextManager(),"test-editor");
+    TestIC executable(instance.inputContextManager(),"ptyxis");
+    TestIC ghosttyDesktop(instance.inputContextManager(),"com.mitchellh.ghostty");
+    TestIC ghosttyExecutable(instance.inputContextManager(),"ghostty");
     auto send=[&](TestIC &target,KeySym sym,uint32_t time,bool release=false,KeyStates mods=KeyStates()) {
         KeyEvent e(&target,Key(sym,mods),release,time);
         target.keyEvent(e); // InputContext -> Instance::postEvent -> registered phases.
@@ -104,8 +107,12 @@ int main(int argc, char **argv) {
     auto pass=[&](const char *s){std::cout<<"PASS "<<++count<<" "<<s<<std::endl;};
     auto focus=[&](TestIC &target){
         ic.focusOut(); other.focusOut(); editor.focusOut();
+        executable.focusOut(); ghosttyDesktop.focusOut(); ghosttyExecutable.focusOut();
         target.focusIn(); instance.setCurrentInputMethod(&target,"ai-chewing",false);
     };
+    focus(ghosttyDesktop);assert(mode()==SYMBOL_MODE);pass("bundled Ghostty desktop ID enters internal English");
+    focus(editor);chewing_set_ChiEngMode(engine->context(),CHINESE_MODE);
+    focus(ghosttyExecutable);assert(mode()==SYMBOL_MODE);pass("bundled Ghostty executable ID enters internal English");
     focus(ic);active();assert(mode()==SYMBOL_MODE);pass("bundled Ptyxis default enters internal English");
     tap(1000);tap(1100);assert(mode()==CHINESE_MODE);
     focus(ic);assert(mode()==CHINESE_MODE);pass("double Shift manual override survives same-app refocus");
@@ -121,6 +128,14 @@ int main(int argc, char **argv) {
     focus(editor);focus(ic);assert(mode()==CHINESE_MODE);pass("explicit empty user rules disable bundled defaults");
     write(home/"config/ai-chewing/app-rules.json","invalid json");
     focus(editor);focus(ic);assert(mode()==CHINESE_MODE);pass("malformed user rules fail closed without overwrite");
+    write(home/"config/ai-chewing/app-rules.json",R"({"version":1,"rules":[{"app_id":"ptyxis","display_name":"Terminal","mode":"bopomofo"},{"app_id":"org.gnome.ptyxis","display_name":"Terminal","mode":"bopomofo"}]})");
+    focus(editor);chewing_set_ChiEngMode(engine->context(),SYMBOL_MODE);
+    focus(executable);assert(mode()==CHINESE_MODE);pass("group edit applies through executable ID");
+    focus(editor);chewing_set_ChiEngMode(engine->context(),SYMBOL_MODE);
+    focus(ic);assert(mode()==CHINESE_MODE);pass("same group edit applies through desktop ID");
+    write(home/"config/ai-chewing/app-rules.json",R"({"version":1,"rules":[]})");
+    focus(editor);chewing_set_ChiEngMode(engine->context(),CHINESE_MODE);
+    focus(executable);assert(mode()==CHINESE_MODE);pass("group removal does not leave an English alias active");
     testfs::remove(home/"config/ai-chewing/app-rules.json");
     focus(editor);ic.setCapabilityFlags(CapabilityFlag::Password);
     chewing_set_ChiEngMode(engine->context(),CHINESE_MODE);

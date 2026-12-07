@@ -33,7 +33,7 @@ if [[ "$mode" == compile ]]; then
   g++ -std=c++17 -O0 -g -UNDEBUG -pthread -DFCITX_INSTALL_LOCALEDIR='"/usr/local/share/locale"' -I"$source_dir/src" "$adapter/ubuntu/test_${test}.cpp" "$build"/src/CMakeFiles/ai-chewing.dir/*.o $(pkg-config --cflags --libs Fcitx5Core Fcitx5Config chewing) -ldl -o "$build/test-$test"
  done
  g++ -std=c++17 -O0 -g -UNDEBUG -pthread -I"$source_dir/src" "$adapter/ubuntu/test_packaged_module.cpp" $(pkg-config --cflags --libs Fcitx5Core Fcitx5Config chewing) -ldl -o "$build/test-packaged_module"
- for test in double_shift layout typing_settings initial_letter f_unmapped app_rules config_preserve shortcuts recovery; do
+ for test in double_shift layout typing_settings initial_letter f_unmapped app_rules config_preserve shortcuts recovery ascii_f; do
   c++ -std=c++17 -O0 -g -UNDEBUG -DFCITX_GETTEXT_DOMAIN='"fcitx5-chewing"' -I"$source_dir/src" $(pkg-config --cflags Fcitx5Core Fcitx5Config chewing) "$adapter/ubuntu/test_${test}_pipeline.cpp" $(pkg-config --libs Fcitx5Core Fcitx5Config chewing) -o "$build/pipeline-$test"
  done
 fi
@@ -44,7 +44,7 @@ run backend python3 "$repo/packaging/linux/ubuntu24/test_lexicon_manager.py"
 for test in f_hold parity 140 userphrase common_english native_selection; do run "e2e-$test" "$build/test-$test" "$runroot/home-$test"; done
 run e2e-managed_lexicon "$build/test-managed_lexicon" "$runroot/home-managed" "$runroot/managed-fixtures"
 for phase in destroy-engine destroy-context edit focus; do run "ollama-$phase" "$build/test-ollama_lifecycle" "$runroot/home-ollama-$phase" "$phase"; done
-for test in double_shift layout typing_settings initial_letter f_unmapped app_rules config_preserve shortcuts recovery; do run "pipeline-$test" "$build/pipeline-$test" "$runroot/home-$test-pipeline" "$build/src/libai-chewing"; done
+for test in double_shift layout typing_settings initial_letter f_unmapped app_rules config_preserve shortcuts recovery ascii_f; do run "pipeline-$test" "$build/pipeline-$test" "$runroot/home-$test-pipeline" "$build/src/libai-chewing"; done
 run isolated-context "$build/test-isolated_context" "$build/src/libai-chewing.so" "$runroot/home-isolated"
 run packaged-module "$build/test-packaged_module" "$build/src/libai-chewing.so" "$runroot/home-packaged"
 sha256sum "$build/src/libai-chewing.so" > "$runroot/module.sha256"

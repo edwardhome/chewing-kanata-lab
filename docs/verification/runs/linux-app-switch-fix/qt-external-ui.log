@@ -1,0 +1,3 @@
+PASS actual QProcess launch preserves exact script argument with spaces and literal quotes
+PASS native Fcitx External button opens complete GTK preferences
+PASS 2 actual Qt launch checks

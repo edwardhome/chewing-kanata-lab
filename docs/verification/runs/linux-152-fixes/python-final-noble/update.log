@@ -1,0 +1,13 @@
+test_bad_shape (__main__.UpdateTests.test_bad_shape) ... ok
+test_equal_is_not_update (__main__.UpdateTests.test_equal_is_not_update) ... ok
+test_ignore_windows_draft_and_preview (__main__.UpdateTests.test_ignore_windows_draft_and_preview) ... ok
+test_numeric_order (__main__.UpdateTests.test_numeric_order) ... ok
+test_official_asset_only (__main__.UpdateTests.test_official_asset_only) ... ok
+test_old_is_not_update (__main__.UpdateTests.test_old_is_not_update) ... ok
+test_stable_replaces_same_version_candidate (__main__.UpdateTests.test_stable_replaces_same_version_candidate) ... ok
+test_untrusted_release_rejected (__main__.UpdateTests.test_untrusted_release_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+OK

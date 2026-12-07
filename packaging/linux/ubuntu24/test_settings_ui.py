@@ -467,4 +467,112 @@ class SettingsUITests(unittest.TestCase):
         # Preserve the older path for callers that already consume it.
         pixbuf.savev(str(target),'png',[],[])
 
+    def test_app_binary_edit_saves_desktop_alias_together(self):
+        import app_rules
+        existing=next(x for x in self.window.rules['rules'] if x['app_id']=='ptyxis')
+        apps=[{'app_id':'org.gnome.ptyxis','display_name':'Terminal','executable':'ptyxis','desktop_file':'synthetic.desktop','running':True}]
+        def choose(dialog):
+            dialog.mode_combo.set_active_id('bopomofo')
+            return Gtk.ResponseType.OK
+        with patch.object(app_rules,'list_applications',return_value=apps),patch.object(Gtk.Dialog,'run',choose):
+            self.window.add_app(existing)
+        self.window.apply()
+        saved=store.load_json(app_rules.config_path(),{})[0]
+        modes={r['app_id']:r['mode'] for r in saved['rules']}
+        self.assertEqual(modes['ptyxis'],'bopomofo')
+        self.assertEqual(modes['org.gnome.ptyxis'],'bopomofo')
+
+    def test_app_remove_removes_whole_identity_group(self):
+        row=next(i for i,r in enumerate(self.window.app_model) if r[1]=='ptyxis')
+        self.window.app_tree.get_selection().select_path(row)
+        self.window.remove_app()
+        ids={r['app_id'] for r in self.window.rules['rules']}
+        self.assertNotIn('ptyxis',ids)
+        self.assertNotIn('org.gnome.ptyxis',ids)
+        self.assertIn('org.gnome.nautilus',ids)
+
+    def test_app_page_toggle_shares_native_setting(self):
+        self.window.app_rules_toggle.set_active(False)
+        self.assertEqual(self.window.fields['EnableAppInputRules'][0](),'False')
+        self.window.apply()
+        self.assertEqual(self.backend.saved[-1]['EnableAppInputRules'],'False')
+        self.window.fields['EnableAppInputRules'][1]('True')
+        self.assertTrue(self.window.app_rules_toggle.get_active())
+
+    def test_app_alias_conflict_is_visible_without_implicit_rewrite(self):
+        self.window.rules={'version':1,'rules':[
+            {'app_id':'ptyxis','display_name':'Terminal','mode':'bopomofo'},
+            {'app_id':'org.gnome.ptyxis','display_name':'Terminal','mode':'english'}]}
+        self.window.refresh_apps()
+        self.assertEqual(len(self.window.app_model),1)
+        self.assertIn('不一致',self.window.app_model[0][2])
+        self.assertEqual(self.window.rules['rules'][1]['mode'],'english')
+
+
+    def app_picker_fixture(self):
+        return [
+            {'app_id':'com.mitchellh.ghostty','display_name':'Ghostty','executable':'ghostty','desktop_file':'ghostty.desktop','running':True,'categories':['TerminalEmulator']},
+            {'app_id':'org.gnome.ptyxis','display_name':'Terminal','executable':'ptyxis','desktop_file':'ptyxis.desktop','running':False,'categories':['TerminalEmulator']},
+            {'app_id':'org.gnome.nautilus','display_name':'Files','executable':'nautilus','desktop_file':'files.desktop','running':False,'categories':['FileManager']},
+            {'app_id':'systemd','display_name':'systemd','executable':'systemd','desktop_file':'','running':True}]
+
+    def test_terminal_picker_search_and_confirm(self):
+        import app_rules
+        def choose(dialog):
+            self.assertEqual(len(dialog.application_filter),2)
+            self.assertEqual(dialog.app_id_entry.get_text(),'com.mitchellh.ghostty')
+            dialog.application_search.set_text('終端機 Ghostty')
+            self.assertEqual(len(dialog.application_filter),1)
+            dialog.application_tree.get_selection().select_path(0)
+            dialog.mode_combo.set_active_id('bopomofo')
+            return Gtk.ResponseType.OK
+        with patch.object(app_rules,'list_applications',return_value=self.app_picker_fixture()),patch.object(Gtk.Dialog,'run',choose):
+            self.window.add_app(category='terminal')
+        modes={r['app_id']:r['mode'] for r in self.window.rules['rules']}
+        self.assertEqual(modes['ghostty'],'bopomofo')
+        self.assertEqual(modes['com.mitchellh.ghostty'],'bopomofo')
+        self.assertFalse((store.config_dir()/'app-rules.json').exists())
+
+    def test_files_picker_search_and_save(self):
+        import app_rules
+        def choose(dialog):
+            self.assertEqual(len(dialog.application_filter),1)
+            dialog.application_search.set_text('檔案總管')
+            self.assertEqual(len(dialog.application_filter),1)
+            self.assertEqual(dialog.app_id_entry.get_text(),'org.gnome.nautilus')
+            dialog.mode_combo.set_active_id('bopomofo')
+            return Gtk.ResponseType.OK
+        with patch.object(app_rules,'list_applications',return_value=self.app_picker_fixture()),patch.object(Gtk.Dialog,'run',choose):
+            self.window.add_app(category='files')
+        self.window.apply()
+        modes={r['app_id']:r['mode'] for r in store.load_json(app_rules.config_path(),{})[0]['rules']}
+        self.assertEqual(modes['nautilus'],'bopomofo')
+        self.assertEqual(modes['org.gnome.nautilus'],'bopomofo')
+
+    def test_app_picker_cancel_preserves_document_and_excludes_services(self):
+        import app_rules
+        original=copy.deepcopy(self.window.rules)
+        def cancel(dialog):
+            self.assertEqual(len(dialog.application_filter),3)
+            dialog.application_search.set_text('檔案')
+            self.assertEqual(len(dialog.application_filter),1)
+            return Gtk.ResponseType.CANCEL
+        with patch.object(app_rules,'list_applications',return_value=self.app_picker_fixture()),patch.object(Gtk.Dialog,'run',cancel):
+            self.window.add_app()
+        self.assertEqual(self.window.rules,original)
+        self.assertFalse((store.config_dir()/'app-rules.json').exists())
+
+    def test_app_toggle_respects_caps_priority(self):
+        backend=FakeController()
+        backend.values['EnableCapsLock']='False'
+        backend.schema[0][1].append(['EnableCapsLock','Boolean','Caps','False',{}])
+        other=Preferences(backend)
+        self.addCleanup(other.destroy)
+        self.assertTrue(other.app_rules_toggle.get_sensitive())
+        other.fields['EnableCapsLock'][1]('True')
+        self.assertFalse(other.app_rules_toggle.get_sensitive())
+        other.fields['EnableCapsLock'][1]('False')
+        self.assertTrue(other.app_rules_toggle.get_sensitive())
+
+
 if __name__=='__main__': unittest.main(verbosity=2)

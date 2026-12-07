@@ -1,0 +1,422 @@
+RUN unit-f_hold
+All 8 Fcitx5 F-hold contract test suites passed.
+RUN unit-app_rules
+All 3 Fcitx5 app input rules test suites passed.
+RUN unit-engineering_lexicon
+All 4 Fcitx5 engineering lexicon test suites passed.
+RUN unit-ollama
+All 2 Fcitx5 Ollama protocol test suites passed.
+RUN unit-user_dict_policy
+All 5 user_dict_policy loss-prevention test suites passed.
+RUN unit-shortcuts
+PASS parser, exact modifiers, unknown-code/frontend safeguards; 1152 independent XKB physical-layout comparisons
+RUN unit-common_english
+PASS: full corpus and 2839 prefix full-scan oracles
+PASS: case, raw prefix, strict extension, mixed/numeric exclusion
+PASS: original first, explicit selection, edit resets, user priority, dedupe, eight-slot cap
+PASS: malformed/missing/truncated/oversize/invalid-rank/case/length fail closed without partial loading
+PASS: 4 common English contract groups
+RUN unit-managed_lexicon
+PASS: approved engineering exact aliases and Chinese exact reading
+PASS: invalid reload retains last good index; new engine rejects unapproved or corrupt files
+PASS: disable clears both indexes; checksum-valid backup recovers
+PASS: 3 managed runtime groups plus SHA-256 known vectors
+RUN backend
+...............................
+----------------------------------------------------------------------
+Ran 31 tests in 0.105s
+
+OK
+RUN e2e-f_hold
+PASS: all 10 Fcitx5 headless E2E F-hold cases passed
+RUN e2e-parity
+PASS: 4 Linux feature E2E cases (app rules, engineering, Ollama append, F override)
+RUN e2e-140
+PASS early mapped chord
+PASS early mapped chord
+PASS early mapped chord
+PASS U/M ordinary phonetics
+PASS U/M ordinary phonetics
+PASS U exact deadline
+PASS English ordinary typing
+PASS alternate layout conservative
+PASS Shift F precedence
+PASS used empty layer never restores F
+PASS layer history survives Enter within deadline
+PASS borrowed reading short unused no duplicate
+PASS borrowed reading early chord
+PASS fresh gesture after borrowed reading removal
+PASS ordinary backspace does not resurrect borrowed reading
+PASS nonisolated syllable preserved
+PASS completed Chinese prefix and cursor preserved
+PASS focus cancel no replay
+PASS sensitive input disables chord
+PASS repeated other key does not start early chord
+PASS shortcut cancels preview without replay
+PASS packaged catalog explicit chemical selection
+PASS borrowed reading timed unused no duplicate
+PASS borrowed reading used and erased never restored
+PASS: 24 Linux 1.4 F regression cases
+RUN e2e-userphrase
+PASS: all 5 userphrase save/reopen/readback cases + no-Ctrl negative control passed
+RUN e2e-common_english
+PASS: original remains first and Enter never auto-expands
+PASS: explicit Tab candidate plus Enter commits common word
+PASS: edit resets selection and Escape cancels without commit
+PASS: focus visit does not replay common completion
+PASS: direct English stays direct with no new composition
+PASS: disabled lexicon reload clears common-English candidates
+PASS: engineering toggle is effective and empty/deleted user files clear stale candidates
+PASS: 7 common-English addon E2E cases
+RUN e2e-native_selection
+I2026-12-07 10:30:23.692693 instance.cpp:1420] Override Enabled Addons: {}
+I2026-12-07 10:30:23.694400 instance.cpp:1421] Override Disabled Addons: {all}
+W2026-12-07 10:30:23.695268 inputmethodmanager.cpp:206] Failed to load input method addon: keyboard
+I2026-12-07 10:30:23.695275 inputmethodmanager.cpp:132] No valid input method group in configuration. Building a default one
+I2026-12-07 10:30:23.695285 instance.cpp:396] Items in Default: [InputMethodGroupItem(keyboard-us,layout=)]
+I2026-12-07 10:30:23.695287 instance.cpp:401] Generated groups: [Default]
+E2026-12-07 10:30:23.695293 instance.cpp:1430] Couldn't find keyboard-us
+PASS: page 1 sixth native candidate via 0 with module9/global5
+PASS: page 1 sixth native candidate via 1 with module9/global5
+PASS: page 1 sixth native candidate via 2 with module9/global5
+PASS: page 2 sixth native candidate via 0 with module9/global5
+PASS: page 2 sixth native candidate via 1 with module9/global5
+PASS: page 2 sixth native candidate via 2 with module9/global5
+PASS: 6 native page selection groups
+RUN e2e-managed_lexicon
+PASS: locally approved managed engineering alias is explicitly selectable
+PASS: managed disable reloads on focus without restart
+PASS: invalid reload preserves last good managed runtime index
+PASS: 3 managed engineering addon E2E cases
+RUN ollama-destroy-engine
+PASS: Ollama late reply after destroy-engine discarded
+RUN ollama-destroy-context
+PASS: Ollama late reply after destroy-context discarded
+RUN ollama-edit
+PASS: Ollama late reply after edit discarded
+RUN ollama-focus
+PASS: Ollama late reply after focus discarded
+RUN pipeline-double_shift
+I2026-12-07 10:30:24.855977 instance.cpp:1420] Override Enabled Addons: {keyboard, ai-chewing}
+I2026-12-07 10:30:24.857657 instance.cpp:1421] Override Disabled Addons: {all}
+I2026-12-07 10:30:24.858335 addonmanager.cpp:204] Loaded addon keyboard
+I2026-12-07 10:30:24.858549 inputmethodmanager.cpp:210] Found 1 input method(s) in addon keyboard
+I2026-12-07 10:30:24.866835 addonmanager.cpp:204] Loaded addon ai-chewing
+PASS 1 single Shift keeps engine active
+PASS 2 double left Shift enters internal English
+PASS 3 standard Fcitx mode information is EN
+PASS 4 three taps do not toggle twice; fourth completes next pair
+PASS 5 double right Shift
+PASS 6 sequential opposite Shift taps
+PASS 7 expired pair does not toggle
+PASS 8 long hold is not tap
+PASS 9 autorepeat invalidates gesture
+PASS 10 overlapping Shift keys are not double tap
+PASS 11 Shift selection breaks tap chain
+PASS 12 Shift F remains uppercase without entering symbol layer
+PASS 13 intervening modifier cancels pair
+PASS 14 focus loss cancels first tap
+PASS 15 reset cancels first tap
+PASS 16 other context cannot complete first context tap
+PASS 17 input method switch cancels first tap
+PASS 18 incomplete phonetic text is preserved; mode change deferred
+PASS 19 zero event timestamps use monotonic fallback
+PASS 20 clock source change cancels pair
+PASS 21 password context bypasses gesture and clears pending tap
+PASS 22 ASCII composition is preserved by rejected mode toggle
+PASS 23 completed Chinese composition is preserved by rejected mode toggle
+PASS 24 event timestamp wrap preserves interval
+PASS 25 config change cancels pending pair
+PASS 26 internal English Shift Right reaches client selection
+PASS 27 internal English short F restores lowercase f exactly once
+PASS 28 internal English Shift F remains uppercase
+PASS 29 internal English F hold inserts symbol and releases cleanly
+PASS 30 switch back retains Chinese early F chord
+PASS 31 disabled feature restores Fcitx native single Shift
+PASS 32 keyboard context keeps native Shift behavior
+TOTAL 32 pipeline cases
+I2026-12-07 10:30:25.106428 addonmanager.cpp:306] Unloading addon ai-chewing
+I2026-12-07 10:30:25.110693 addonmanager.cpp:306] Unloading addon keyboard
+RUN pipeline-layout
+I2026-12-07 10:30:25.116497 instance.cpp:1420] Override Enabled Addons: {keyboard, ai-chewing}
+I2026-12-07 10:30:25.118240 instance.cpp:1421] Override Disabled Addons: {all}
+I2026-12-07 10:30:25.118914 addonmanager.cpp:204] Loaded addon keyboard
+I2026-12-07 10:30:25.119138 inputmethodmanager.cpp:210] Found 1 input method(s) in addon keyboard
+I2026-12-07 10:30:25.127380 addonmanager.cpp:204] Loaded addon ai-chewing
+PASS 1 fresh configuration defaults to standard Bopomofo
+PASS 2 layout enum maps correctly: Default Keyboard
+PASS 3 layout enum maps correctly: Hsu's Keyboard
+PASS 4 layout enum maps correctly: IBM Keyboard
+PASS 5 layout enum maps correctly: Gin-Yieh Keyboard
+PASS 6 layout enum maps correctly: ETen Keyboard
+PASS 7 layout enum maps correctly: ETen26 Keyboard
+PASS 8 layout enum maps correctly: Dvorak Keyboard
+PASS 9 layout enum maps correctly: Dvorak Keyboard with Hsu's support
+PASS 10 layout enum maps correctly: DACHEN_CP26 Keyboard
+PASS 11 layout enum maps correctly: Han-Yu PinYin Keyboard
+PASS 12 layout enum maps correctly: Carpalx Keyboard
+PASS 13 standard key h produces ㄘ
+PASS 14 standard key k produces ㄜ
+PASS 15 standard key g produces ㄕ
+STANDARD PREEDIT 測試
+PASS 16 standard hk4g4 Enter commits 測試 through real addon event pipeline
+ETEN h ㄏ
+PASS 17 ETen is a different keyboard, not shifted standard mapping
+ETEN STANDARD-SEQUENCE PREEDIT 
+PASS 18 standard 測試 sequence is incompatible with explicit ETen selection
+PASS 19 switching back to standard restores 測試 without reinstalling addon
+TOTAL 19 layout cases
+I2026-12-07 10:30:25.169232 addonmanager.cpp:306] Unloading addon ai-chewing
+I2026-12-07 10:30:25.173669 addonmanager.cpp:306] Unloading addon keyboard
+RUN pipeline-typing_settings
+I2026-12-07 10:30:25.180476 instance.cpp:1420] Override Enabled Addons: {keyboard, ai-chewing}
+I2026-12-07 10:30:25.182927 instance.cpp:1421] Override Disabled Addons: {all}
+I2026-12-07 10:30:25.184013 addonmanager.cpp:204] Loaded addon keyboard
+I2026-12-07 10:30:25.184359 inputmethodmanager.cpp:210] Found 1 input method(s) in addon keyboard
+I2026-12-07 10:30:25.192677 addonmanager.cpp:204] Loaded addon ai-chewing
+PASS 1 fresh settings match Windows page9 forward choice auto cursor and space behavior
+PASS 2 explicit existing settings override new-install defaults
+PASS 3 DefaultEnglish uses internal English, retaining addon
+PASS 4 DefaultEnglish retains short F
+PASS 5 DefaultFullSpace produces fullwidth English
+PASS 6 Shift Space toggles shape without changing language
+PASS 7 disabled Shift Space leaves shape unchanged
+PASS 8 EscCleanAllBuf clears completed composition explicitly
+BEFORE ESC 測試
+AFTER ESC 測試 COMMITS 0
+PASS 9 disabled EscCleanAllBuf preserves completed composition
+PASS 10 context reset clears stale text while preserving Escape preference
+PASS 11 automatic learning setting is applied to native backend
+PASS 12 disabled fullwidth Shift punctuation produces ASCII and restores Chinese mode
+PASS 13 enabled fullwidth Shift punctuation preserves native punctuation
+PASS 14 mode notification can be disabled
+PASS 15 enabled mode notification follows internal language
+PASS 16 Shift tap duration threshold rejects long presses independently of pair interval
+PASS 17 configured longer Shift duration accepts two clean taps
+PASS 18 Caps Lock LED policy synchronizes from observed modifier state
+PASS 19 Caps Lock press and release switch once with real modifier transition
+PASS 20 Caps mode disables double Shift and prevents native Shift from leaving addon
+PASS 21 Caps LED can instead lock English
+PASS 22 Caps change preserves unfinished Chinese text
+PASS 23 arrow candidate cursor chooses highlighted Chinese candidate
+PASS 24 candidate cursor can be disabled while native selection remains available
+PASS 25 modern backend applies candidate frequency sort and fuzzy conversion
+PASS 26 modern backend supports all three conversion modes
+PASS 27 supported extended layout: THL Pinyin Keyboard
+PASS 28 supported extended layout: MPS2 Pinyin Keyboard
+PASS 29 supported extended layout: Colemak Keyboard
+PASS 30 supported extended layout: Colemak DH ANSI Keyboard
+PASS 31 supported extended layout: Colemak DH Orth Keyboard
+PASS 32 supported extended layout: Workman Keyboard
+PASS 33 DefaultEnglish retains timed F symbol layer
+PASS 34 Caps English retains timed F symbol layer
+TOTAL 34 typing settings cases
+I2026-12-07 10:30:25.856910 addonmanager.cpp:306] Unloading addon ai-chewing
+I2026-12-07 10:30:25.861967 addonmanager.cpp:306] Unloading addon keyboard
+RUN pipeline-initial_letter
+I2026-12-07 10:30:25.868996 instance.cpp:1420] Override Enabled Addons: {keyboard, ai-chewing}
+I2026-12-07 10:30:25.871253 instance.cpp:1421] Override Disabled Addons: {all}
+I2026-12-07 10:30:25.872335 addonmanager.cpp:204] Loaded addon keyboard
+I2026-12-07 10:30:25.872675 inputmethodmanager.cpp:210] Found 1 input method(s) in addon keyboard
+I2026-12-07 10:30:25.881724 addonmanager.cpp:204] Loaded addon ai-chewing
+PASS 1 initial letter delay defaults to 250 ms and rejects outside 100 through 1000
+PASS 2 short Shift S remains uppercase
+PASS 3 short Shift F remains uppercase without F layer
+PASS 4 elapsed keyup fallback lowercases without waiting for timer delivery
+PASS 5 autorepeat is consumed before and after single lowercase transformation
+PASS 6 Shift release preserves pending hold and lowercase keyup matches original key
+PASS 7 event timestamp wrap is safe
+PASS 8 another letter cancels hold without changing uppercase prefix
+PASS 9 backspace cancels pending transform
+PASS 10 modifier shortcut cancels pending transform
+PASS 11 direct English Shift letter is not retrospectively edited
+PASS 12 real timer lowercases held first letter without another event
+PASS 13 held Shift F lowercases letter without entering symbol layer
+PASS 14 initial letter timer is independent of F hold delay
+PASS 15 released short letter cannot be changed by stale timer
+PASS 16 real timer still runs when Shift was released first
+PASS 17 reset invalidates callback generation
+PASS 18 focus loss prevents timer edits in old context
+PASS 19 sensitive capability change cancels timer
+PASS 20 configuration reload cancels timer without rewriting text
+PASS 21 old generation cannot transform new composition
+PASS 22 new generation transforms only its own held letter
+PASS 23 ordinary F symbol timer remains independent
+TOTAL 23 initial letter cases
+I2026-12-07 10:30:28.921522 addonmanager.cpp:306] Unloading addon ai-chewing
+I2026-12-07 10:30:28.926264 addonmanager.cpp:306] Unloading addon keyboard
+RUN pipeline-f_unmapped
+I2026-12-07 10:30:28.933704 instance.cpp:1420] Override Enabled Addons: {keyboard, ai-chewing}
+I2026-12-07 10:30:28.935963 instance.cpp:1421] Override Disabled Addons: {all}
+I2026-12-07 10:30:28.937042 addonmanager.cpp:204] Loaded addon keyboard
+I2026-12-07 10:30:28.937402 inputmethodmanager.cpp:210] Found 1 input method(s) in addon keyboard
+I2026-12-07 10:30:28.946978 addonmanager.cpp:204] Loaded addon ai-chewing
+PASS 1 empty mapping before deadline remains ordinary English typing
+PASS 2 empty mapping after hold restores f then original English j exactly once
+PASS 3 empty mapping after hold preserves native standard phonetics
+PASS 4 borrowed isolated reading is reused without duplicate F on unmapped key
+PASS 5 used layer commits symbols and resumes original key without replaying F
+PASS 6 used then emptied layer never resurrects F before original key
+PASS 7 Enter-cleared used history is preserved before original key
+PASS 8 default-unmapped T resumes ordinary English typing
+PASS 9 empty Space mapping sends original space instead of zero
+PASS 10 empty Escape mapping performs native cancellation without replay on later release
+PASS 11 Backspace on unused layer resolves F then performs native backspace
+PASS 12 original-key handoff consumes held F repeat and releases ownership for next gesture
+PASS 13 empty mapping snapshot stays immutable after configuration reload
+PASS 14 next gesture uses newly mapped symbol
+PASS 15 unmapped function key is forwarded after one F restoration
+TOTAL 15 unmapped F cases
+I2026-12-07 10:30:32.606903 addonmanager.cpp:306] Unloading addon ai-chewing
+I2026-12-07 10:30:32.612195 addonmanager.cpp:306] Unloading addon keyboard
+RUN pipeline-app_rules
+I2026-12-07 10:30:32.619277 instance.cpp:1420] Override Enabled Addons: {keyboard, ai-chewing}
+I2026-12-07 10:30:32.621567 instance.cpp:1421] Override Disabled Addons: {all}
+I2026-12-07 10:30:32.622635 addonmanager.cpp:204] Loaded addon keyboard
+I2026-12-07 10:30:32.622971 inputmethodmanager.cpp:210] Found 1 input method(s) in addon keyboard
+I2026-12-07 10:30:32.632421 addonmanager.cpp:204] Loaded addon ai-chewing
+PASS 1 bundled Ghostty desktop ID enters internal English
+PASS 2 bundled Ghostty executable ID enters internal English
+PASS 3 bundled Ptyxis default enters internal English
+PASS 4 double Shift manual override survives same-app refocus
+PASS 5 bundled Nautilus default enters internal English
+PASS 6 new app visit reapplies default
+PASS 7 visiting another app in keyboard mode ends previous visit
+PASS 8 editing rules does not override current visit
+PASS 9 user file overrides bundled defaults next visit without restart
+PASS 10 explicit empty user rules disable bundled defaults
+PASS 11 malformed user rules fail closed without overwrite
+PASS 12 group edit applies through executable ID
+PASS 13 same group edit applies through desktop ID
+PASS 14 group removal does not leave an English alias active
+PASS 15 password context does not apply app rules
+PASS 16 activation with pending phonetic composition preserves text and mode
+PASS 17 feature toggle disables defaults
+PASS 18 Caps mode policy has priority over app English defaults
+PASS 19 app English short F remains lowercase
+PASS 20 app English keeps F symbol layer
+TOTAL 20 app rules pipeline cases
+I2026-12-07 10:30:32.856720 addonmanager.cpp:306] Unloading addon ai-chewing
+I2026-12-07 10:30:32.861948 addonmanager.cpp:306] Unloading addon keyboard
+RUN pipeline-config_preserve
+I2026-12-07 10:30:32.869310 instance.cpp:1420] Override Enabled Addons: {keyboard, ai-chewing}
+I2026-12-07 10:30:32.871616 instance.cpp:1421] Override Disabled Addons: {all}
+I2026-12-07 10:30:32.872680 addonmanager.cpp:204] Loaded addon keyboard
+I2026-12-07 10:30:32.873012 inputmethodmanager.cpp:210] Found 1 input method(s) in addon keyboard
+I2026-12-07 10:30:32.882512 addonmanager.cpp:204] Loaded addon ai-chewing
+PASS 1 fresh engine applies startup defaults
+PASS 2 identical full setConfig preserves manual English
+PASS 3 unrelated settings preserve manual fullwidth and English
+PASS 4 F mapping reload retains current typing behavior
+PASS 5 disk reload with unchanged defaults preserves both modes
+PASS 6 changed idle defaults apply safely
+PASS 7 identical Apply preserves composed Chinese without committing
+PASS 8 other native settings preserve composed Chinese
+PASS 9 changed defaults never change mode or shape under composition
+PASS 10 deferred defaults do not replay after composition is committed
+PASS 11 incomplete Bopomofo reading survives changed defaults and Apply
+PASS 12 Apply cancels initial letter hold without editing its uppercase preview
+PASS 13 disk reload also preserves ASCII composition
+PASS 14 Apply cancels double Shift gesture without a stale toggle
+PASS 15 disk reload cancels double Shift gesture without a stale toggle
+PASS 16 new APP default waits for next visit
+PASS 17 APP rule saves preserve current visit manual override
+PASS 18 next APP visit adopts saved default
+PASS 19 APP rule Apply preserves composed text and mode
+PASS 20 F preview and owned key release survive default changes
+PASS 21 open native candidate selection survives identical Apply
+TOTAL 21 config preservation cases
+I2026-12-07 10:30:32.984766 addonmanager.cpp:306] Unloading addon ai-chewing
+I2026-12-07 10:30:32.989482 addonmanager.cpp:306] Unloading addon keyboard
+RUN pipeline-shortcuts
+I2026-12-07 10:30:32.996524 instance.cpp:1420] Override Enabled Addons: {chttrans, keyboard, ai-chewing}
+I2026-12-07 10:30:32.998220 instance.cpp:1421] Override Disabled Addons: {all}
+I2026-12-07 10:30:32.998899 addonmanager.cpp:204] Loaded addon keyboard
+I2026-12-07 10:30:32.999125 inputmethodmanager.cpp:210] Found 1 input method(s) in addon keyboard
+I2026-12-07 10:30:33.010463 addonmanager.cpp:204] Loaded addon ai-chewing
+I2026-12-07 10:30:33.010901 addonmanager.cpp:204] Loaded addon chttrans
+PASS 1 custom text dispatches exact string
+PASS 2 text shortcut commits completed original before appended text
+PASS 3 unfinished phonetic reading blocks text shortcut without discarding original
+PASS 4 sensitive context bypasses shortcuts
+PASS 5 modifier matching is exact
+PASS 6 key release does not duplicate shortcut
+PASS 7 custom keyboard shortcut toggles Hsu and standard
+PASS 8 default Ctrl F12 invokes real chttrans addon twice
+PASS 9 all six physical layouts ignore misleading keysym
+PASS 10 zero keycode safely keeps original keysym
+PASS 11 unknown frontend does not assume XKB physical code
+PASS 12 physical F tap restores mapped English character exactly once
+PASS 13 Shift F retains explicit uppercase F priority
+PASS 14 English simulation does not remap Chinese phonetics
+PASS 15 Ctrl Delete forgets exact phrase-reading pair; preserves homograph, phonetics and composition length
+PASS 16 Ctrl Delete without candidate cannot remove user data
+PASS 17 forget maps candidate span at nonzero native cursor
+PASS 18 forward choice removes exact selected reading without rearward adjustment
+PASS 19 mixed symbol buffer safely rejects ambiguous phone index with visible error
+PASS 20 framework reset discards open native candidates and all old composition
+PASS 21 simulated English retains F layer and does not replay mapped tap after use
+TOTAL 21 shortcut/layout pipeline cases
+I2026-12-07 10:30:33.354281 addonmanager.cpp:306] Unloading addon chttrans
+I2026-12-07 10:30:33.354302 addonmanager.cpp:306] Unloading addon ai-chewing
+I2026-12-07 10:30:33.359952 addonmanager.cpp:306] Unloading addon keyboard
+RUN pipeline-recovery
+I2026-12-07 10:30:33.366620 instance.cpp:1420] Override Enabled Addons: {keyboard, ai-chewing}
+I2026-12-07 10:30:33.369112 instance.cpp:1421] Override Disabled Addons: {all}
+I2026-12-07 10:30:33.370235 addonmanager.cpp:204] Loaded addon keyboard
+I2026-12-07 10:30:33.370586 inputmethodmanager.cpp:210] Found 1 input method(s) in addon keyboard
+I2026-12-07 10:30:33.380455 addonmanager.cpp:204] Loaded addon ai-chewing
+PASS 1 fresh explicit request restores internal Chinese on next safe key
+PASS 2 successful request is consumed exactly once
+PASS 3 a new request identity may restore again
+PASS 4 expired token stays consumed even if its timestamp is rewritten
+PASS 5 future request is rejected
+PASS 6 unfocused request waits for focused context
+PASS 7 sensitive context defers without consuming request
+PASS 8 held Ctrl defers until modifiers are released
+PASS 9 modifier key itself cannot prematurely consume recovery
+PASS 10 held F and owned release defer recovery
+PASS 11 Chinese composition is preserved and request remains pending
+PASS 12 incomplete Bopomofo reading is never discarded
+PASS 13 ASCII marked text is preserved and request stays pending
+PASS 14 Caps-locked English defers until the observed LED selects Chinese
+PASS 15 recovery retains layout, shape, same dictionary handle and synthetic learned phrase
+PASS 16 terminal APP English default cannot undo recovery within the same visit
+PASS 17 a genuinely new terminal visit still uses its configured default
+PASS 18 malformed and oversized requests fail closed
+PASS 19 linked request files are preserved and ignored
+TOTAL 19 recovery cases
+I2026-12-07 10:30:33.580523 addonmanager.cpp:306] Unloading addon ai-chewing
+I2026-12-07 10:30:33.584979 addonmanager.cpp:306] Unloading addon keyboard
+RUN pipeline-ascii_f
+I2026-12-07 10:30:33.592021 instance.cpp:1420] Override Enabled Addons: {keyboard, ai-chewing}
+I2026-12-07 10:30:33.594280 instance.cpp:1421] Override Disabled Addons: {all}
+I2026-12-07 10:30:33.595345 addonmanager.cpp:204] Loaded addon keyboard
+I2026-12-07 10:30:33.595681 inputmethodmanager.cpp:210] Found 1 input method(s) in addon keyboard
+I2026-12-07 10:30:33.605683 addonmanager.cpp:204] Loaded addon ai-chewing
+PASS 1 short F remains English with reversible lowercase preview
+PASS 2 fast F combination before deadline is ordinary English
+PASS 3 Shift F retains uppercase priority in English composition
+PASS 4 held F symbols stay after English prefix and commit only on Enter
+PASS 5 unused held F restores f once inside English composition
+PASS 6 used then emptied F layer does not restore f or delete preceding English
+PASS 7 Backspace on unused English F layer preserves base and unused release
+PASS 8 unmapped key resumes English typing after restoring unused f
+PASS 9 used F layer resumes original unmapped key in same English composition
+PASS 10 Enter within F gesture finalizes symbols without committing English prefix
+PASS 11 custom Unicode F symbol remains editable as one complete character
+PASS 12 default degree symbol can be deleted without invalid UTF-8
+PASS 13 modifier cancellation never replays F into English
+PASS 14 reset cancels pending English F timer and replay
+PASS 15 F gesture appends to original English text instead of accepting candidate preview
+PASS 16 combined English and F buffer respects composition length without losing output
+PASS 17 focus change never replays F or English prefix into another input context
+PASS 18 direct English F hold remains available
+TOTAL 18 ASCII F cases
+I2026-12-07 10:30:36.526162 addonmanager.cpp:306] Unloading addon ai-chewing
+I2026-12-07 10:30:36.530886 addonmanager.cpp:306] Unloading addon keyboard
+RUN isolated-context
+PASS: module loads, native F creates Bopomofo, dictionary remains isolated
+RUN packaged-module
+PASS: packaged shared module factory, early F chord, bundled 170-term catalog, isolated data
+PASS: all final headless suites completed

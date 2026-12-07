@@ -1,0 +1,23 @@
+test_add_update_and_backup_preserve_others (__main__.AppRulesTests.test_add_update_and_backup_preserve_others) ... ok
+test_app_listing_does_not_execute_desktop_commands (__main__.AppRulesTests.test_app_listing_does_not_execute_desktop_commands) ... ok
+test_binary_edit_updates_all_app_identifiers (__main__.AppRulesTests.test_binary_edit_updates_all_app_identifiers) ... ok
+test_conflicting_alias_modes_are_visible_until_explicit_edit (__main__.AppRulesTests.test_conflicting_alias_modes_are_visible_until_explicit_edit) ... ok
+test_defaults_only_when_missing (__main__.AppRulesTests.test_defaults_only_when_missing) ... ok
+test_desktop_wrapper_and_window_class_identity (__main__.AppRulesTests.test_desktop_wrapper_and_window_class_identity) ... ok
+test_empty_document_overrides_defaults (__main__.AppRulesTests.test_empty_document_overrides_defaults) ... ok
+test_english_desktop_names_are_searchable_by_chinese_category (__main__.AppRulesTests.test_english_desktop_names_are_searchable_by_chinese_category) ... ok
+test_ghostty_defaults_do_not_rewrite_existing_user_document (__main__.AppRulesTests.test_ghostty_defaults_do_not_rewrite_existing_user_document) ... ok
+test_group_update_normalizes_stored_identifier (__main__.AppRulesTests.test_group_update_normalizes_stored_identifier) ... ok
+test_identical_display_names_do_not_merge_unrelated_apps (__main__.AppRulesTests.test_identical_display_names_do_not_merge_unrelated_apps) ... ok
+test_invalid_ids_modes_and_duplicates_rejected (__main__.AppRulesTests.test_invalid_ids_modes_and_duplicates_rejected) ... ok
+test_malformed_user_data_is_not_replaced (__main__.AppRulesTests.test_malformed_user_data_is_not_replaced) ... ok
+test_oversized_file_rejected (__main__.AppRulesTests.test_oversized_file_rejected) ... ok
+test_remove_application_removes_all_aliases_only (__main__.AppRulesTests.test_remove_application_removes_all_aliases_only) ... ok
+test_remove_one_rule_preserves_others (__main__.AppRulesTests.test_remove_one_rule_preserves_others) ... ok
+test_running_programs_reads_comm_only (__main__.AppRulesTests.test_running_programs_reads_comm_only) ... ok
+test_symlink_is_not_modified (__main__.AppRulesTests.test_symlink_is_not_modified) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.030s
+
+OK

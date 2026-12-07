@@ -1216,3 +1216,9 @@ replace('src/eim.h', '_("Space as selection key"), true};', '_("Space as selecti
 
 from patch_recovery import apply as apply_recovery
 apply_recovery(replace)
+
+from patch_ascii_f_hold import apply as apply_ascii_f_hold
+apply_ascii_f_hold(replace)
+
+from patch_app_settings_entry import apply as apply_app_settings_entry
+apply_app_settings_entry(replace)

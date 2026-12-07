@@ -1,0 +1,44 @@
+I2026-12-07 10:30:25.180476 instance.cpp:1420] Override Enabled Addons: {keyboard, ai-chewing}
+I2026-12-07 10:30:25.182927 instance.cpp:1421] Override Disabled Addons: {all}
+I2026-12-07 10:30:25.184013 addonmanager.cpp:204] Loaded addon keyboard
+I2026-12-07 10:30:25.184359 inputmethodmanager.cpp:210] Found 1 input method(s) in addon keyboard
+I2026-12-07 10:30:25.192677 addonmanager.cpp:204] Loaded addon ai-chewing
+PASS 1 fresh settings match Windows page9 forward choice auto cursor and space behavior
+PASS 2 explicit existing settings override new-install defaults
+PASS 3 DefaultEnglish uses internal English, retaining addon
+PASS 4 DefaultEnglish retains short F
+PASS 5 DefaultFullSpace produces fullwidth English
+PASS 6 Shift Space toggles shape without changing language
+PASS 7 disabled Shift Space leaves shape unchanged
+PASS 8 EscCleanAllBuf clears completed composition explicitly
+BEFORE ESC 測試
+AFTER ESC 測試 COMMITS 0
+PASS 9 disabled EscCleanAllBuf preserves completed composition
+PASS 10 context reset clears stale text while preserving Escape preference
+PASS 11 automatic learning setting is applied to native backend
+PASS 12 disabled fullwidth Shift punctuation produces ASCII and restores Chinese mode
+PASS 13 enabled fullwidth Shift punctuation preserves native punctuation
+PASS 14 mode notification can be disabled
+PASS 15 enabled mode notification follows internal language
+PASS 16 Shift tap duration threshold rejects long presses independently of pair interval
+PASS 17 configured longer Shift duration accepts two clean taps
+PASS 18 Caps Lock LED policy synchronizes from observed modifier state
+PASS 19 Caps Lock press and release switch once with real modifier transition
+PASS 20 Caps mode disables double Shift and prevents native Shift from leaving addon
+PASS 21 Caps LED can instead lock English
+PASS 22 Caps change preserves unfinished Chinese text
+PASS 23 arrow candidate cursor chooses highlighted Chinese candidate
+PASS 24 candidate cursor can be disabled while native selection remains available
+PASS 25 modern backend applies candidate frequency sort and fuzzy conversion
+PASS 26 modern backend supports all three conversion modes
+PASS 27 supported extended layout: THL Pinyin Keyboard
+PASS 28 supported extended layout: MPS2 Pinyin Keyboard
+PASS 29 supported extended layout: Colemak Keyboard
+PASS 30 supported extended layout: Colemak DH ANSI Keyboard
+PASS 31 supported extended layout: Colemak DH Orth Keyboard
+PASS 32 supported extended layout: Workman Keyboard
+PASS 33 DefaultEnglish retains timed F symbol layer
+PASS 34 Caps English retains timed F symbol layer
+TOTAL 34 typing settings cases
+I2026-12-07 10:30:25.856910 addonmanager.cpp:306] Unloading addon ai-chewing
+I2026-12-07 10:30:25.861967 addonmanager.cpp:306] Unloading addon keyboard

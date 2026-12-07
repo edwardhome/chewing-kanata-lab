@@ -1,6 +1,8 @@
 """Exercise the installer only in copied bundles and disposable HOME directories."""
 from pathlib import Path
 import os
+import hashlib
+import json
 import re
 import shutil
 import subprocess
@@ -116,7 +118,7 @@ class InstallerTests(unittest.TestCase):
         # Independent package contract: omitting a file and its checksum must fail.
         names = (
             'engineering-terms.json', 'check_update.py', 'ai_chewing_settings.py',
-            'panel_setup.py', 'kimpanel/manifest.json', 'kimpanel/kimpanel-83.zip',
+            'panel_setup.py', 'installer_state.py', 'kimpanel/manifest.json', 'kimpanel/kimpanel-83.zip',
             'kimpanel/kimpanel-92.zip', 'kimpanel/source-83.tar.gz', 'kimpanel/source-92.tar.gz',
             'kimpanel/COPYING', 'kimpanel/NOTICE.txt',
             'settings_store.py', 'f-layer-defaults.json', 'app_rules.py',
@@ -207,10 +209,13 @@ class InstallerTests(unittest.TestCase):
         self.assertIn('Library=' + str(self.base / 'libai-chewing') + '\n',
                       self.addon.read_text())
 
-    def test_duplicate_registration_preserved(self):
+    def test_identical_install_is_idempotent(self):
         self.run_installer('install')
-        saved = {p: p.read_bytes() for p in (self.addon, self.entry)}
-        self.run_installer('install', success=False)
+        saved = {p: p.read_bytes() for p in (self.addon, self.entry, self.launcher)}
+        backups = sorted((self.data / 'ai-chewing/registration-backups').iterdir())
+        result = self.run_installer('install')
+        self.assertIn('已安裝且完整', result.stdout)
+        self.assertEqual(sorted((self.data / 'ai-chewing/registration-backups').iterdir()), backups)
         for path, content in saved.items():
             self.assertEqual(path.read_bytes(), content)
 
@@ -313,6 +318,234 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(self.addon.read_bytes(), saved_addon)
         self.assertEqual(self.entry.read_text(), 'unmanaged second registration\n')
 
+
+    def write_bundle_manifest(self, bundle):
+        files = sorted(p for p in bundle.rglob('*') if p.is_file() and p.name != 'SHA256SUMS')
+        (bundle / 'SHA256SUMS').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest() +
+            '  ' + p.relative_to(bundle).as_posix() + '\n' for p in files))
+
+    def install_previous(self, version='1.5.0'):
+        environment_key = {'1.5.0': 'AI_CHEWING_TEST_PREVIOUS_BUNDLE',
+                           '1.5.1': 'AI_CHEWING_TEST_PREVIOUS_151_BUNDLE',
+                           '1.4.0-dev.ubuntu.3': 'AI_CHEWING_TEST_PREVIOUS_DEV3_BUNDLE',
+                           '1.4.0-dev.ubuntu.4': 'AI_CHEWING_TEST_PREVIOUS_DEV4_BUNDLE'}.get(version)
+        supplied = os.environ.get(environment_key) if environment_key else None
+        if supplied:
+            previous_bundle = Path(supplied)
+        else:
+            previous_bundle = self.root / ('previous-' + version)
+            shutil.copytree(self.bundle, previous_bundle)
+            installer = previous_bundle / 'install-preview.py'
+            installer.write_text(installer.read_text().replace("VERSION = '" + VERSION + "'",
+                                                               "VERSION = '" + version + "'", 1))
+            self.write_bundle_manifest(previous_bundle)
+        result = subprocess.run([sys.executable, str(previous_bundle / 'install-preview.py'), 'install'],
+                                env=self.env, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        return self.data / 'ai-chewing/previews' / version
+
+    def registration_snapshot(self):
+        return {path: path.read_bytes() if path.exists() else None for path in (self.addon, self.entry, self.launcher)}
+
+    def test_previous_release_upgrades_with_exact_backup_and_preserved_data(self):
+        old_base = self.install_previous()
+        previous = self.registration_snapshot()
+        old_payload = {str(p.relative_to(old_base)): p.read_bytes() for p in old_base.rglob('*') if p.is_file()}
+        setting = self.config / 'fcitx5/conf/ai-chewing.conf'
+        setting.parent.mkdir(parents=True)
+        setting.write_bytes(b'Layout="ETen Keyboard"\nEnableAppInputRules=True\n')
+        custom = self.config / 'ai-chewing/app-rules.json'
+        custom.parent.mkdir(parents=True)
+        custom.write_bytes(b'{"version":1,"rules":[]}\n')
+        self.run_installer('install')
+        self.assertIn(str(self.base / 'libai-chewing'), self.addon.read_text())
+        self.assertEqual({str(p.relative_to(old_base)): p.read_bytes() for p in old_base.rglob('*') if p.is_file()}, old_payload)
+        self.assertEqual(setting.read_bytes(), b'Layout="ETen Keyboard"\nEnableAppInputRules=True\n')
+        self.assertEqual(custom.read_bytes(), b'{"version":1,"rules":[]}\n')
+        backups = [p for p in (self.data / 'ai-chewing/registration-backups').iterdir()
+                   if (p / 'transaction.json').is_file() and json.loads((p / 'transaction.json').read_text())['previous_version'] == '1.5.0']
+        self.assertEqual(len(backups), 1)
+        for name, path in zip(('addon.conf', 'inputmethod.conf', 'settings.desktop'), previous):
+            self.assertEqual((backups[0] / name).read_bytes(), previous[path])
+        self.assertEqual(json.loads((backups[0] / 'transaction.json').read_text())['status'], 'complete')
+
+    def test_check_previous_release_reports_upgrade_without_changes(self):
+        self.install_previous()
+        before = self.home_snapshot()
+        result = self.run_installer('check')
+        self.assertIn('可直接升級', result.stdout)
+        self.assertIn('目前註冊版本：1.5.0', result.stdout)
+        self.assertIn('（此檢查未執行）', result.stdout)
+        self.assertEqual(self.home_snapshot(), before)
+
+    def test_modified_managed_registration_is_preserved(self):
+        self.install_previous()
+        self.launcher.write_text(self.launcher.read_text() + 'X-UserSetting=true\n')
+        before = self.registration_snapshot()
+        result = self.run_installer('install', success=False)
+        self.assertIn('自訂修改', result.stderr)
+        self.assertEqual(self.registration_snapshot(), before)
+        self.assertFalse(self.base.exists())
+
+    def test_missing_previous_payload_is_preserved(self):
+        old_base = self.install_previous()
+        (old_base / 'libai-chewing.so').unlink()
+        before = self.registration_snapshot()
+        self.run_installer('install', success=False)
+        self.assertEqual(self.registration_snapshot(), before)
+        self.assertFalse(self.base.exists())
+
+    def test_modified_previous_payload_is_preserved(self):
+        old_base = self.install_previous()
+        (old_base / 'resources/engineering-terms.json').write_text('modified')
+        before = self.registration_snapshot()
+        self.run_installer('install', success=False)
+        self.assertEqual(self.registration_snapshot(), before)
+        self.assertFalse(self.base.exists())
+
+    def test_mixed_registration_versions_are_preserved(self):
+        self.install_previous()
+        self.entry.write_text(self.entry.read_text().replace('preview 1.5.0', 'preview 1.4.0', 1))
+        before = self.registration_snapshot()
+        result = self.run_installer('install', success=False)
+        self.assertIn('版本混合', result.stderr)
+        self.assertEqual(self.registration_snapshot(), before)
+
+    def test_newer_version_is_not_downgraded(self):
+        self.install_previous('1.6.0')
+        before = self.registration_snapshot()
+        result = self.run_installer('install', success=False)
+        self.assertIn('既有版本較新', result.stderr)
+        self.assertEqual(self.registration_snapshot(), before)
+        self.assertFalse(self.base.exists())
+
+    def test_same_version_changed_payload_is_preserved(self):
+        self.run_installer('install')
+        before = self.registration_snapshot()
+        (self.bundle / 'README.txt').write_text('different package same version')
+        self.write_bundle_manifest(self.bundle)
+        result = self.run_installer('install', success=False)
+        self.assertIn('Existing different package preserved', result.stderr)
+        self.assertEqual(self.registration_snapshot(), before)
+
+    def test_partial_known_registration_can_be_completed(self):
+        self.install_previous()
+        self.launcher.unlink()
+        self.run_installer('install')
+        self.assertTrue(self.launcher.is_file())
+        self.assertIn(VERSION, self.launcher.read_text())
+
+    def test_symlinked_registration_parent_is_preserved(self):
+        external = self.root / 'external-applications'
+        external.mkdir()
+        (self.data / 'applications').symlink_to(external, target_is_directory=True)
+        self.run_installer('install', success=False)
+        self.assertFalse(self.addon.exists())
+        self.assertFalse(list(external.iterdir()))
+
+    def test_panel_failure_during_upgrade_keeps_old_registration(self):
+        self.install_previous()
+        before = self.registration_snapshot()
+        code, out, destination, names, calls = self.run_desktop_installer(fail=True)
+        self.assertNotEqual(code, 0)
+        self.assertEqual(self.registration_snapshot(), before)
+        code, out, destination, names, calls = self.run_desktop_installer()
+        self.assertEqual(code, 0, out)
+        self.assertIn(VERSION, self.addon.read_text())
+
+    def test_upgrade_write_failure_rolls_back_previous_registration(self):
+        from unittest.mock import patch
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('installer_state', self.bundle / 'resources/installer_state.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        self.install_previous()
+        before = self.registration_snapshot()
+        original = module.os.replace
+        failed = False
+        def replace(source, target):
+            nonlocal failed
+            if Path(target) == self.entry and not failed:
+                failed = True
+                raise OSError('synthetic registration write failure')
+            return original(source, target)
+        with patch.dict(sys.modules, {'installer_state': module}), patch.object(module.os, 'replace', side_effect=replace):
+            code, out, destination, names, calls = self.run_desktop_installer(skip=True)
+        self.assertNotEqual(code, 0)
+        self.assertTrue(failed)
+        self.assertEqual(self.registration_snapshot(), before)
+        receipts = list((self.data / 'ai-chewing/registration-backups').glob('*/transaction.json'))
+        self.assertTrue(any(json.loads(p.read_text())['status'] == 'rolled-back' for p in receipts))
+        self.run_installer('install')
+        self.assertIn(VERSION, self.addon.read_text())
+
+    def test_legacy_development_release_4_upgrades(self):
+        self.install_previous('1.4.0-dev.ubuntu.4')
+        self.run_installer('install')
+        self.assertIn(VERSION, self.addon.read_text())
+
+    def test_previous_panel_release_151_upgrades(self):
+        self.install_previous('1.5.1')
+        self.run_installer('install')
+        self.assertIn(VERSION, self.addon.read_text())
+
+    def test_legacy_development_release_3_upgrades(self):
+        self.install_previous('1.4.0-dev.ubuntu.3')
+        self.run_installer('install')
+        self.assertIn(VERSION, self.addon.read_text())
+
+    def test_same_numeric_stable_release_is_not_downgraded_to_preview(self):
+        if '-dev.' not in VERSION:
+            self.skipTest('Only meaningful for development packages')
+        self.install_previous(VERSION.split('-')[0])
+        before = self.registration_snapshot()
+        result = self.run_installer('install', success=False)
+        self.assertIn('既有版本較新', result.stderr)
+        self.assertEqual(self.registration_snapshot(), before)
+
+    def test_package_copy_failure_leaves_no_partial_version(self):
+        from unittest.mock import patch
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('installer_state', self.bundle / 'resources/installer_state.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        self.install_previous()
+        before = self.registration_snapshot()
+        original = module.shutil.copy2
+        def copy(source, target, *args, **kwargs):
+            if Path(source).name == 'README.txt':
+                raise OSError('synthetic package copy failure')
+            return original(source, target, *args, **kwargs)
+        with patch.dict(sys.modules, {'installer_state': module}), patch.object(module.shutil, 'copy2', side_effect=copy):
+            code, out, destination, names, calls = self.run_desktop_installer(skip=True)
+        self.assertNotEqual(code, 0)
+        self.assertEqual(self.registration_snapshot(), before)
+        self.assertFalse(self.base.exists())
+        self.assertFalse(list(self.base.parent.glob('.install-*')))
+        self.run_installer('install')
+
+    def test_rollback_preserves_a_concurrent_external_change(self):
+        from unittest.mock import patch
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('installer_state', self.bundle / 'resources/installer_state.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        self.install_previous()
+        before = self.registration_snapshot()
+        original = module.os.replace
+        def replace(source, target):
+            if Path(target) == self.entry:
+                self.addon.write_bytes(b'concurrent external registration')
+                raise OSError('synthetic concurrent change')
+            return original(source, target)
+        with patch.dict(sys.modules, {'installer_state': module}), patch.object(module.os, 'replace', side_effect=replace):
+            code, out, destination, names, calls = self.run_desktop_installer(skip=True)
+        self.assertNotEqual(code, 0)
+        self.assertEqual(self.addon.read_bytes(), b'concurrent external registration')
+        self.assertEqual(self.entry.read_bytes(), before[self.entry])
+        self.assertEqual(self.launcher.read_bytes(), before[self.launcher])
+        receipts = list((self.data / 'ai-chewing/registration-backups').glob('*/transaction.json'))
+        self.assertTrue(any(json.loads(p.read_text())['status'] == 'rollback-conflict' for p in receipts))
 
     def run_desktop_installer(self, mode='install', shell='50.1', existing=False, incompatible=False, fail=False, skip=False):
         import contextlib, importlib.util, io, json, runpy, zipfile

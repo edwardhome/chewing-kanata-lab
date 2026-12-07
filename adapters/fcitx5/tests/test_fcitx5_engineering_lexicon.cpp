@@ -73,10 +73,37 @@ static void testChemicalPrefixProtection() {
     assert(comp.display() == "H₂O");
 }
 
+
+static void testLayerUnicodeEditing() {
+    EngineeringLexicon lex;
+    ASCIIComposition comp("Hi", lex);
+    assert(comp.insertLayerSymbols("λ°中", lex));
+    assert(comp.raw() == "Hiλ°中");
+    assert(comp.backspace(lex) && comp.raw() == "Hiλ°");
+    assert(comp.backspace(lex) && comp.raw() == "Hiλ");
+    assert(comp.insert("x", lex) && comp.raw() == "Hiλx");
+    const auto before = comp.raw();
+    for (const auto &bad : {std::string("\n"), std::string("\xC0\xAF"), std::string("\xED\xA0\x80"),
+                            std::string("\xF4\x90\x80\x80"), std::string("\xE2\x82"), std::string("\xC2\x85")}) {
+        assert(!comp.insertLayerSymbols(bad, lex));
+        assert(comp.raw() == before);
+    }
+    ASCIIComposition boundary(std::string(255, 'a'), lex);
+    assert(boundary.insertLayerSymbols("°", lex));
+    assert(!boundary.insertLayerSymbols("x", lex));
+    assert(boundary.backspace(lex) && boundary.raw() == std::string(255, 'a'));
+    std::string degrees;
+    for (int i = 0; i < 257; ++i) degrees += "°";
+    ASCIIComposition truncated(degrees, lex);
+    assert(truncated.raw().size() == 512);
+    assert(truncated.backspace(lex) && truncated.raw().size() == 510);
+}
+
 int main() {
+    testLayerUnicodeEditing();
     testChemicalPrefixProtection();
     testEngineeringTermsJsonAndCompletions();
     testASCIIComposition();
-    std::cout << "All 3 Fcitx5 engineering lexicon test suites passed." << std::endl;
+    std::cout << "All 4 Fcitx5 engineering lexicon test suites passed." << std::endl;
     return 0;
 }

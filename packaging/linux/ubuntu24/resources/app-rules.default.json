@@ -45,6 +45,16 @@
       "app_id": "org.gnome.nautilus",
       "display_name": "Files",
       "mode": "english"
+    },
+    {
+      "app_id": "ghostty",
+      "display_name": "Ghostty",
+      "mode": "english"
+    },
+    {
+      "app_id": "com.mitchellh.ghostty",
+      "display_name": "Ghostty",
+      "mode": "english"
     }
   ]
 }

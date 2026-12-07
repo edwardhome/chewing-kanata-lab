@@ -1,0 +1,8 @@
+VERSION 1.5.0 EXIT 0
+Registered AI Chewing Ubuntu 1.5.0. No input method was started or restarted.
+When ready, restart your Fcitx5 session and add AI Chewing (Ubuntu) using Fcitx5 configuration.
+Open AI新酷音設定 from the applications menu to manage keyboard, F layer, app rules and dictionaries.
+
+VERSION 1.5.1 EXIT 1
+目前未辨識為 GNOME 桌面，保留原候選面板。
+Existing registration preserved: /home/defu/Documents/project/ckai-ubuntu24-build/work/linux-151-installer-verify/data/fcitx5/addon/ai-chewing.conf. Remove the old registration with its original installer first.

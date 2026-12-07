@@ -37,6 +37,31 @@ bool startsWithCaseInsensitive(const std::string &haystack, const std::string &n
     return true;
 }
 
+// Count complete printable Unicode scalars; layer insertion must not corrupt UTF-8.
+std::optional<size_t> printableScalarCount(const std::string &text) {
+    size_t count = 0;
+    for (size_t i = 0; i < text.size();) {
+        const auto lead = static_cast<unsigned char>(text[i]);
+        uint32_t code = 0, minimum = 0;
+        size_t width = 0;
+        if (lead < 0x80) { code = lead; width = 1; }
+        else if (lead >= 0xC2 && lead <= 0xDF) { code = lead & 0x1F; width = 2; minimum = 0x80; }
+        else if (lead >= 0xE0 && lead <= 0xEF) { code = lead & 0x0F; width = 3; minimum = 0x800; }
+        else if (lead >= 0xF0 && lead <= 0xF4) { code = lead & 7; width = 4; minimum = 0x10000; }
+        else return std::nullopt;
+        if (i + width > text.size()) return std::nullopt;
+        for (size_t j = 1; j < width; ++j) {
+            const auto byte = static_cast<unsigned char>(text[i+j]);
+            if ((byte & 0xC0) != 0x80) return std::nullopt;
+            code = (code << 6) | (byte & 0x3F);
+        }
+        if (code < minimum || code > 0x10FFFF || (code >= 0xD800 && code <= 0xDFFF) ||
+            code < 0x20 || (code >= 0x7F && code <= 0x9F)) return std::nullopt;
+        i += width; ++count;
+    }
+    return count;
+}
+
 bool isAllowedAsciiOrDegree(const std::string &s) {
     size_t i = 0;
     while (i < s.size()) {
@@ -421,9 +446,17 @@ ASCIIComposition::ASCIIComposition(const std::string &raw,
                                    std::optional<size_t> cursor,
                                    size_t selectedIndex) {
     if (isAllowedAsciiOrDegree(raw)) {
-        raw_ = raw.substr(0, MAX_ASCII_COMP_LEN);
+        size_t end = 0, count = 0;
+        while (end < raw.size() && count < MAX_ASCII_COMP_LEN) {
+            ++end;
+            while (end < raw.size() && (static_cast<unsigned char>(raw[end]) & 0xC0) == 0x80) ++end;
+            ++count;
+        }
+        raw_ = raw.substr(0, end);
     }
     cursor_ = cursor ? std::min(*cursor, raw_.size()) : raw_.size();
+    while (cursor_ > 0 && cursor_ < raw_.size() &&
+           (static_cast<unsigned char>(raw_[cursor_]) & 0xC0) == 0x80) --cursor_;
     selectedIndex_ = selectedIndex;
     rebuildCandidates(lexicon);
 }
@@ -455,10 +488,15 @@ const std::string &ASCIIComposition::display() const {
 }
 
 bool ASCIIComposition::insert(const std::string &literal, const EngineeringLexicon &lexicon) {
-    if (literal.empty() || !isAllowedAsciiOrDegree(literal) ||
-        raw_.size() + literal.size() > MAX_ASCII_COMP_LEN) {
-        return false;
-    }
+    if (!isAllowedAsciiOrDegree(literal)) return false;
+    return insertLayerSymbols(literal, lexicon);
+}
+
+bool ASCIIComposition::insertLayerSymbols(const std::string &literal, const EngineeringLexicon &lexicon) {
+    const auto baseCount = printableScalarCount(raw_);
+    const auto addedCount = printableScalarCount(literal);
+    if (literal.empty() || !baseCount || !addedCount ||
+        *baseCount + *addedCount > MAX_ASCII_COMP_LEN) return false;
     raw_.insert(cursor_, literal);
     cursor_ += literal.size();
     selectedIndex_ = 0;
@@ -471,8 +509,10 @@ bool ASCIIComposition::backspace(const EngineeringLexicon &lexicon) {
         return false;
     }
     // If selected candidate differs from raw, revert to raw on edit first
-    raw_.erase(cursor_ - 1, 1);
-    --cursor_;
+    size_t previous = cursor_ - 1;
+    while (previous > 0 && (static_cast<unsigned char>(raw_[previous]) & 0xC0) == 0x80) --previous;
+    raw_.erase(previous, cursor_ - previous);
+    cursor_ = previous;
     selectedIndex_ = 0;
     rebuildCandidates(lexicon);
     return true;

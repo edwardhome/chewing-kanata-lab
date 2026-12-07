@@ -1,0 +1,18 @@
+PASS actual native D-Bus GetConfig schema preserved
+PASS native settings exposes complete settings External button
+PASS External command resolves loaded module resources
+PASS External command is not a writable persisted option
+PASS applications.png fits private 1366x768 screen
+PASS terminal quick picker supports Chinese search
+PASS terminal-picker.png fits private 1366x768 screen
+PASS files quick picker supports Chinese search
+PASS files-picker.png fits private 1366x768 screen
+PASS dialog confirmation alone leaves user file untouched
+PASS actual Apply saves whole selected app alias group
+PASS actual Apply saves file manager alias group
+PASS APP toggle reaches actual Fcitx SetConfig
+PASS Caps Lock priority disables APP toggle
+PASS actual saved settings restore toggle and Caps sensitivity
+PASS GUI reload restores grouped rules
+PASS Apply and ReloadAddonConfig preserve complete schema and External URI
+PASS 17 private D-Bus/GTK checks; no live session connected

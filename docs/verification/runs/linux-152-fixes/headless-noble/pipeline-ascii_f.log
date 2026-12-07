@@ -1,0 +1,26 @@
+I2026-12-07 02:30:02.919370 instance.cpp:1346] Override Enabled Addons: {keyboard, ai-chewing}
+I2026-12-07 02:30:02.919591 instance.cpp:1347] Override Disabled Addons: {all}
+I2026-12-07 02:30:02.922605 addonmanager.cpp:195] Loaded addon keyboard
+I2026-12-07 02:30:02.923214 inputmethodmanager.cpp:190] Found 1 input method(s) in addon keyboard
+I2026-12-07 02:30:02.934932 addonmanager.cpp:195] Loaded addon ai-chewing
+PASS 1 short F remains English with reversible lowercase preview
+PASS 2 fast F combination before deadline is ordinary English
+PASS 3 Shift F retains uppercase priority in English composition
+PASS 4 held F symbols stay after English prefix and commit only on Enter
+PASS 5 unused held F restores f once inside English composition
+PASS 6 used then emptied F layer does not restore f or delete preceding English
+PASS 7 Backspace on unused English F layer preserves base and unused release
+PASS 8 unmapped key resumes English typing after restoring unused f
+PASS 9 used F layer resumes original unmapped key in same English composition
+PASS 10 Enter within F gesture finalizes symbols without committing English prefix
+PASS 11 custom Unicode F symbol remains editable as one complete character
+PASS 12 default degree symbol can be deleted without invalid UTF-8
+PASS 13 modifier cancellation never replays F into English
+PASS 14 reset cancels pending English F timer and replay
+PASS 15 F gesture appends to original English text instead of accepting candidate preview
+PASS 16 combined English and F buffer respects composition length without losing output
+PASS 17 focus change never replays F or English prefix into another input context
+PASS 18 direct English F hold remains available
+TOTAL 18 ASCII F cases
+I2026-12-07 02:30:05.890053 addonmanager.cpp:298] Unloading addon ai-chewing
+I2026-12-07 02:30:05.891203 addonmanager.cpp:298] Unloading addon keyboard

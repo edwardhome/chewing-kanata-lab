@@ -1,0 +1,4 @@
+2026-12-07T09:59:22+08:00 WorkstationY org.fcitx.Fcitx5.desktop[102908]: I2026-12-07 09:59:22.123437 addonmanager.cpp:204] Loaded addon ai-chewing
+2026-12-07T10:01:22+08:00 WorkstationY org.fcitx.Fcitx5.desktop[110447]: W2026-12-07 10:01:22.428727 inputmethodmanager.cpp:111] Group Item ai-chewing in group Default is not valid. Removed.
+2026-12-07T10:01:22+08:00 WorkstationY org.fcitx.Fcitx5.desktop[110447]: I2026-12-07 10:01:22.428973 instance.cpp:396] Items in 預設: [InputMethodGroupItem(keyboard-us,layout=), InputMethodGroupItem(chewing,layout=)]
+2026-12-07T10:05:08+08:00 WorkstationY org.fcitx.Fcitx5.desktop[121718]: I2026-12-07 10:05:08.256492 addonmanager.cpp:204] Loaded addon ai-chewing

@@ -9,7 +9,7 @@ import shutil
 import sys
 sys.dont_write_bytecode = True
 
-VERSION = '1.5.1'
+VERSION = '1.5.2-dev.ubuntu.1'
 REQUIRED_FILES = {
     'libai-chewing.so', 'ai-chewing.conf', 'install-preview.py',
     'UPSTREAM-COPYING', 'corresponding-source.tar.gz', 'README.txt',
@@ -33,7 +33,7 @@ def verify_bundle(src):
             resource_files.add(path.relative_to(src).as_posix())
     required = REQUIRED_FILES | resource_files
     if not {'resources/engineering-terms.json', 'resources/check_update.py',
-            'resources/panel_setup.py', 'resources/kimpanel/manifest.json',
+            'resources/panel_setup.py', 'resources/installer_state.py', 'resources/kimpanel/manifest.json',
             'resources/kimpanel/kimpanel-83.zip', 'resources/kimpanel/kimpanel-92.zip',
             'resources/kimpanel/source-83.tar.gz', 'resources/kimpanel/source-92.tar.gz',
             'resources/kimpanel/COPYING', 'resources/kimpanel/NOTICE.txt',
@@ -89,15 +89,22 @@ entry = data / 'fcitx5/inputmethod/ai-chewing.conf'
 launcher = data / 'applications/ai-chewing-settings.desktop'
 marker = f'# Managed by AI-Chewing Ubuntu preview {VERSION}\n'
 
-# Validate every target before deleting any registration. Never follow links.
+# Explicit removal still only accepts this exact version's registrations.
 if mode == 'remove':
-    for path in (addon, entry, launcher):
-        if exists(path) and (path.is_symlink() or not path.is_file()
-                             or not path.read_text().startswith(marker)):
-            raise SystemExit(f'Refusing to remove unmanaged file: {path}')
-    for path in (addon, entry, launcher):
-        if path.exists():
-            path.unlink()
+    sys.path.insert(0, str(Path(__file__).resolve().parent / 'resources'))
+    import installer_state as registration
+    try:
+        with registration.installation_lock(data):
+            for path in (addon, entry, launcher):
+                registration.safe_parents(path, data)
+                content = registration.regular_bytes(path)
+                if content is not None and not content.startswith(marker.encode()):
+                    raise ValueError(f'Refusing to remove unmanaged file: {path}')
+            for path in (addon, entry, launcher):
+                if exists(path):
+                    path.unlink()
+    except (OSError, ValueError) as error:
+        raise SystemExit(str(error))
     print('AI Chewing registration removed. Dictionary, settings, binaries and shared Kimpanel retained. Restart Fcitx5 yourself when ready.')
     raise SystemExit(0)
 
@@ -111,14 +118,23 @@ except (ImportError, ValueError):
     raise SystemExit('設定界面需要 python3-gi 和 gir1.2-gtk-3.0；請先安裝依賴，再更新輸入法。')
 sys.path.insert(0, str(src / 'resources'))
 import panel_setup
+import installer_state as registration
 try:
     panel_plan = ({'status': 'skipped', 'message': '已明確略過桌面面板設定。'}
                   if skip_panel else panel_setup.prepare(src / 'resources', force=mode == 'panel'))
 except Exception as error:
     raise SystemExit('桌面面板檢查未完成：' + str(error))
-print(panel_plan['message'])
+print('面板預計處理：' + panel_plan['message'] + ('（此檢查未執行）' if mode == 'check' else ''))
 if mode == 'check':
+    try:
+        previous_version, _ = registration.inspect_registration(data, VERSION)
+    except (OSError, ValueError) as error:
+        raise SystemExit(str(error))
+    print('目前註冊版本：' + (previous_version or '尚未註冊'))
+    if previous_version and previous_version != VERSION:
+        print(f'可直接升級 {previous_version} → {VERSION}；舊版程式、設定與詞庫保留。')
     print('Package and GTK dependencies verified. No installed files were changed.')
+    print('此檢查不代表目前已啟用；安裝並重新啟動 Fcitx5 後，請選擇 AI新酷音（Ubuntu）。')
     raise SystemExit(0)
 if mode == 'panel':
     try:
@@ -126,52 +142,27 @@ if mode == 'panel':
     except Exception as error:
         raise SystemExit(str(error))
     raise SystemExit(0)
-for path in (addon, entry, launcher):
-    if exists(path):
-        raise SystemExit(f'Existing registration preserved: {path}. Remove the old registration with its original installer first.')
-library = base / 'libai-chewing.so'
-resource_target = base / 'resources'
-if base.is_symlink() or library.is_symlink() or resource_target.is_symlink():
-    raise SystemExit('Linked package destination preserved.')
-if exists(base):
-    if not base.is_dir() or not library.is_file() or library.read_bytes() != (src / library.name).read_bytes():
-        raise SystemExit('Existing different package preserved.')
-    if not resource_target.is_dir():
-        raise SystemExit('Existing package missing resources; preserved for inspection.')
-    verify_bundle(base)
-    if (base / 'SHA256SUMS').read_bytes() != (src / 'SHA256SUMS').read_bytes():
-        raise SystemExit('Existing different package resources preserved.')
+try:
+    with registration.installation_lock(data):
+        previous_version, previous = registration.inspect_registration(data, VERSION)
+        registration.stage_bundle(src, base, verify_bundle)
+        try:
+            panel_result = panel_setup.apply(panel_plan)
+        except Exception as error:
+            raise ValueError('面板設定未完成，原輸入法註冊保持不變；可直接重試安裝。\n' + str(error)) from error
+        desired = registration.registration_bytes(data, VERSION, (src / 'ai-chewing.conf').read_text())
+        backup = registration.install_registration(data, VERSION, previous_version, previous, desired)
+except (OSError, ValueError) as error:
+    raise SystemExit(str(error))
+if previous_version == VERSION and backup is None:
+    print(f'AI新酷音 {VERSION} 已安裝且完整；已保留原有設定。')
+elif previous_version:
+    print(f'已升級 AI新酷音 {previous_version} → {VERSION}。舊版程式、設定與詞庫保留。')
 else:
-    base.mkdir(parents=True)
-    for name in REQUIRED_FILES | {'SHA256SUMS'}:
-        shutil.copy2(src / name, base / name)
-    shutil.copytree(src / 'resources', resource_target)
-try:
-    panel_result = panel_setup.apply(panel_plan)
-except Exception as error:
-    raise SystemExit('面板設定未完成，尚未建立新酷音註冊；可直接重試安裝。\n' + str(error))
-addon.parent.mkdir(parents=True, exist_ok=True)
-entry.parent.mkdir(parents=True, exist_ok=True)
-launcher.parent.mkdir(parents=True, exist_ok=True)
-addon_text = marker + f'[Addon]\nName=AI Chewing Ubuntu\nCategory=InputMethod\nType=SharedLibrary\nOnDemand=True\nConfigurable=True\nLibrary={base}/libai-chewing\n\n[Addon/OptionalDependencies]\n0=chttrans\n'
-def desktop_quote(value):
-    raw = str(value).replace('\\', '\\\\').replace('"', '\\"').replace('`', '\\`').replace('$', '\\$').replace('%', '%%')
-    return '"' + raw.replace('\\', '\\\\') + '"'
-
-launcher_text = marker + '[Desktop Entry]\nType=Application\nName=AI新酷音設定\nComment=鍵盤、F 分層、APP 模式與詞庫\nExec=/usr/bin/python3 -B ' + desktop_quote(resource_target / 'ai_chewing_settings.py') + '\nIcon=' + str(resource_target / 'icons/hicolor/48x48/apps/fcitx-chewing.png') + '\nTerminal=false\nCategories=Settings;Utility;\n'
-created = []
-try:
-    # Exclusive creation protects files that appeared after the preflight.
-    for path, content in ((addon, addon_text), (entry, marker + (src / 'ai-chewing.conf').read_text().replace('Icon=fcitx-chewing', 'Icon=' + str(resource_target / 'icons/hicolor/48x48/apps/fcitx-chewing.png'))), (launcher, launcher_text)):
-        with path.open('x') as stream:
-            created.append(path)
-            stream.write(content)
-except OSError:
-    for path in created:
-        path.unlink()
-    raise
-print('Registered AI Chewing Ubuntu 1.5.1. No input method was started or restarted.')
-print('When ready, restart your Fcitx5 session and add AI Chewing (Ubuntu) using Fcitx5 configuration.')
-print('Open AI新酷音設定 from the applications menu to manage keyboard, F layer, app rules and dictionaries.')
-
+    print(f'已安裝 AI新酷音 {VERSION}。輸入法尚未啟動或重新啟動。')
+if backup:
+    print('註冊備份：' + str(backup))
+print('輸入法尚未重新啟動。請儲存工作後自行重新啟動 Fcitx5，或登出再登入。')
+print('請在 Fcitx5 設定加入並選擇 AI新酷音（Ubuntu）；一般新酷音是不同的輸入法項目。')
+print('請在應用程式選單開啟「AI新酷音設定」，管理鍵盤、F 分層、APP 規則與詞庫。')
 print(panel_result['message'])

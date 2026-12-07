@@ -23,7 +23,7 @@ def copy_resources(repo, target):
     managed = repo / 'packaging/linux/ubuntu24/ai_chewing_lexicon.py'
     if managed.exists():
         shutil.copy2(managed, target)
-    (target / 'VERSION').write_text('1.5.1\n')
+    (target / 'VERSION').write_text('1.5.2-dev.ubuntu.1\n')
 
 if __name__ == '__main__':
     if len(sys.argv) != 2:

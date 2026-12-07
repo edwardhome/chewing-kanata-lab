@@ -1,0 +1,75 @@
+-- The C compiler identification is GNU 13.3.0
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found PkgConfig: /usr/bin/pkg-config (found version "1.8.1") 
+-- Installing in the same prefix as Fcitx, adopting their path scheme by default
+-- Found Gettext: /usr/bin/msgmerge (found version "0.21") 
+-- Checking for module 'chewing>=0.5.0'
+--   Found chewing, version 0.6.0
+ai-chewing
+-- The following REQUIRED packages have been found:
+
+ * ECM
+ * PkgConfig
+ * Fcitx5Core (required version >= 5.0.2)
+ * Gettext
+
+-- Configuring done (0.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: /work/linux-152-validation/build-final-v2
+[1/18] Building CXX object src/CMakeFiles/ai-chewing.dir/fcitx5_json.cpp.o
+[2/18] Building CXX object src/CMakeFiles/ai-chewing.dir/fcitx5_f_hold.cpp.o
+[3/18] Building CXX object src/CMakeFiles/ai-chewing.dir/fcitx5_app_rules.cpp.o
+[4/18] Building CXX object src/CMakeFiles/ai-chewing.dir/eim.cpp.o
+[5/18] Building CXX object src/CMakeFiles/ai-chewing.dir/fcitx5_ollama.cpp.o
+[6/18] Building CXX object src/CMakeFiles/ai-chewing.dir/fcitx5_engineering_lexicon.cpp.o
+[7/18] Generating fcitx5-chewing-ca.mo
+[8/18] Generating fcitx5-chewing-da.mo
+[9/18] Generating fcitx5-chewing-de.mo
+[10/18] Generating fcitx5-chewing-he.mo
+[11/18] Generating fcitx5-chewing-ja.mo
+[12/18] Generating fcitx5-chewing-ko.mo
+[13/18] Generating fcitx5-chewing-ru.mo
+[14/18] Generating fcitx5-chewing-tr.mo
+[15/18] Building CXX object src/CMakeFiles/ai-chewing.dir/fcitx5_user_dict_policy.cpp.o
+[16/18] Generating fcitx5-chewing-zh_CN.mo
+[17/18] Generating fcitx5-chewing-zh_TW.mo
+[18/18] Linking CXX shared module src/libai-chewing.so
+-- Install configuration: "Release"
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/lib/fcitx5/libai-chewing.so
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/share/fcitx5/inputmethod/ai-chewing.conf
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/share/icons/hicolor/16x16
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/share/icons/hicolor/16x16/apps
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/share/icons/hicolor/16x16/apps/org.fcitx.Fcitx5.fcitx-chewing.png
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/share/icons/hicolor/16x16/apps/fcitx-chewing.png
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/share/icons/hicolor/22x22
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/share/icons/hicolor/22x22/apps
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/share/icons/hicolor/22x22/apps/org.fcitx.Fcitx5.fcitx-chewing.png
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/share/icons/hicolor/22x22/apps/fcitx-chewing.png
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/share/icons/hicolor/24x24
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/share/icons/hicolor/24x24/apps
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/share/icons/hicolor/24x24/apps/org.fcitx.Fcitx5.fcitx-chewing.png
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/share/icons/hicolor/24x24/apps/fcitx-chewing.png
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/share/icons/hicolor/48x48
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/share/icons/hicolor/48x48/apps
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/share/icons/hicolor/48x48/apps/org.fcitx.Fcitx5.fcitx-chewing.png
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/share/icons/hicolor/48x48/apps/fcitx-chewing.png
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/share/locale/ca/LC_MESSAGES/fcitx5-chewing.mo
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/share/locale/da/LC_MESSAGES/fcitx5-chewing.mo
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/share/locale/de/LC_MESSAGES/fcitx5-chewing.mo
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/share/locale/he/LC_MESSAGES/fcitx5-chewing.mo
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/share/locale/ja/LC_MESSAGES/fcitx5-chewing.mo
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/share/locale/ko/LC_MESSAGES/fcitx5-chewing.mo
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/share/locale/ru/LC_MESSAGES/fcitx5-chewing.mo
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/share/locale/tr/LC_MESSAGES/fcitx5-chewing.mo
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/share/locale/zh_CN/LC_MESSAGES/fcitx5-chewing.mo
+-- Installing: /work/linux-152-validation/build-final-v2/stage/usr/share/locale/zh_TW/LC_MESSAGES/fcitx5-chewing.mo

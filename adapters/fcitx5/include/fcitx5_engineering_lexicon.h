@@ -96,6 +96,7 @@ public:
     const std::string &display() const;
 
     bool insert(const std::string &literal, const EngineeringLexicon &lexicon);
+    bool insertLayerSymbols(const std::string &literal, const EngineeringLexicon &lexicon);
     bool backspace(const EngineeringLexicon &lexicon);
     bool cycle(int direction, const EngineeringLexicon &lexicon);
     bool select(size_t index, const EngineeringLexicon &lexicon);

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import unittest
+from unittest.mock import patch
 from check_update import select_release, RELEASE_PREFIX
 
 def release(tag, **extra):
@@ -14,7 +15,8 @@ class UpdateTests(unittest.TestCase):
         self.assertTrue(value["update_available"])
 
     def test_equal_is_not_update(self):
-        self.assertFalse(select_release([release("ubuntu-v1.5.1")])["update_available"])
+        with patch("check_update.CURRENT_VERSION","1.5.2"):
+            self.assertFalse(select_release([release("ubuntu-v1.5.2")])["update_available"])
 
     def test_old_is_not_update(self):
         self.assertFalse(select_release([release("ubuntu-v1.4.0")])["update_available"])
@@ -30,6 +32,13 @@ class UpdateTests(unittest.TestCase):
 
     def test_untrusted_release_rejected(self):
         self.assertIsNone(select_release([release("ubuntu-v1.5.2",html_url="https://example.com")]))
+
+    def test_stable_replaces_same_version_candidate(self):
+        with patch("check_update.CURRENT_VERSION","1.5.2-dev.ubuntu.1"):
+            self.assertTrue(select_release([release("ubuntu-v1.5.2")])["update_available"])
+            self.assertFalse(select_release([release("ubuntu-v1.5.1")])["update_available"])
+        with patch("check_update.CURRENT_VERSION","1.5.2"):
+            self.assertFalse(select_release([release("ubuntu-v1.5.2")])["update_available"])
 
     def test_bad_shape(self):
         with self.assertRaises(ValueError):select_release({})

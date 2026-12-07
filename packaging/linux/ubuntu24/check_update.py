@@ -5,7 +5,7 @@ import re
 import urllib.error
 import urllib.request
 
-CURRENT_VERSION = "1.5.1"
+CURRENT_VERSION = "1.5.2-dev.ubuntu.1"
 RELEASES_API = "https://api.github.com/repos/edwardhome/chewing-kanata-lab/releases?per_page=100"
 RELEASE_PREFIX = "https://github.com/edwardhome/chewing-kanata-lab/releases/"
 
@@ -18,6 +18,9 @@ def version_tuple(tag):
 def select_release(releases):
     if not isinstance(releases, list):
         raise ValueError("Invalid release response")
+    current = version_tuple("v" + CURRENT_VERSION.split("-", 1)[0])
+    if current is None:
+        raise ValueError("Invalid current version")
     candidates = []
     for release in releases:
         if not isinstance(release, dict) or release.get("draft") or release.get("prerelease"):
@@ -40,7 +43,7 @@ def select_release(releases):
                 break
         candidates.append((version, {"tag": tag, "version": ".".join(map(str, version)),
             "name": release.get("name", tag), "url": url, "asset_url": asset_url,
-            "prerelease": False, "update_available": version > tuple(map(int, CURRENT_VERSION.split(".")))}))
+            "prerelease": False, "update_available": (version > current or (version == current and "-" in CURRENT_VERSION))}))
     return max(candidates, key=lambda row: row[0])[1] if candidates else None
 
 

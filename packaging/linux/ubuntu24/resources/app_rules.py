@@ -2,6 +2,7 @@
 """Maintain exact Fcitx program rules without reading titles or typed text."""
 import argparse
 import configparser
+import copy
 import json
 import os
 from pathlib import Path
@@ -12,6 +13,20 @@ import tempfile
 MAX_BYTES = 1048576
 MAX_RULES = 256
 DEFAULTS = Path(__file__).with_name('app-rules.default.json')
+# These IDs describe the same applications across GTK, D-Bus and desktop files.
+KNOWN_APP_ALIASES = (
+    frozenset(('ptyxis', 'org.gnome.ptyxis')),
+    frozenset(('gnome-terminal', 'gnome-terminal-server', 'org.gnome.terminal')),
+    frozenset(('kgx', 'org.gnome.console')),
+    frozenset(('nautilus', 'org.gnome.nautilus')),
+    frozenset(('ghostty', 'com.mitchellh.ghostty')),
+)
+GENERIC_LAUNCHERS = frozenset((
+    'env', 'flatpak', 'snap', 'gtk-launch', 'gio', 'gjs', 'java',
+    'sh', 'bash', 'dash', 'zsh', 'python', 'python2', 'python3',
+    'perl', 'ruby', 'node', 'electron',
+))
+
 
 
 def config_path():
@@ -147,6 +162,107 @@ def running_programs(proc_root=Path('/proc')):
     return programs
 
 
+def desktop_executable(command):
+    """Read a desktop command without executing it or treating a shared runner as an app."""
+    args = shlex.split(command)
+    if not args:
+        return ''
+    if normalize_app_id(args[0]) == 'env':
+        args = args[1:]
+        while args and ('=' in args[0] or args[0] in ('--', '-i', '--ignore-environment')):
+            args = args[1:]
+        # Unknown env options are not guessed; a desktop ID remains usable.
+        if not args or args[0].startswith('-'):
+            return ''
+    name = normalize_app_id(args[0])
+    if name in GENERIC_LAUNCHERS or name.startswith(('python2.', 'python3.')):
+        return ''
+    return name
+
+
+def application_category(app):
+    categories = set(app.get('categories', ()))
+    app_id = normalize_app_id(app['app_id'])
+    executable = app.get('executable', '')
+    if 'TerminalEmulator' in categories or any(
+            app_id in group or executable in group for group in KNOWN_APP_ALIASES
+            if 'nautilus' not in group):
+        return 'terminal'
+    if 'FileManager' in categories or app_id in ('org.gnome.nautilus', 'nautilus'):
+        return 'files'
+    return 'other'
+
+
+def application_search_text(app):
+    keywords = {'terminal': '終端機 命令列 terminal shell',
+                'files': '檔案總管 檔案 files file manager', 'other': ''}
+    return ' '.join((app['app_id'], app['display_name'], app.get('executable', ''),
+                     keywords[application_category(app)])).casefold()
+
+
+def application_aliases(app_id, applications=()):
+    """Resolve explicit identity aliases, never display-name similarity."""
+    aliases = {normalize_app_id(app_id)}
+    groups = list(KNOWN_APP_ALIASES)
+    for app in applications:
+        group = {normalize_app_id(app['app_id'])}
+        for value in (app.get('executable'), app.get('startup_wm_class')):
+            if value:
+                normalized = normalize_app_id(value)
+                if normalized not in GENERIC_LAUNCHERS:
+                    group.add(normalized)
+        groups.append(group)
+    # A desktop ID can join a known process/GTK group via its executable alias.
+    while True:
+        expanded = aliases | set().union(*(set(group) for group in groups if aliases & group))
+        if expanded == aliases:
+            return aliases
+        aliases = expanded
+
+
+def grouped_rules(document, applications=()):
+    validate_document(document)
+    result = []
+    remaining = list(document['rules'])
+    while remaining:
+        first = remaining[0]
+        aliases = application_aliases(first['app_id'], applications)
+        members = [rule for rule in remaining if normalize_app_id(rule['app_id']) in aliases]
+        remaining = [rule for rule in remaining if normalize_app_id(rule['app_id']) not in aliases]
+        ids = [normalize_app_id(rule['app_id']) for rule in members]
+        modes = {rule['mode'] for rule in members}
+        display = next((app['display_name'] for app in applications
+                        if normalize_app_id(app['app_id']) in aliases), first['display_name'])
+        result.append({'app_id': ids[0], 'display_name': display, 'aliases': sorted(aliases),
+                       'configured_ids': ids, 'mode': first['mode'], 'mixed': len(modes) != 1})
+    return result
+
+
+def update_application(document, app_id, mode, display_name='', previous_id=None, applications=()):
+    proposed = copy.deepcopy(validate_document(document))
+    app_id = normalize_app_id(app_id)
+    aliases = application_aliases(app_id, applications)
+    replaced = set(aliases)
+    if previous_id is not None:
+        replaced |= application_aliases(previous_id, applications)
+    proposed['rules'] = [rule for rule in proposed['rules']
+                         if normalize_app_id(rule['app_id']) not in replaced]
+    name = display_name.strip() or next(
+        (app['display_name'] for app in applications
+         if normalize_app_id(app['app_id']) in aliases), app_id)
+    for alias in sorted(aliases):
+        proposed['rules'].append({'app_id': alias, 'display_name': name, 'mode': mode})
+    return validate_document(proposed)
+
+
+def remove_application(document, app_id, applications=()):
+    proposed = copy.deepcopy(validate_document(document))
+    aliases = application_aliases(app_id, applications)
+    proposed['rules'] = [rule for rule in proposed['rules']
+                         if normalize_app_id(rule['app_id']) not in aliases]
+    return proposed
+
+
 def list_applications(include_running=True, directories=None):
     """GUI API: rows have app_id, display_name, running, executable, desktop_file."""
     if directories is None:
@@ -165,9 +281,11 @@ def list_applications(include_running=True, directories=None):
                 if app_id in result or row.get('Type') != 'Application' or row.get('Hidden', '').lower() == 'true':
                     continue
                 name = row.get('Name[zh_TW]') or row.get('Name[zh_Hant]') or row.get('Name') or app_id
-                args = shlex.split(row.get('Exec', ''))
-                exe = normalize_app_id(args[0]) if args else ''
-                result[app_id] = {'app_id': app_id, 'display_name': name, 'running': app_id in running or exe in running, 'executable': exe, 'desktop_file': str(path)}
+                exe = desktop_executable(row.get('Exec', ''))
+                wm_class = row.get('StartupWMClass', '').strip()
+                if wm_class:
+                    wm_class = normalize_app_id(wm_class)
+                result[app_id] = {'app_id': app_id, 'display_name': name, 'running': app_id in running or exe in running, 'executable': exe, 'desktop_file': str(path), 'startup_wm_class': wm_class, 'categories': row.get('Categories', '').split(';')}
             except (OSError, ValueError, KeyError, configparser.Error):
                 continue
     known = set(result) | {r['executable'] for r in result.values()}

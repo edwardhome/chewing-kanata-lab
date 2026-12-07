@@ -9,7 +9,7 @@ import sys
 sys.dont_write_bytecode = True
 import gi
 gi.require_version('Gtk', '3.0')
-from gi.repository import Gio, GLib, Gtk
+from gi.repository import Gio, GLib, Gtk, GObject
 import settings_store as store
 import app_rules
 import engineering_exchange as engineering
@@ -295,13 +295,31 @@ class Preferences(Gtk.Window):
     def add_apps_page(self):
         box = self.page('應用程式')
         box.pack_start(label('終端機與檔案總管預設英文。這是新酷音內部英文，保留 F 分層。手動切換在同次 APP 造訪中保留；離開再返回才套用預設。'), False, False, 0)
-        self.app_model = Gtk.ListStore(str, str, str)
+        self.app_rules_toggle = Gtk.CheckButton(label='啟用 APP 預設輸入模式')
+        native_toggle = self.widgets.get('EnableAppInputRules')
+        if native_toggle is not None:
+            self.app_rules_bindings = [
+                native_toggle.bind_property('active', self.app_rules_toggle, 'active',
+                    GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE),
+                native_toggle.bind_property('sensitive', self.app_rules_toggle, 'sensitive',
+                    GObject.BindingFlags.SYNC_CREATE),
+            ]
+        else:
+            self.app_rules_toggle.set_sensitive(False)
+        box.pack_start(self.app_rules_toggle, False, False, 0)
+        box.pack_start(label('同一 APP 的桌面／執行檔識別碼會一起編輯與移除。變更後按下方「套用」，再切到其他 APP 並返回；Caps Lock 控制模式啟用時優先。'), False, False, 0)
+        self.applications = [app for app in app_rules.list_applications() if app.get('desktop_file')]
+        self.app_model = Gtk.ListStore(str, str, str, str)
         tree = Gtk.TreeView(model=self.app_model)
-        for i, title in enumerate(['APP 名稱', '程式識別碼', '預設模式']):
+        for i, title in ((0, 'APP 名稱'), (3, '程式識別碼'), (2, '預設模式')):
             tree.append_column(Gtk.TreeViewColumn(title, Gtk.CellRendererText(), text=i))
         box.pack_start(tree, True, True, 0)
         self.app_tree = tree
         actions = Gtk.Box(spacing=8)
+        quick = Gtk.Box(spacing=8)
+        quick.pack_start(button('新增終端機規則', lambda: self.guard(lambda: self.add_app(category='terminal'))), False, False, 0)
+        quick.pack_start(button('新增檔案總管規則', lambda: self.guard(lambda: self.add_app(category='files'))), False, False, 0)
+        box.pack_start(quick, False, False, 0)
         actions.pack_start(button('從 APP 清單新增', lambda: self.guard(self.add_app)), False, False, 0)
         actions.pack_start(button('編輯選取項目', lambda: self.guard(self.edit_app)), False, False, 0)
         actions.pack_start(button('移除選取項目', self.remove_app), False, False, 0)
@@ -310,58 +328,102 @@ class Preferences(Gtk.Window):
 
     def refresh_apps(self):
         self.app_model.clear()
-        for rule in self.rules['rules']:
-            self.app_model.append([rule['display_name'], rule['app_id'], '英文' if rule['mode'] == 'english' else '注音'])
+        self.app_groups = app_rules.grouped_rules(self.rules, self.applications)
+        for rule in self.app_groups:
+            mode = '模式不一致（請編輯）' if rule['mixed'] else ('英文' if rule['mode'] == 'english' else '注音')
+            self.app_model.append([rule['display_name'], rule['app_id'], mode, '、'.join(rule['configured_ids'])])
 
-    def add_app(self, existing=None):
-        dialog = Gtk.Dialog(title='APP 預設模式', transient_for=self, modal=True)
+    def add_app(self, existing=None, category=None):
+        title = {'terminal': '終端機預設模式', 'files': '檔案總管預設模式'}.get(category, 'APP 預設模式')
+        dialog = Gtk.Dialog(title=title, transient_for=self, modal=True)
+        dialog.set_default_size(700, 540)
         dialog.add_buttons('取消', Gtk.ResponseType.CANCEL, '確認', Gtk.ResponseType.OK)
         box = dialog.get_content_area()
-        combo = Gtk.ComboBoxText(has_entry=True)
-        applications = {a['app_id']: a for a in app_rules.list_applications()}
-        for app in applications.values():
-            combo.append(app['app_id'], app['display_name'] + ' (' + app['app_id'] + ')')
-        combo.get_child().set_text(existing['app_id'] if existing else '')
+        box.set_spacing(6)
+        box.set_margin_start(12)
+        box.set_margin_end(12)
+        self.applications = [app for app in app_rules.list_applications() if app.get('desktop_file')]
+        search = Gtk.SearchEntry()
+        search.set_placeholder_text('搜尋 APP 名稱、識別碼、終端機或檔案總管')
+        box.pack_start(search, False, False, 0)
+        model = Gtk.ListStore(str, str, str, str)
+        for app in self.applications:
+            kind = app_rules.application_category(app)
+            kind_name = {'terminal': '終端機', 'files': '檔案總管', 'other': ''}[kind]
+            shown = app['display_name'] + ('（' + kind_name + '）' if kind_name else '')
+            model.append([app['app_id'], shown, '執行中' if app['running'] else '',
+                          app_rules.application_search_text(app)])
+        visible = model.filter_new()
+        def matches(model, tree_iter, _):
+            query = search.get_text().strip().casefold()
+            app_id = model[tree_iter][0]
+            app = next(app for app in self.applications if app['app_id'] == app_id)
+            return (category is None or app_rules.application_category(app) == category) and all(
+                term in model[tree_iter][3] for term in query.split())
+        visible.set_visible_func(matches)
+        search.connect('search-changed', lambda *_: visible.refilter())
+        # 'changed' also makes programmatic/quick entry immediately searchable.
+        search.connect('changed', lambda *_: visible.refilter())
+        tree = Gtk.TreeView(model=visible)
+        for column, caption in ((1, 'APP 名稱'), (0, '程式識別碼'), (2, '狀態')):
+            tree.append_column(Gtk.TreeViewColumn(caption, Gtk.CellRendererText(), text=column))
+        scroll = Gtk.ScrolledWindow()
+        scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.ALWAYS)
+        scroll.set_overlay_scrolling(False)
+        scroll.set_min_content_height(150)
+        scroll.add(tree)
+        box.pack_start(scroll, True, True, 0)
+        box.pack_start(label('選取上方 APP，或自行輸入 Fcitx 回報的程式識別碼。同一 APP 的識別碼會一起更新；確認後仍須按主視窗「套用」。'), False, False, 0)
+        app_id_entry = Gtk.Entry(text=existing['app_id'] if existing else '')
         name = Gtk.Entry(text=existing['display_name'] if existing else '')
         mode = Gtk.ComboBoxText()
         mode.append('english', '英文（保留 F 分層）')
         mode.append('bopomofo', '注音')
         mode.set_active_id(existing['mode'] if existing else 'english')
-        for title, widget in [('程式識別碼（可選取或自行輸入）', combo), ('顯示名稱', name), ('預設輸入模式', mode)]:
-            box.pack_start(label(title), False, False, 5)
-            box.pack_start(widget, False, False, 5)
+        grid = Gtk.Grid(column_spacing=12, row_spacing=6)
+        for row, (caption, widget) in enumerate((('程式識別碼', app_id_entry), ('顯示名稱', name), ('預設輸入模式', mode))):
+            widget.set_hexpand(True)
+            grid.attach(label(caption), 0, row, 1, 1)
+            grid.attach(widget, 1, row, 1, 1)
+        box.pack_start(grid, False, False, 0)
+        def selected(selection):
+            chosen_model, chosen = selection.get_selected()
+            if chosen is not None:
+                app = next(app for app in self.applications if app['app_id'] == chosen_model[chosen][0])
+                app_id_entry.set_text(app['app_id'])
+                name.set_text(app['display_name'])
+        tree.get_selection().connect('changed', selected)
+        if existing is None and category is not None and len(visible):
+            tree.get_selection().select_path(0)
+        dialog.application_search = search
+        dialog.application_tree = tree
+        dialog.application_filter = visible
+        dialog.app_id_entry = app_id_entry
+        dialog.mode_combo = mode
         dialog.show_all()
         response = dialog.run()
-        app_id, shown, target_mode = combo.get_active_id() or combo.get_child().get_text(), name.get_text(), mode.get_active_id()
+        app_id, shown, target_mode = app_id_entry.get_text(), name.get_text(), mode.get_active_id()
         dialog.destroy()
         if response != Gtk.ResponseType.OK:
             return
         app_id = app_rules.normalize_app_id(app_id)
-        proposed = copy.deepcopy(self.rules)
-        old_id = existing['app_id'] if existing else app_id
-        proposed['rules'] = [r for r in proposed['rules'] if r['app_id'] != old_id]
-        selected_app = applications.get(app_id)
-        aliases = {app_id}
-        if selected_app and selected_app.get('executable'):
-            aliases.add(app_rules.normalize_app_id(selected_app['executable']))
-        proposed['rules'] = [r for r in proposed['rules'] if r['app_id'] not in aliases]
-        for alias in sorted(aliases):
-            proposed['rules'].append({'app_id': alias, 'display_name': shown or (selected_app['display_name'] if selected_app else app_id), 'mode': target_mode})
-        app_rules.validate_document(proposed)
-        self.rules = proposed
+        self.rules = app_rules.update_application(
+            self.rules, app_id, target_mode, shown,
+            previous_id=existing['app_id'] if existing else None,
+            applications=self.applications)
         self.refresh_apps()
 
     def edit_app(self):
         model, selected = self.app_tree.get_selection().get_selected()
         if selected is not None:
             app_id = model[selected][1]
-            self.add_app(next(r for r in self.rules['rules'] if r['app_id'] == app_id))
+            self.add_app(next(r for r in self.app_groups if r['app_id'] == app_id))
 
     def remove_app(self):
         model, selected = self.app_tree.get_selection().get_selected()
         if selected is not None:
             app_id = model[selected][1]
-            self.rules['rules'] = [r for r in self.rules['rules'] if r['app_id'] != app_id]
+            self.rules = app_rules.remove_application(self.rules, app_id, self.applications)
             self.refresh_apps()
 
     def add_engineering_page(self):
@@ -635,7 +697,7 @@ class Preferences(Gtk.Window):
 
     def add_other_page(self):
         box = self.page('其他與更新')
-        box.pack_start(label('AI新酷音 Ubuntu 1.5.1。英文補全離線運作；只有你按下檢查更新時才連線查詢 GitHub 發布資訊。'), False, False, 0)
+        box.pack_start(label('AI新酷音 Ubuntu 1.5.2-dev.ubuntu.1。英文補全離線運作；只有你按下檢查更新時才連線查詢 GitHub 發布資訊。'), False, False, 0)
         self.update_button = button('檢查 Ubuntu 更新', self.check_updates)
         box.pack_start(self.update_button, False, False, 0)
         self.update_status = label('尚未檢查更新')

@@ -1,0 +1,3 @@
+PASS compiled resolver quotes spaces and literal double quotes for QProcess
+PASS missing module resource returns empty without another-version fallback
+PASS 2 compiled External settings command checks
